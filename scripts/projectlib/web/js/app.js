@@ -43,6 +43,7 @@ const uiState = {
   jumpHistory: [],
   noticeMsg: "",
   loadError: "",
+  diffError: "",
   _statusRight: "",
   isRefreshing: false,
 };
@@ -99,9 +100,10 @@ function syncTopbarAndChrome(statusLeft, statusRight) {
   }
 
   const jumpBtn = document.getElementById("jump-back-btn");
-  if (uiState.jumpHistory.length > 0) {
-    const prev = uiState.jumpHistory[uiState.jumpHistory.length - 1];
-    jumpBtn.textContent = `← ${t(lang, "btnJumpBack")} ${truncMiddle(prev.label, 12, 8)}`;
+  const prevSnap = uiState.jumpHistory[uiState.jumpHistory.length - 1];
+  const sameOrigin = prevSnap && prevSnap.view === uiState.view && (prevSnap.view !== "docs" || prevSnap.selectedDocPath === uiState.selectedDocPath);
+  if (prevSnap && !sameOrigin) {
+    jumpBtn.textContent = `← ${t(lang, "btnJumpBack")} ${truncMiddle(prevSnap.label, 12, 8)}`;
     jumpBtn.hidden = false;
   } else jumpBtn.hidden = true;
 }
@@ -228,6 +230,7 @@ function pushNavOrigin() {
 function switchView(nextView, pushUrl = true) {
   if (!nextView) return;
   uiState.noticeMsg = "";
+  while (uiState.jumpHistory.length && uiState.jumpHistory[uiState.jumpHistory.length - 1].view === nextView) uiState.jumpHistory.pop();
   uiState.view = nextView;
   if (nextView === "docs" && !uiState.docDrawerTouched && typeof window.innerWidth === "number" && window.innerWidth >= 1280) uiState.docDrawerOpen = true;
   renderActiveView({ urlMode: pushUrl ? "push" : "replace" });
@@ -298,12 +301,14 @@ function bindEvents() {
       const act = actionEl.dataset.action, fromMore = Boolean(actionEl.closest("#more-menu"));
       if (act !== "toggle-more" && moreMenu && !moreMenu.hidden) { moreMenu.hidden = true; document.getElementById("btn-more")?.setAttribute("aria-expanded", "false"); }
       if (act === "retry-load") { await loadGraphData(); }
+      else if (act === "retry-diff") { await fetchDiff(uiState); renderActiveView({ urlMode: "none" }); }
       else if (act === "toggle-lang") { uiState.lang = uiState.lang === "zh" ? "en" : "zh"; renderActiveView(); }
       else if (act === "toggle-doc-drawer") {
         uiState.docDrawerTouched = true;
-        if (uiState.view !== "docs") { uiState.view = "docs"; uiState.docDrawerOpen = true; }
+        const switched = uiState.view !== "docs";
+        if (switched) { pushNavOrigin(); uiState.view = "docs"; uiState.docDrawerOpen = true; }
         else uiState.docDrawerOpen = !uiState.docDrawerOpen;
-        renderActiveView();
+        renderActiveView({ urlMode: switched ? "push" : "replace" });
         if (uiState.docDrawerOpen) document.querySelector("#doc-drawer button, #doc-drawer input")?.focus?.();
       } else if (act === "close-doc-drawer") { uiState.docDrawerOpen = false; uiState.docDrawerTouched = true; renderActiveView({ urlMode: "none" }); document.getElementById("btn-doc-drawer")?.focus?.(); }
       else if (act === "toggle-more") {

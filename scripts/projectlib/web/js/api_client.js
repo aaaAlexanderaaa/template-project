@@ -44,9 +44,15 @@ export async function fetchDiff(uiState) {
   const qs = uiState.diffBase ? `?base=${encodeURIComponent(uiState.diffBase)}&target=HEAD` : "";
   try {
     const res = await fetch(`/api/diff${qs}`, ctl ? { signal: ctl.signal } : undefined);
-    if (res.ok && seq === diffSeq) uiState.diff = await res.json();
-  } catch {
-    /* aborted or offline */
+    if (seq !== diffSeq) return;
+    if (res.ok) {
+      uiState.diff = await res.json();
+      uiState.diffError = "";
+    } else {
+      uiState.diffError = `HTTP ${res.status}`;
+    }
+  } catch (err) {
+    if (err?.name !== "AbortError" && seq === diffSeq) uiState.diffError = err?.message || String(err);
   }
 }
 

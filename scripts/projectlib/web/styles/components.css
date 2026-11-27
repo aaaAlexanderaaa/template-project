@@ -48,6 +48,14 @@
   scrollbar-gutter: stable;
 }
 
+@media (max-height: 560px) {
+  body[data-archetype="management"] .mgmt-platter,
+  body[data-archetype="management"] .platter-scroll {
+    overflow: visible;
+    height: auto;
+  }
+}
+
 .platter-section { padding: 20px 24px; }
 .platter-divider { border-top: 1px solid var(--hairline); margin: 0 24px; }
 
@@ -92,6 +100,7 @@
 }
 
 .dot-ok { background: var(--status-ok); }
+.dot-accent { background: var(--accent-primary); }
 .dot-warn { background: var(--status-warn); }
 .dot-err { background: var(--status-err); }
 .dot-idle { background: var(--ink-tertiary); }
@@ -201,6 +210,7 @@
 }
 
 .compact-select { min-height: 24px; font-size: 12px; }
+.domain-select { max-width: 210px; }
 
 .textarea-ctl {
   width: 100%;

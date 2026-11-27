@@ -58,7 +58,7 @@ export const I18N = {
     subModeRoadmapTrace: "需求与决策溯源",
     subModeRoadmapDiff: "提交对照与测试",
     filterAllStates: "全部状态",
-    showSwimlane: "切换多域泳道图",
+    showSwimlane: "决策演进时间轴",
     parentPathPrefix: "当前位置：",
     colTaskItem: "子系统 / 里程碑 / 任务",
     colTaskState: "当前状态",
@@ -110,6 +110,7 @@ export const I18N = {
     drawerMermaidRaw: "查看图表源码",
     modulesUnit: "个模块",
     colTraceImpact: "代码与文档规模",
+    colTraceScope: "影响范围",
     colTraceLinks: "关联需求 / ADR / 任务",
     codeLocLabel: "代码",
     docLocLabel: "文档",
@@ -157,6 +158,8 @@ export const I18N = {
     blockedAlertPrefix: "存在 ",
     blockedAlertSuffix: " 项阻塞问题待负责人拍板，请优先确认方案。",
     btnJumpBlocked: "查看阻塞项",
+    diffLoadError: "加载提交差异失败：",
+    diagramScrollHint: "宽图支持左右滑动查看完整内容",
   },
   en: {
     brandFallback: "Project Overview",
@@ -213,7 +216,7 @@ export const I18N = {
     subModeRoadmapTrace: "Lineage & ADRs",
     subModeRoadmapDiff: "Git Diff & Tests",
     filterAllStates: "All states",
-    showSwimlane: "Toggle swimlane SVG",
+    showSwimlane: "Decision Timeline",
     parentPathPrefix: "Scope: ",
     colTaskItem: "Domain / Milestone / Task",
     colTaskState: "Status",
@@ -265,6 +268,7 @@ export const I18N = {
     drawerMermaidRaw: "View diagram source",
     modulesUnit: "modules",
     colTraceImpact: "Code & Doc Scale",
+    colTraceScope: "Impact Scope",
     colTraceLinks: "Linked Sources / ADRs / Tasks",
     codeLocLabel: "Code",
     docLocLabel: "Docs",
@@ -312,6 +316,8 @@ export const I18N = {
     blockedAlertPrefix: "",
     blockedAlertSuffix: " blocked decision(s) awaiting owner choice.",
     btnJumpBlocked: "Review Blocked",
+    diffLoadError: "Failed to load Git diff: ",
+    diagramScrollHint: "Scroll horizontally to inspect the full diagram",
   },
 };
 
@@ -349,7 +355,7 @@ export function fmtStatusCount(lang, shown, total, unitKey) {
 
 export function renderPropBar(num, den, tone = "") {
   const raw = Number(den) > 0 ? (Number(num) || 0) / Number(den) : 0;
-  const bucket = raw <= 0 ? 0 : Math.min(100, Math.max(10, Math.round(raw * 10) * 10));
+  const bucket = raw <= 0 ? 0 : (raw < 0.035 ? 2 : Math.min(100, Math.max(5, Math.round(raw * 20) * 5)));
   const toneCls = tone ? ` prop-fill-${tone}` : "";
   return `<span class="prop-track" aria-hidden="true"><span class="prop-fill${toneCls} prop-w-${bucket}"></span></span>`;
 }

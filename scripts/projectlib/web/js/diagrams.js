@@ -132,7 +132,8 @@ function renderFlowchartSvg(code, uid, lang = "zh") {
   const { horizontal, order, labels, edges } = parseFlowchart(lines);
   if (!order.length) return "";
   const { layers, rank } = assignLayers(order, edges);
-  const boxW = 220, gapX = 64, gapY = 26, pad = 42;
+  const maxFwdLbl = Math.max(0, ...edges.filter((e) => !e.isBack && e.label).map((e) => e.label.length));
+  const boxW = 220, gapX = horizontal && maxFwdLbl ? Math.min(188, Math.max(88, maxFwdLbl * 7 + 30)) : 64, gapY = 26, pad = 42;
   const wrapped = new Map(order.map((id) => [id, wrapTextLines(labels.get(id) || id, 24)]));
   const boxH = new Map(order.map((id) => [id, Math.max(46, 20 + wrapped.get(id).length * 16)]));
   const pos = new Map();
@@ -173,6 +174,7 @@ function renderFlowchartSvg(code, uid, lang = "zh") {
   let backCount = 0, skipLrTop = false, skipLrBot = 0, skipTdIdx = 0;
   let maxBackY = height, maxBackX = width;
   const allPos = Array.from(pos.values());
+  const edgeLabels = [];
   const edgeSvg = edges.map((e) => {
     const a = pos.get(e.from), b = pos.get(e.to);
     if (!a || !b) return "";
@@ -182,7 +184,7 @@ function renderFlowchartSvg(code, uid, lang = "zh") {
       backCount += 1;
       const r = 8;
       if (horizontal) {
-        const laneY = height + 10 + laneIdx * 28;
+        const laneY = height + 14 + laneIdx * 30;
         maxBackY = Math.max(maxBackY, laneY + 24);
         const x1 = a.x + a.w, y1 = a.y + a.h / 2;
         const xOut = a.x + a.w + 18 + (laneIdx % 2) * 8;
@@ -255,8 +257,13 @@ function renderFlowchartSvg(code, uid, lang = "zh") {
       }
     }
     const cls = e.dashed || e.isBack ? "svg-edge-dashed" : "svg-edge-declared";
-    const lbl = e.label ? `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10.5" class="svg-text-muted">${escHtml(e.label)}</text>` : "";
-    return `<path d="${d}" class="${cls}" marker-end="url(#${uid}-arr)" />${lbl}`;
+    if (e.label) {
+      let lw = 0;
+      for (const ch of e.label) lw += /[^\x00-\x7f]/.test(ch) ? 10.5 : 6.1;
+      const rw = lw + 10;
+      edgeLabels.push(`<g><rect x="${(lx - rw / 2).toFixed(1)}" y="${(ly - 11).toFixed(1)}" width="${rw.toFixed(1)}" height="14" rx="3" class="svg-label-bg" /><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10.5" class="svg-text-muted">${escHtml(e.label)}</text></g>`);
+    }
+    return `<path d="${d}" class="${cls}" marker-end="url(#${uid}-arr)" />`;
   }).join("");
 
   const finalW = Math.max(width, maxBackX);
@@ -268,9 +275,9 @@ function renderFlowchartSvg(code, uid, lang = "zh") {
     return `<g><title>${escHtml(fullTitle)}</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8" class="svg-box-clean" />${tspans}</g>`;
   }).join("");
 
-  return `<svg viewBox="0 0 ${finalW} ${finalH}" class="svg-canvas${finalW > 740 ? " svg-wide" : ""}" role="img" aria-label="${escHtml(t(lang, "ariaSvgFlowchart"))}">
+  return `<svg viewBox="0 0 ${finalW} ${finalH}" class="svg-canvas${finalW > 960 ? " svg-wide" : ""}" role="img" aria-label="${escHtml(t(lang, "ariaSvgFlowchart"))}">
     <defs><marker id="${uid}-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" class="svg-text-muted" /></marker></defs>
-    ${edgeSvg}${nodeSvg}</svg>`;
+    ${edgeSvg}${nodeSvg}${edgeLabels.join("")}</svg>`;
 }
 
 function renderSequenceSvg(code, uid, lang = "zh") {
@@ -340,5 +347,6 @@ export function renderMermaidSvg(code, lang = "zh") {
   if (first.startsWith("flowchart") || first.startsWith("graph")) svg = renderFlowchartSvg(src, uid, lang);
   else if (first.startsWith("sequencediagram")) svg = renderSequenceSvg(src, uid, lang);
   const fallback = svg || `<pre><code>${escHtml(src)}</code></pre>`;
-  return `${fallback}<details class="diagram-src-toggle"><summary>${escHtml(t(lang, "drawerMermaidRaw"))}</summary><pre><code>${escHtml(src)}</code></pre></details>`;
+  const hint = svg.includes("svg-wide") ? `<div class="diagram-scroll-hint">${escHtml(t(lang, "diagramScrollHint"))}</div>` : "";
+  return `${fallback}${hint}<details class="diagram-src-toggle"><summary>${escHtml(t(lang, "drawerMermaidRaw"))}</summary><pre><code>${escHtml(src)}</code></pre></details>`;
 }

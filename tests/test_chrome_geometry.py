@@ -108,11 +108,16 @@ PROBE_JS = r"""
         const tblExp = vp.querySelector(".data-table");
         report.views[name].expTableOverflow = tblExp ? tblExp.scrollWidth - tblExp.clientWidth : 0;
       }
-      if (name === "roadmap") {
+        if (name === "roadmap") {
         const pills = [...vp.querySelectorAll("[data-rstate]")].map((b) => [b.dataset.rstate, Number((b.textContent || "").trim().split(/\s+/).pop() || 0)]);
         report.views.roadmap.filterSum = { all: pills.find(([k]) => k === "")?.[1] || 0, sum: pills.filter(([k]) => k !== "").reduce((a, [, v]) => a + v, 0) };
         report.views.roadmap.d2Pad = parseFloat(getComputedStyle(vp.querySelector(".tree-cell-d2") || vp).paddingLeft || "0");
         report.views.roadmap.d4Pad = vp.querySelector(".tree-cell-d4") ? parseFloat(getComputedStyle(vp.querySelector(".tree-cell-d4")).paddingLeft || "0") : null;
+        report.views.roadmap.treeGuideCount = vp.querySelectorAll(".tree-guide").length;
+        click('[data-action="toggle-swimlane"]');
+        const tlSvg = vp.querySelector(".diagram-box svg");
+        report.views.roadmap.timelineViewBoxW = tlSvg ? Number((tlSvg.getAttribute("viewBox") || "").split(/\s+/)[2] || 0) : 0;
+        click('[data-action="toggle-swimlane"]');
         click('[data-rmode="trace"]');
         click('tr[data-expand-key="rm-tr::ADR-005"]');
         report.views.roadmap.adr5SvgRect = rect(vp.querySelector(".inline-expand-row svg"));
@@ -121,11 +126,25 @@ PROBE_JS = r"""
         report.views.roadmap.traceTableOverflow = tblTr ? tblTr.scrollWidth - tblTr.clientWidth : 0;
         click('[data-rmode="tasks"]');
       }
+      if (name === "boundaries") {
+        const th0 = vp.querySelector(".data-table thead th");
+        report.views.boundaries.stickyThTop = th0 ? getComputedStyle(th0).top : null;
+      }
+      if (name === "overview") {
+        const rd = vp.querySelector("#ready-disclosure");
+        if (rd) {
+          rd.open = true;
+          report.views.overview.readyMaxStatusH = Math.max(0, ...[...rd.querySelectorAll(".data-table .status-label")].map((el) => el.getBoundingClientRect().height));
+          rd.open = false;
+        }
+      }
       if (name === "docs") {
         report.views.docs.drawerAutoOpened = !document.getElementById("doc-drawer").hidden;
         if (document.getElementById("doc-drawer").hidden) click("#btn-doc-drawer");
         report.views.docs.drawerOpenAfterClick = !document.getElementById("doc-drawer").hidden;
         report.views.docs.sidenotes = [...vp.querySelectorAll(".sidenote-item")].map((n) => rect(n));
+        report.views.docs.railHeight = Math.round(vp.querySelector(".sidenote-rail")?.getBoundingClientRect().height || 0);
+        report.views.docs.proseHeight = Math.round(vp.querySelector(".reading-platter")?.getBoundingClientRect().height || 0);
         const resHtml = document.getElementById("drawer-doc-results")?.innerHTML || "";
         report.views.docs.tocBeforeCats = resHtml.indexOf("ctx-section") <= resHtml.indexOf("drawer-cat-group");
         report.views.docs.selectedDocCountInDrawer = document.querySelectorAll("#doc-drawer [data-select-doc]").length;
@@ -169,6 +188,9 @@ PROBE_JS = r"""
     report.enOverviewOverflowX = document.documentElement.scrollWidth - window.innerWidth;
     const cbEn = document.querySelector("#view-overview .canvas-bar");
     report.enCanvasOverflowX = cbEn ? cbEn.scrollWidth - cbEn.clientWidth : 0;
+    click("#tab-boundaries");
+    const enTbl = document.querySelector("#view-boundaries .data-table");
+    report.enBoundariesTableOverflow = enTbl ? enTbl.scrollWidth - enTbl.clientWidth : 0;
     click("#tab-overview");
     report.selectVisible = getComputedStyle(document.querySelector(".view-select-wrap")).display;
     report.navTabsDisplay = getComputedStyle(document.getElementById("view-tabs")).display;
@@ -303,6 +325,13 @@ class ChromeGeometryTests(unittest.TestCase):
                 self.assertLessEqual(rep["views"]["roadmap"]["traceTableOverflow"], 1, f"Trace expand table overflow at {w}x{h}: {rep['views']['roadmap']}")
                 self.assertLessEqual(rep["enOverviewOverflowX"], 1, f"EN overview overflow at {w}x{h}: {rep}")
                 self.assertLessEqual(rep["enCanvasOverflowX"], 1, f"EN canvas-bar overflow at {w}x{h}: {rep}")
+                self.assertLessEqual(rep["enBoundariesTableOverflow"], 1, f"EN boundaries table overflow at {w}x{h}: {rep}")
+                self.assertGreater(rep["views"]["roadmap"]["treeGuideCount"], 0)
+                self.assertLessEqual(rep["views"]["roadmap"]["timelineViewBoxW"], 800)
+                if rep["views"]["overview"].get("readyMaxStatusH"):
+                    self.assertLessEqual(rep["views"]["overview"]["readyMaxStatusH"], 30, f"Ready status label wrapped at {w}x{h}")
+                if h <= 560:
+                    self.assertEqual(rep["views"]["boundaries"]["stickyThTop"], "32px")
                 self.assertIsNotNone(rep["views"]["docs"]["stickyOverflowX"])
                 self.assertLessEqual(rep["views"]["docs"]["stickyOverflowX"], 1, f"Docs sticky path overflow at {w}x{h}: {rep['views']['docs']}")
                 self.assertLessEqual(rep["views"]["docs"]["longDocOverflowX"], 1, f"Docs long doc overflow at {w}x{h}: {rep['views']['docs']}")
@@ -324,7 +353,7 @@ class ChromeGeometryTests(unittest.TestCase):
                     self.assertLessEqual(ov["center"]["right"], ov["rightWrap"]["x"] + 1)
                 else:
                     self.assertNotEqual(rep["views"]["boundaries"]["pri2Display"], "none")
-                    self.assertEqual(rep["views"]["boundaries"]["pri3Display"], "none")
+                    self.assertNotEqual(rep["views"]["boundaries"]["pri3Display"], "none")
                     base_ov = rep["tabs"]["overview"]
                     for vn in ("boundaries", "roadmap", "docs"):
                         for k in ("overview", "boundaries", "roadmap", "docs", "lang"):
@@ -334,6 +363,11 @@ class ChromeGeometryTests(unittest.TestCase):
                     notes = rep["views"]["docs"]["sidenotes"]
                     for i in range(1, len(notes)):
                         self.assertGreaterEqual(notes[i]["top"], notes[i - 1]["top"] + notes[i - 1]["h"] - 1)
+                    self.assertLessEqual(
+                        rep["views"]["docs"]["railHeight"],
+                        rep["views"]["docs"]["proseHeight"] + 800,
+                        f"Sidenote rail stretched page vertically at {w}x{h}: {rep['views']['docs']}",
+                    )
                 if w >= 1024 and h > 560:
                     self.assertTrue(rep["views"]["boundaries"]["inspectorVisible"])
                     self.assertLessEqual(rep["views"]["boundaries"]["masterDetailShift"], 1)

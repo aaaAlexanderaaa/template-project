@@ -197,19 +197,20 @@ export function alignDocSidenotes(enabled) {
   _sidenoteSheet.replaceSync("");
   const escSel = (s) => (window.CSS?.escape ? window.CSS.escape(s) : String(s).replace(/"/g, ""));
   const railTop = rail.getBoundingClientRect().top;
+  const maxAnchorY = Math.max(0, Math.round(prose.getBoundingClientRect().height));
   const ordered = items.map((item, idx) => {
     const sec = item.dataset.anchorSec || "";
     const anchor = sec ? prose.querySelector(`[data-sec="${escSel(sec)}"], [data-sec-owner="${escSel(sec)}"]`) : null;
-    const fallbackOff = item.dataset.noteId === "note-summary" ? 0 : 1e6 + idx;
-    const topOff = anchor ? Math.max(0, anchor.getBoundingClientRect().top - railTop) : fallbackOff;
-    return { item, idx, topOff };
-  }).sort((a, b) => a.topOff - b.topOff || a.idx - b.idx);
+    const rawOff = anchor ? Math.min(maxAnchorY, Math.max(0, anchor.getBoundingClientRect().top - railTop)) : 0;
+    const sortKey = anchor ? rawOff : (item.dataset.noteId === "note-summary" ? 0 : 1e9 + idx);
+    return { item, idx, hasAnchor: Boolean(anchor), sortKey, topOff: rawOff };
+  }).sort((a, b) => a.sortKey - b.sortKey || a.idx - b.idx);
   for (const ent of ordered) rail.appendChild(ent.item);
   let prevBottom = 0;
   const rules = [];
-  ordered.forEach(({ item, topOff }, idx) => {
+  ordered.forEach(({ item, hasAnchor, topOff }, idx) => {
     const minY = idx === 0 ? 8 : prevBottom + 14;
-    const clampedTop = Math.max(minY, Math.round(topOff));
+    const clampedTop = hasAnchor ? Math.max(minY, Math.round(topOff)) : minY;
     const marginTop = clampedTop - minY;
     const h = Math.ceil(item.getBoundingClientRect().height || 48);
     if (marginTop > 0) rules.push(`.sidenote-item[data-note-id="${escSel(item.dataset.noteId)}"] { margin-top: ${marginTop}px; }`);

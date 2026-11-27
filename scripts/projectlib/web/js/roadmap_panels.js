@@ -14,7 +14,7 @@ export function renderRoadmapTraceHtml(provNodes, uiState, colHintFn) {
     const key = `rm-tr::${pn.id}`;
     const isExp = uiState.expandedKey === key;
     const isSrc = (tr.anchor_type || pn.kind) === "source";
-    const dotCls = isSrc ? "dot-ok" : (tr.status === "superseded" ? "dot-idle" : "dot-warn");
+    const dotCls = isSrc ? "dot-ok" : (tr.status === "superseded" ? "dot-idle" : (tr.status === "proposed" ? "dot-warn" : "dot-accent"));
     const statusTxt = isSrc ? t(lang, "provHuman") : trDecisionStatus(lang, tr.status || "current");
     const modButtons = (tr.modules || []).map((m) => {
       const mid = m.id || m;
@@ -56,7 +56,7 @@ export function renderRoadmapTraceHtml(provNodes, uiState, colHintFn) {
       <thead><tr>
         <th>${escHtml(t(lang, "srcTraceHead"))}${colHintFn(lang, "colHiddenMid1", "colHiddenNarrow2")}</th>
         <th>${escHtml(t(lang, "colTaskState"))}</th>
-        <th class="col-pri-2">${escHtml(t(lang, "colTraceImpact"))}</th>
+        <th class="col-pri-2">${escHtml(t(lang, "colTraceScope"))}</th>
         <th class="col-pri-3">${escHtml(t(lang, "colTraceLinks"))}</th>
       </tr></thead>
       <tbody>${rows}</tbody>
@@ -123,20 +123,23 @@ export function renderRoadmapDiffHtml(graph, uiState, colHintFn) {
     const expRow = isExp ? `<tr class="inline-expand-row"><td colspan="3">${detailCard}</td></tr>` : "";
     const deltaCell = f.mag > 0 ? `<span class="prop-inline">${renderPropBar(f.mag, maxMag)}<span>${escHtml(stTxt)}</span></span>` : escHtml(stTxt);
     return `<tr class="data-row" tabindex="${isExp || (!hasDiffExp && i === 0) ? "0" : "-1"}" aria-expanded="${isExp}" data-expand-key="${escHtml(key)}" data-expanded="${isExp}">
-      <td class="mono-trunc"><span class="row-sig" aria-hidden="true">${isExp ? "▾" : "▸"}</span>${escHtml(truncMiddle(f.path, 16, 18))}</td>
+      <td class="mono-trunc"><span class="row-sig sig-inline" aria-hidden="true">${isExp ? "▾" : "▸"}</span><span class="row-sig sig-split" aria-hidden="true">${isExp ? "›" : "▸"}</span>${escHtml(truncMiddle(f.path, 16, 18))}</td>
       <td class="num">${escHtml(f.domain)}</td>
       <td class="col-pri-2 num">${deltaCell}</td>
     </tr>${expRow}`;
   }).join("");
 
+  const diffErrHtml = uiState.diffError
+    ? `<div class="platter-section"><div class="alert-strip alert-strip-err"><span class="status-label"><span class="status-dot dot-err"></span><span>${escHtml(`${t(lang, "diffLoadError")}${uiState.diffError}`)}</span></span><button type="button" class="btn-quiet" data-action="retry-diff">${escHtml(t(lang, "retryBtn"))}</button></div></div>`
+    : "";
   const emptyMsg = uiState.staticMode && !diff ? t(lang, "diffStaticNotice") : t(lang, "diffClean");
   const diffBody = files.length
     ? `<table class="data-table"><thead><tr><th>${escHtml(t(lang, "diffHeadFile"))}${colHintFn(lang, "", "colHiddenMid1")}</th><th>${escHtml(t(lang, "diffHeadDomain"))}</th><th class="col-pri-2">${escHtml(t(lang, "diffHeadDelta"))}</th></tr></thead><tbody>${rows}</tbody></table>`
-    : `<div class="empty-state"><div>${escHtml(emptyMsg)}</div></div>`;
+    : (diffErrHtml ? "" : `<div class="empty-state"><div>${escHtml(emptyMsg)}</div></div>`);
 
   return {
     statusLeft: fmtStatusCount(lang, files.length, files.length, "changedFilesUnit"),
     inspectorHtml,
-    bodyHtml: `${testCard}${refSel}${diffBody}`,
+    bodyHtml: `${testCard}${refSel}${diffErrHtml}${diffBody}`,
   };
 }

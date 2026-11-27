@@ -132,6 +132,34 @@ export function buildContextPackHtml(pack, data, lang, canMutate, uiState = null
   return `<div class="inline-expand-card">${part1}${part2}${part3}${part4}</div>`;
 }
 
+function _cleanExcerpt(raw, lim = 92) {
+  const txt = stripTicks(String(raw ?? ""))
+    .replace(/^[~`]{3,}.*$/gm, " ")
+    .replace(/^\s*#{1,6}\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (txt.length <= lim) return txt;
+  const head = txt.slice(0, lim - 1);
+  const cut = head.lastIndexOf(" ");
+  const out = (cut > lim * 0.6 ? head.slice(0, cut) : head).replace(/[\s(,:;/-]+$/, "");
+  return `${out}…`;
+}
+
+function _findTokenSec(markdown, token) {
+  let inCode = false, inComment = false, secIdx = 0, curSec = "";
+  const re = new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
+  for (const raw of String(markdown ?? "").replace(/\r\n/g, "\n").split("\n")) {
+    const tr = raw.trim();
+    if (/^(?:```|~~~)/.test(tr)) { inCode = !inCode; continue; }
+    if (inCode) continue;
+    const st = stripCommentsOutsideCode(raw, inComment);
+    inComment = st.inComment;
+    if (/^#{1,4}\s+/.test(st.text.trim())) { secIdx += 1; curSec = `sec-${secIdx}`; }
+    if (curSec && re.test(st.text)) return curSec;
+  }
+  return "";
+}
+
 export function renderDocContentAndSidenotes(doc, data, lang) {
   if (!doc) return { proseHtml: "", sidenotes: [], headings: [] };
   const isMd = String(doc.path || "").toLowerCase().endsWith(".md");
@@ -172,10 +200,10 @@ export function renderDocContentAndSidenotes(doc, data, lang) {
     for (const s of (tr.sources || []).slice(0, 6)) {
       const sid = typeof s === "string" ? s : s.id;
       const sq = typeof s === "string" ? s : (s.quote || s.context || s.id);
-      sidenotes.push({ id: `note-adr-src-${sid}`, tag: t(lang, "provHuman"), title: sid, body: truncMiddle(stripTicks(sq), 64, 24), traceId: sid, anchorSec: findSec(/context|source|decision|依据|背景|决定/i) });
+      sidenotes.push({ id: `note-adr-src-${sid}`, tag: t(lang, "provHuman"), title: sid, body: _cleanExcerpt(sq, 88), traceId: sid, anchorSec: _findTokenSec(doc.body_markdown, sid) || findSec(/context|source|decision|依据|背景|决定/i) });
     }
     if ((tr.modules || []).length) {
-      sidenotes.push({ id: "note-adr-mods", tag: t(lang, "provAi"), title: t(lang, "drawerAffectedModules"), body: tr.modules.map((m) => m.id || m).join(", "), traceId: tr.id, anchorSec: findSec(/consequence|effect|module|影响/i) });
+      sidenotes.push({ id: "note-adr-mods", tag: t(lang, "provAi"), title: t(lang, "drawerAffectedModules"), body: tr.modules.map((m) => m.id || m).join(", "), traceId: tr.id, anchorSec: findSec(/consequence|effect|module|chosen|影响/i) });
     }
   }
   if (doc.path === "docs/design/DESIGN.md") {
@@ -183,15 +211,15 @@ export function renderDocContentAndSidenotes(doc, data, lang) {
     const provMap = new Map((data?.provenance_nodes || []).map((n) => [n.id, n.trace]));
     for (const sid of [...new Set(cleanBody.match(/\bSRC-\d+\b/g) || [])].slice(0, 5)) {
       const tr = provMap.get(sid);
-      if (tr) sidenotes.push({ id: `note-ds-${sid}`, tag: t(lang, "provHuman"), title: sid, body: truncMiddle(stripTicks(tr.quote || tr.context || sid), 64, 24), traceId: sid, anchorSec: findSec(/approval|audience|model|token|背景|原则/i) });
+      if (tr) sidenotes.push({ id: `note-ds-${sid}`, tag: t(lang, "provHuman"), title: sid, body: _cleanExcerpt(tr.quote || tr.context || sid, 88), traceId: sid, anchorSec: _findTokenSec(doc.body_markdown, sid) || findSec(/approval|audience|model|token|背景|原则/i) });
     }
     for (const did of [...new Set(cleanBody.match(/\bADR-\d+\b/g) || [])].slice(0, 4)) {
       const tr = provMap.get(did);
-      if (tr) sidenotes.push({ id: `note-ds-${did}`, tag: t(lang, "provAi"), title: did, body: tr.title || did, traceId: did, anchorSec: findSec(/approval|model|背景|决策/i) });
+      if (tr) sidenotes.push({ id: `note-ds-${did}`, tag: t(lang, "provAi"), title: did, body: _cleanExcerpt(tr.title || did, 88), traceId: did, anchorSec: _findTokenSec(doc.body_markdown, did) || findSec(/approval|model|背景|决策/i) });
     }
   }
   for (const s of (pack?.verbatim_sources || []).slice(0, 3)) {
-    sidenotes.push({ id: `note-${s.id}`, tag: t(lang, "provHuman"), title: `${s.id} (${s.date || ""})`, body: truncMiddle(stripTicks(s.quote || s.context || ""), 72, 24), traceId: s.id, anchorSec: findSec(/context|decision|source|背景|决策|约束/i) });
+    sidenotes.push({ id: `note-${s.id}`, tag: t(lang, "provHuman"), title: `${s.id} (${s.date || ""})`, body: _cleanExcerpt(s.quote || s.context || "", 92), traceId: s.id, anchorSec: _findTokenSec(doc.body_markdown, s.id) || findSec(/context|decision|source|背景|决策|约束/i) });
   }
   for (const d of (pack?.decisions || []).slice(0, 3)) {
     sidenotes.push({ id: `note-${d.id}`, tag: t(lang, "provAi"), title: d.id, body: d.title || d.id, traceId: d.id, anchorSec: findSec(/decision|invariant|约束|决策/i) });
@@ -269,8 +297,20 @@ export function taskPackFromGraph(graph, dom, ms, tk) {
 export function extractArchitectureHighlights(archMd) {
   const items = [];
   let inCode = false, codeLang = "", mermaidLbls = [], sawTableSep = false;
-  const clip = (txt) => (txt.length > 140 ? `${txt.slice(0, 137)}…` : txt);
-  const stripMd = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[`*]/g, "").trim();
+  const clip = (txt) => {
+    const s = String(txt || "").trim();
+    if (s.length <= 140) return s;
+    const head = s.slice(0, 138);
+    const cut = head.lastIndexOf(" ");
+    const clean = (cut > 92 ? head.slice(0, cut) : head).replace(/[\s(,;:—–-]+$/, "");
+    return `${clean}…`;
+  };
+  const stripMd = (s) => s
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:]|$)/g, "$1$2")
+    .replace(/`/g, "")
+    .trim();
   for (const raw of String(archMd ?? "").replace(/\r\n/g, "\n").split("\n")) {
     const line = raw.trim();
     const fence = line.match(/^(?:```|~~~)\s*([a-zA-Z0-9_-]*)\s*$/);
@@ -321,7 +361,7 @@ export function renderArchitectureDigestHtml(graph, lang) {
   }).join("");
   return `<div class="platter-section">
     <div class="section-head"><h2 class="section-title">${escHtml(t(lang, "subsystemsTitle"))}</h2></div>
-    <table class="data-table"><thead><tr><th>${escHtml(t(lang, "colModDomain"))}<span class="col-hidden-note col-hint-narrow">${escHtml(t(lang, "colHiddenMid1"))}</span></th><th>${escHtml(t(lang, "colDirRole"))}</th><th class="col-pri-2">${escHtml(t(lang, "colTraceImpact"))}</th></tr></thead><tbody>${rows}</tbody></table>
+    <table class="data-table subsystems-table"><thead><tr><th>${escHtml(t(lang, "colModDomain"))}<span class="col-hidden-note col-hint-narrow">${escHtml(t(lang, "colHiddenMid1"))}</span></th><th>${escHtml(t(lang, "colDirRole"))}</th><th class="col-pri-2">${escHtml(t(lang, "colTraceImpact"))}</th></tr></thead><tbody>${rows}</tbody></table>
   </div><div class="platter-divider"></div>`;
 }
 
@@ -369,7 +409,9 @@ export function buildDocDrawerResultsHtml(graph, uiState) {
   const renderDocBtn = (d) => {
     const snip = q && !`${d.title} ${d.path}`.toLowerCase().includes(q) ? _docSearchSnippet(d.body_markdown, q) : "";
     const active = d.path === activeDoc?.path;
-    return `<button type="button" class="doc-tree-btn${active ? " is-active" : ""}"${active ? ' aria-current="true"' : ""} data-select-doc="${escHtml(d.path)}"><div>${fmtInline(d.title)}</div><div class="small-note mono">${escHtml(truncMiddle(d.path, 14, 14))}</div>${snip ? `<div class="small-note">${escHtml(snip)}</div>` : ""}</button>`;
+    const adrM = d.category === "decision" ? String(d.path || "").match(/\b(ADR-\d+)\b/i) : null;
+    const adrPfx = adrM && !String(d.title || "").toUpperCase().startsWith(adrM[1].toUpperCase()) ? `${adrM[1].toUpperCase()} · ` : "";
+    return `<button type="button" class="doc-tree-btn${active ? " is-active" : ""}"${active ? ' aria-current="true"' : ""} data-select-doc="${escHtml(d.path)}"><div>${adrPfx ? `<strong>${escHtml(adrPfx)}</strong>` : ""}${fmtInline(d.title)}</div><div class="small-note mono">${escHtml(truncMiddle(d.path, 22, 14))}</div>${snip ? `<div class="small-note">${escHtml(snip)}</div>` : ""}</button>`;
   };
   let listHtml = "";
   if (uiState.docDrawerTab === "tree" && !q && uiState.docCategory === "all") {

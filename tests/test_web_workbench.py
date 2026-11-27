@@ -87,6 +87,9 @@ const tlZh = renderTimelineSvg(data, "zh");
 record("timeline-zh", tlZh);
 record("timeline-en", renderTimelineSvg(data, "en"));
 if (!tlZh.includes("svg-box-focus")) throw new Error("Timeline missing svg-box-focus for current ADR");
+const tlVb = tlZh.match(/viewBox="0 0 (\\d+) (\\d+)"/);
+if (!tlVb || Number(tlVb[1]) > 800) throw new Error("Timeline SVG too wide for readable scale: " + (tlVb && tlVb[1]));
+if (tlZh.includes("`")) throw new Error("Timeline leaked raw markdown backticks");
 if (trDiffDomain("zh", "Shared Docs & Config") !== "共享文档与配置") throw new Error("Shared Docs & Config zh mismatch");
 const adr5Node = data.provenance_nodes.find((n) => n.id === "ADR-005");
 if (!adr5Node) throw new Error("Missing ADR-005 provenance node");
@@ -116,6 +119,7 @@ for (const dom of data.domains) {{
     const modSvg = renderModuleMapSvg(dom, lang);
     record(`modMap:${{dom.id}}:${{lang}}`, modSvg);
     if (!modSvg.includes("<svg")) throw new Error("Module map missing <svg: " + dom.id);
+    if (/<text[^>]*>[^<]*`/.test(modSvg)) throw new Error("Module map leaked raw backticks: " + dom.id);
     for (const m of dom.modules || []) {{
       if (!modSvg.includes(String(m.loc || 0))) throw new Error("Module map chopped LOC for " + m.id);
     }}
@@ -339,6 +343,9 @@ const archHigh = extractArchitectureHighlights(data.project.architecture_markdow
 if (archHigh.length !== 5 || archHigh.some((x) => !x.summary)) {{
   throw new Error("Expected 5 non-empty ARCHITECTURE.md highlights: " + JSON.stringify(archHigh));
 }}
+if (archHigh.some((x) => x.summary.includes("(SRC-)") || x.summary.includes("AI c…"))) {{
+  throw new Error("ARCHITECTURE.md highlights corrupted SRC-* or cut mid-word: " + JSON.stringify(archHigh));
+}}
 if (!renderMarkdownToHtml("Write `<!-- required-reading: task-context -->` here.", null, "docs/README.md").includes("required-reading: task-context")) {{
   throw new Error("Backticked HTML comment was stripped");
 }}
@@ -439,6 +446,11 @@ for (const lang of ["zh", "en"]) {{
   }});
   checkOut("diff-files:" + lang, diffWithFiles, lang);
   if (lang === "zh" && !diffWithFiles.html.includes("共享文档与配置")) throw new Error("Diff view failed to translate Shared Docs & Config");
+  const diffErrView = renderRoadmapView(data, {{ ...baseState, lang, roadmapSubMode: "diff", diffError: "HTTP 500" }});
+  if (!diffErrView.html.includes("retry-diff") || !diffErrView.html.includes("HTTP 500")) throw new Error("Diff view failed to render error retry banner");
+  const trOut = renderRoadmapView(data, {{ ...baseState, lang, roadmapSubMode: "trace" }});
+  if (lang === "zh" && (trOut.html.includes("代码与文档规模") || !trOut.html.includes("影响范围"))) throw new Error("Trace header still mismatched");
+  if (!trOut.html.includes("dot-accent")) throw new Error("Active ADRs missing dot-accent status color");
   const strNgGraph = {{ ...data, domains: data.domains.map((d) => ({{ ...d, non_goals: "String non-goal A; String non-goal B" }})) }};
   renderOverviewView(strNgGraph, {{ ...baseState, lang }});
   renderDocContentAndSidenotes(data.repo_docs.find((d) => d.path.includes("specs/")), strNgGraph, lang);
@@ -446,6 +458,7 @@ for (const lang of ["zh", "en"]) {{
   if (drawerTree.html.indexOf("ctx-section") > drawerTree.html.indexOf("drawer-cat-group")) {{
     throw new Error("Drawer TOC should render before document category list");
   }}
+  if (!drawerTree.html.includes("ADR-010 ·")) throw new Error("Drawer decision list omitted ADR-010 prefix");
 }}
 
 // Large-scale synthetic stress graph: 12 domains, 500 tasks across 4 levels/slots, 200 repo_docs

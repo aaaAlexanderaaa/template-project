@@ -14,6 +14,16 @@ function _colHintHtml(lang, midKey, narrowKey) {
   return `${midTxt}${narrowTxt}`;
 }
 
+function _treeGuides(depth) {
+  let out = "";
+  for (let i = 1; i <= depth; i += 1) out += `<span class="tree-guide tree-guide-${i}" aria-hidden="true"></span>`;
+  return out;
+}
+
+function _splitSig(isExp) {
+  return `<span class="row-sig sig-inline" aria-hidden="true">${isExp ? "▾" : "▸"}</span><span class="row-sig sig-split" aria-hidden="true">${isExp ? "›" : "▸"}</span>`;
+}
+
 function _renderInboxTable(items, kind, graph, uiState, canMutate) {
   const lang = uiState.lang;
   const rows = items.map((item) => {
@@ -86,11 +96,11 @@ export function renderOverviewView(graph, uiState) {
   const mermaids = graph.system_mermaids || [];
   const dIdx = Math.min(uiState.overviewDiagramIdx || 0, Math.max(0, mermaids.length - 1));
   const diagramSwitcher = mermaids.length > 1
-    ? `<div class="filter-group">${mermaids.map((m, idx) =>
-        `<button type="button" class="filter-btn${idx === dIdx ? " is-active" : ""}" aria-pressed="${idx === dIdx}" data-diagram-idx="${idx}">${escHtml(String(m.title || `#${idx + 1}`).replace(/`/g, ""))}</button>`
-      ).join("")}</div>`
+    ? `<div class="diagram-head"><div class="filter-group">${mermaids.map((m, idx) =>
+        `<button type="button" class="filter-btn${idx === dIdx ? " is-active" : ""}" aria-pressed="${idx === dIdx}" data-diagram-idx="${idx}">${escHtml(String(m.title || `#${idx + 1}`).replace(/`/g, "").replace(/^\d+\.\s+/, ""))}</button>`
+      ).join("")}</div></div>`
     : "";
-  const activeDiagram = mermaids[dIdx] ? `<div class="diagram-box">${renderMermaidSvg(mermaids[dIdx].code, lang)}</div>` : "";
+  const activeDiagram = mermaids[dIdx] ? `${diagramSwitcher}<div class="diagram-box">${renderMermaidSvg(mermaids[dIdx].code, lang)}</div>` : "";
 
   const starterPaths = lang === "en"
     ? ["README.md", "ARCHITECTURE.md", "AGENTS.md", "README_CN.md", "docs/design/DESIGN.md"]
@@ -146,20 +156,19 @@ export function renderOverviewView(graph, uiState) {
   }).join("");
 
   const topNote = p.identity === "template" ? t(lang, "templateGuideNote") : (p.is_day_zero ? t(lang, "dayZeroNote") : "");
-  const docLoc = p.doc_loc != null ? ` · ${t(lang, "docLocLabel")} ${fmtNum(p.doc_loc)} ${t(lang, "linesUnit")}` : "";
-  const canvasSummary = `${trStage(lang, p.stage)} · ${fmtNum(p.domain_count)} ${t(lang, "domainsUnit")} · ${fmtNum(p.doc_count)} ${t(lang, "docsUnit")} · ${t(lang, "codeLocLabel")} ${fmtNum(p.total_loc)} ${t(lang, "linesUnit")}${docLoc}`;
+  const docLoc = p.doc_loc != null ? ` · <span class="num">${escHtml(`${t(lang, "docLocLabel")} ${fmtNum(p.doc_loc)} ${t(lang, "linesUnit")}`)}</span>` : "";
+  const canvasSummary = `<span>${escHtml(trStage(lang, p.stage))}</span> · <span class="num">${escHtml(`${fmtNum(p.domain_count)} ${t(lang, "domainsUnit")}`)}</span> · <span class="num">${escHtml(`${fmtNum(p.doc_count)} ${t(lang, "docsUnit")}`)}</span> · <span class="num">${escHtml(`${t(lang, "codeLocLabel")} ${fmtNum(p.total_loc)} ${t(lang, "linesUnit")}`)}</span>${docLoc}`;
 
   return {
     html: `<div class="orient-shell">
       <div class="canvas-bar">
-        <span class="small-note">${escHtml(canvasSummary)}</span>
+        <span class="small-note">${canvasSummary}</span>
         ${topNote ? `<span class="small-note">${escHtml(topNote)}</span>` : ""}
       </div>
       <div class="platter">
         <div class="platter-section">
           <div class="overview-hero-head">
             <h1 class="overview-h1">${escHtml(p.name || t(lang, "brandFallback"))}</h1>
-            ${diagramSwitcher}
           </div>
           <p class="overview-lead">${escHtml(p.one_liner || t(lang, "overviewIntroTitle"))}</p>
           ${alertHtml}
@@ -220,7 +229,7 @@ export function renderBoundariesView(graph, uiState) {
         <button type="button" class="filter-btn${subMode === "findings" ? " is-active" : ""}" aria-pressed="${subMode === "findings"}" data-bmode="findings">${escHtml(t(lang, "subModeBoundariesFindings"))} (${findings.length})</button>
       </div>
       <label class="sr-only" for="boundary-domain-select">${escHtml(t(lang, "ariaDomainFilter"))}</label>
-      <select class="input-ctl compact-select" id="boundary-domain-select" aria-label="${escHtml(t(lang, "ariaDomainFilter"))}">
+      <select class="input-ctl compact-select domain-select" id="boundary-domain-select" aria-label="${escHtml(t(lang, "ariaDomainFilter"))}">
         <option value="">${escHtml(t(lang, "filterAllDomains"))}</option>
         ${domains.map((d) => `<option value="${escHtml(d.id)}"${d.id === uiState.boundaryDomain ? " selected" : ""}>${escHtml(d.name)}</option>`).join("")}
       </select>
@@ -241,14 +250,19 @@ export function renderBoundariesView(graph, uiState) {
       const maxLoc = mod.max_file_loc || 0, capLoc = mod.max_loc || 500;
       const barTone = maxLoc > capLoc ? "err" : (maxLoc >= capLoc * 0.85 ? "warn" : "");
       const maxPath = mod.max_file_path ? `${truncMiddle(mod.max_file_path, 12, 12)} (${maxLoc}/${capLoc})` : "-";
+      const isDocOnly = (mod.loc || 0) === 0 && (mod.doc_loc || 0) > 0;
+      const locCellHtml = isDocOnly
+        ? `<div class="prop-cell"><span class="num">${escHtml(`${t(lang, "docLocLabel")} ${fmtNum(mod.doc_loc)} ${t(lang, "linesUnit")}`)}</span><div class="row-sub num">${escHtml(`${fmtNum(mod.doc_count || 0)} ${t(lang, "docsUnit")}`)}</div></div>`
+        : `<div class="prop-cell"><span class="prop-inline">${renderPropBar(maxLoc, capLoc, barTone)}<span class="num">${escHtml(fmtNum(mod.loc))} ${escHtml(t(lang, "linesUnit"))}</span></span><div class="row-sub mono-trunc">${escHtml(maxPath)}</div></div>`;
+      const briefText = mod.promise || mod.summary || "";
       if (isExp) inspectorHtml = buildContextPackHtml(pack, graph, lang, canMutate, uiState, "insp");
       const expRow = isExp ? `<tr class="inline-expand-row"><td colspan="5">${buildContextPackHtml(pack, graph, lang, canMutate, uiState, "inline")}</td></tr>` : "";
       return `<tr class="data-row" tabindex="${isExp || (!hasModExp && idx === 0) ? "0" : "-1"}" aria-expanded="${isExp}" data-expand-key="${escHtml(key)}" data-context-q="${escHtml(mod.id)}" data-expanded="${isExp}">
-        <td><span class="row-sig" aria-hidden="true">${isExp ? "▾" : "▸"}</span><strong>${fmtInline(mod.title || mod.id)}</strong><div class="row-sub mono">${escHtml(mod.id)}</div><div class="row-sub">${fmtInline(mod.promise || mod.summary || "")}</div></td>
+        <td>${_splitSig(isExp)}<strong>${fmtInline(mod.title || mod.id)}</strong><div class="row-sub mono">${escHtml(mod.id)}</div><div class="row-sub row-clamp-2" title="${escHtml(stripTicks(briefText))}">${fmtInline(briefText)}</div></td>
         <td><span class="status-label"><span class="status-dot ${dotCls}"></span>${escHtml(trStage(lang, mod.stage))}</span></td>
         <td class="col-pri-3">${escHtml(dom.name)}</td>
-        <td class="col-pri-2 num"><div class="prop-cell"><span class="prop-inline">${renderPropBar(maxLoc, capLoc, barTone)}<span>${escHtml(fmtNum(mod.loc))} ${escHtml(t(lang, "linesUnit"))}</span></span><div class="row-sub mono-trunc">${escHtml(maxPath)}</div></div></td>
-        <td class="col-pri-2 num">${escHtml(`${mod.violation_count || 0} ${t(lang, "violationsUnit")} · ${mod.git_lag || 0} ${t(lang, "docLagUnit")}`)}</td>
+        <td class="col-pri-2">${locCellHtml}</td>
+        <td class="col-pri-2"><div class="num">${escHtml(`${mod.violation_count || 0} ${t(lang, "violationsUnit")}`)}</div><div class="row-sub num">${escHtml(`${mod.git_lag || 0} ${t(lang, "docLagUnit")}`)}</div></td>
       </tr>${expRow}`;
     }).join("");
     bodyHtml = filteredMods.length
@@ -287,7 +301,7 @@ export function renderBoundariesView(graph, uiState) {
       if (isExp) inspectorHtml = buildFndCard("insp");
       const expRow = isExp ? `<tr class="inline-expand-row"><td colspan="3">${buildFndCard("inline")}</td></tr>` : "";
       return `<tr class="data-row" tabindex="${isExp || (!hasFndExp && idx === 0) ? "0" : "-1"}" aria-expanded="${isExp}" data-expand-key="${escHtml(key)}" data-context-q="${escHtml(f.path)}" data-expanded="${isExp}">
-        <td><span class="row-sig" aria-hidden="true">${isExp ? "▾" : "▸"}</span><strong>${escHtml(trRuleId(lang, f.rule_id))}</strong><div class="row-sub">${escHtml(f.message)}</div></td>
+        <td>${_splitSig(isExp)}<strong>${escHtml(trRuleId(lang, f.rule_id))}</strong><div class="row-sub">${escHtml(f.message)}</div></td>
         <td><span class="status-label"><span class="status-dot ${dotCls}"></span>${escHtml(trSeverity(lang, f.severity))}</span></td>
         <td class="col-pri-2 mono-trunc">${escHtml(shortLoc)}</td>
       </tr>${expRow}`;
@@ -363,7 +377,7 @@ export function renderRoadmapView(graph, uiState) {
       if (ms.id !== lastMsId) {
         lastMsId = ms.id;
         if (!firstParent || firstParent === dom.name) firstParent = pPath;
-        trs.push(`<tr class="data-row" data-parent-path="${escHtml(pPath)}" data-toggle-group="ms:${escHtml(ms.id)}"><td colspan="4" class="tree-cell-d1"><button type="button" class="tree-group-toggle" aria-expanded="${!msCol}">${msCol ? "▸" : "▾"} <strong>${escHtml(ms.id)}</strong> · ${escHtml(ms.name)}</button> <span class="prop-inline">${renderPropBar(ms.done_tasks, ms.total_tasks, "ok")}<span class="small-note num">${ms.done_tasks}/${ms.total_tasks}</span></span></td></tr>`);
+        trs.push(`<tr class="data-row" data-parent-path="${escHtml(pPath)}" data-toggle-group="ms:${escHtml(ms.id)}"><td colspan="4" class="tree-cell-d1">${_treeGuides(1)}<button type="button" class="tree-group-toggle" aria-expanded="${!msCol}">${msCol ? "▸" : "▾"} <strong>${escHtml(ms.id)}</strong> · ${escHtml(ms.name)}</button> <span class="prop-inline">${renderPropBar(ms.done_tasks, ms.total_tasks, "ok")}<span class="small-note num">${ms.done_tasks}/${ms.total_tasks}</span></span></td></tr>`);
       }
       if (msCol) continue;
       if (firstParent === dom.name) firstParent = pPath;
@@ -372,14 +386,15 @@ export function renderRoadmapView(graph, uiState) {
       renderedTkIdx += 1;
       const dotCls = tk.state === "blocked" ? "dot-err" : (tk.state === "ready_for_check" ? "dot-warn" : (tk.state === "done" ? "dot-ok" : "dot-idle"));
       const pack = uiState.contextCache[tk.id] || taskPackFromGraph(graph, dom, ms, tk);
-      const cellCls = `tree-cell-d${Math.min(4, Math.max(2, Number(tk.depth) || 2))}`;
+      const tkDepth = Math.min(4, Math.max(2, Number(tk.depth) || 2));
+      const cellCls = `tree-cell-d${tkDepth}`;
       const srcDec = [...(tk.sources || []), ...(tk.decisions || [])].join(", ") || (tk.specs || []).join(", ") || "-";
       if (isExp) inspectorHtml = buildContextPackHtml(pack, graph, lang, canMutate, uiState, "insp");
       trs.push(`<tr class="data-row" tabindex="${rowTab}" aria-expanded="${isExp}" data-parent-path="${escHtml(pPath)}" data-expand-key="${escHtml(key)}" data-context-q="${escHtml(tk.id)}" data-expanded="${isExp}">
-        <td class="${cellCls}"><span class="row-sig" aria-hidden="true">${isExp ? "▾" : "▸"}</span><strong>${escHtml(tk.id)}</strong> · ${fmtInline(tk.title)}</td>
+        <td class="${cellCls}">${_treeGuides(tkDepth)}${_splitSig(isExp)}<strong>${escHtml(tk.id)}</strong> · ${fmtInline(tk.title)}</td>
         <td class="num"><span class="status-label"><span class="status-dot ${dotCls}"></span>${escHtml(trTaskState(lang, tk.state))}</span></td>
         <td class="col-pri-2 num">${escHtml(trHumanCheck(lang, tk.human_check))}</td>
-        <td class="col-pri-3 mono">${escHtml(srcDec)}</td>
+        <td class="col-pri-3"><div class="mono row-clamp-2" title="${escHtml(srcDec)}">${escHtml(srcDec)}</div></td>
       </tr>`);
       if (isExp) trs.push(`<tr class="inline-expand-row"><td colspan="4">${buildContextPackHtml(pack, graph, lang, canMutate, uiState, "inline")}</td></tr>`);
     }

@@ -58,8 +58,17 @@
   border-color: var(--status-err);
 }
 
+.diagram-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 8px;
+}
+
 .alert-strip .status-label,
-.ready-disclosure .status-label,
+.ready-disclosure > summary .status-label,
 .platter-section > .status-label {
   white-space: normal;
   min-width: 0;
@@ -106,18 +115,16 @@
   @container workspace (min-width: 1024px) {
     .mgmt-split.has-inspector {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 396px;
+      grid-template-columns: minmax(0, 1fr) 372px;
       height: 100%;
       min-height: 0;
       overflow: hidden;
     }
 
-    .mgmt-split.has-inspector .col-pri-3 {
-      display: none;
-    }
-
-    .mgmt-split.has-inspector .col-hint-mid {
-      display: inline;
+    .mgmt-split.has-inspector .sig-inline { display: none; }
+    .mgmt-split.has-inspector .sig-split { display: inline-block; }
+    .mgmt-split.has-inspector .data-row[data-expanded="true"] {
+      box-shadow: inset 2px 0 0 var(--accent-primary);
     }
 
     .mgmt-split.has-inspector tr.inline-expand-row {
@@ -139,6 +146,11 @@
     .mgmt-split.has-inspector .inspector-pane .inline-expand-card {
       margin: 0;
     }
+  }
+
+  @container workspace (min-width: 1024px) and (max-width: 1180px) {
+    .mgmt-split.has-inspector .col-pri-3 { display: none; }
+    .mgmt-split.has-inspector .col-hint-mid { display: inline; }
   }
 }
 
@@ -184,13 +196,24 @@
 .prop-fill-err { background: var(--status-err); }
 
 .prop-w-0 { width: 0%; }
+.prop-w-2 { width: 2%; }
+.prop-w-5 { width: 5%; }
 .prop-w-10 { width: 10%; }
+.prop-w-15 { width: 15%; }
 .prop-w-20 { width: 20%; }
+.prop-w-25 { width: 25%; }
 .prop-w-30 { width: 30%; }
+.prop-w-35 { width: 35%; }
 .prop-w-40 { width: 40%; }
+.prop-w-45 { width: 45%; }
 .prop-w-50 { width: 50%; }
+.prop-w-55 { width: 55%; }
 .prop-w-60 { width: 60%; }
+.prop-w-65 { width: 65%; }
 .prop-w-70 { width: 70%; }
+.prop-w-75 { width: 75%; }
 .prop-w-80 { width: 80%; }
+.prop-w-85 { width: 85%; }
 .prop-w-90 { width: 90%; }
+.prop-w-95 { width: 95%; }
 .prop-w-100 { width: 100%; }

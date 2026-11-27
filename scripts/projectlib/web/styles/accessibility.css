@@ -41,7 +41,13 @@ tr.data-row:focus-visible {
   .doc-tree-btn,
   .check-label,
   .tree-group-toggle,
-  .diagram-src-toggle > summary {
+  .diagram-src-toggle > summary,
+  .radio-item,
+  .starter-link,
+  .jump-back-pill,
+  .sidenote-inline-wrap > summary,
+  .ready-disclosure > summary,
+  .drawer-cat-group > summary {
     min-height: 40px;
   }
 

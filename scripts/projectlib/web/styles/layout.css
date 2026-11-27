@@ -216,7 +216,7 @@ body {
 
 @media (min-width: 1280px) {
   body.doc-drawer-open .reading-shell {
-    margin-left: 332px;
+    margin-left: max(332px, calc(328px + (100% - 328px - 1040px) / 2));
     margin-right: auto;
     max-width: min(1040px, calc(100vw - 348px));
   }

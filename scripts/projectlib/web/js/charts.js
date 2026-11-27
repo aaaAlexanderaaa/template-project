@@ -2,7 +2,16 @@
 // Out of scope: Mermaid text parsing (diagrams.js), DOM drawer rendering (drawer.js), and API calls.
 // Anchors: spec=ui.perspective-web, docs/contracts/frontend-and-visual-discipline.md, SRC-016, SRC-019
 
-import { escHtml, wrapTextLines, t, trStage, trTaskState, trDecisionStatus } from "./i18n.js";
+import { escHtml, stripTicks, wrapTextLines, t, trStage, trTaskState, trDecisionStatus } from "./i18n.js";
+
+function clipWords(v, lim = 96) {
+  const raw = stripTicks(String(v ?? "")).replace(/\s+/g, " ").trim();
+  if (raw.length <= lim) return raw;
+  const head = raw.slice(0, lim - 1);
+  const cut = head.lastIndexOf(" ");
+  const clean = (cut > lim * 0.65 ? head.slice(0, cut) : head).replace(/[\s(,:;/-]+$/, "");
+  return `${clean}…`;
+}
 
 export function esc(value) {
   return escHtml(value);
@@ -96,10 +105,12 @@ export function renderTimelineSvg(data, lang = "zh") {
     ...eras,
     ...pivots.map((p) => {
       const stText = trDecisionStatus(lang, p.status);
+      const cleanTitle = stripTicks(p.title || p.id);
       return {
         kind: "pivot",
         id: p.id,
-        title: `${p.id}: ${p.title}`,
+        fullTitle: `${p.id}: ${cleanTitle}`,
+        title: `${p.id}: ${clipWords(cleanTitle, 44)}`,
         sub: p.superseded_by ? `${stText} -> ${p.superseded_by}` : stText,
         active: p.status === "current" || p.status === "accepted",
       };
@@ -113,38 +124,52 @@ export function renderTimelineSvg(data, lang = "zh") {
     },
   ];
 
-  const colW = 186, padX = 28, axisY = 62, cardY = 84;
-  const width = Math.max(680, padX * 2 + nodes.length * colW);
-  const wrappedTitles = nodes.map((n) => wrapLines(n.title, 20));
-  const wrappedSubs = nodes.map((n) => wrapLines(n.sub, 20));
-  const maxLines = Math.max(2, ...wrappedTitles.map((r) => r.length));
-  const maxSubLines = Math.max(1, ...wrappedSubs.map((r) => r.length));
-  const boxH = 28 + maxLines * 15 + maxSubLines * 14;
-  const height = cardY + boxH + 22;
+  const perRow = Math.min(4, Math.max(1, nodes.length));
+  const boxW = 166, gapX = 18, padX = 16, rowGap = 24;
+  const width = Math.max(540, padX * 2 + perRow * boxW + (perRow - 1) * gapX);
+  const rowsList = [];
+  for (let i = 0; i < nodes.length; i += perRow) rowsList.push(nodes.slice(i, i + perRow));
 
-  const line = `<line x1="${padX + 40}" y1="${axisY}" x2="${width - padX - 40}" y2="${axisY}" class="svg-axis-line" />`;
-  const items = nodes.map((n, idx) => {
-    const cx = padX + idx * colW + 88;
-    const dotCls = n.kind === "head" ? (n.warn ? "svg-dot-signal" : "svg-dot-sage") : (n.kind === "pivot" ? "svg-dot-focus" : "svg-dot-sage");
-    const boxCls = n.kind === "head" && n.warn ? "svg-box-warn" : (n.active ? "svg-box-focus" : "svg-box-clean");
-    const attr = n.kind === "pivot" ? ` tabindex="0" role="button" data-open-trace="${esc(n.id)}"` : "";
-    const tag = n.kind === "era" ? (lang === "zh" ? "归档基线" : "Archived") : (n.kind === "pivot" ? "ADR" : "HEAD");
-    const rows = wrappedTitles[idx];
-    const subRows = wrappedSubs[idx];
-    const tspans = rows.map((r, ri) => `<text x="${cx}" y="${cardY + 24 + ri * 15}" text-anchor="middle" font-size="11.5" font-weight="500" class="svg-text-ink">${esc(r)}</text>`).join("");
-    const subStart = cardY + boxH - 10 - (subRows.length - 1) * 13;
-    const subCls = n.warn ? "svg-text-signal" : (boxCls === "svg-box-sage" || boxCls === "svg-box-warn" ? "svg-text-sec" : "svg-text-muted");
-    const subTspans = subRows.map((sr, si) => `<text x="${cx}" y="${subStart + si * 13}" text-anchor="middle" font-size="10.5" class="${subCls}">${esc(sr)}</text>`).join("");
-    return `<g class="svg-node"${attr}>
-      <title>${esc(n.title)}${n.sub ? ` (${esc(n.sub)})` : ""}</title>
-      <circle cx="${cx}" cy="${axisY}" r="6" class="${dotCls}" />
-      <text x="${cx}" y="${axisY - 14}" text-anchor="middle" font-size="10.5" font-weight="600" class="svg-text-muted">${esc(tag)}</text>
-      <rect x="${cx - 82}" y="${cardY}" width="164" height="${boxH}" rx="8" class="${boxCls}" />
-      ${tspans}${subTspans}
-    </g>`;
-  }).join("");
-
-  return `<svg viewBox="0 0 ${width} ${height}" class="svg-canvas${width > 1100 ? " svg-wide" : ""}" role="img" aria-label="${esc(t(lang, "ariaSvgTimeline"))}">${line}${items}</svg>`;
+  let curY = 14;
+  const axisLines = [], items = [];
+  rowsList.forEach((rowNodes, rIdx) => {
+    const wrappedT = rowNodes.map((n) => wrapLines(n.title, 20));
+    const wrappedS = rowNodes.map((n) => wrapLines(n.sub, 20));
+    const maxL = Math.max(2, ...wrappedT.map((r) => r.length));
+    const maxSL = Math.max(1, ...wrappedS.map((r) => r.length));
+    const boxH = 26 + maxL * 15 + maxSL * 14;
+    const axisY = curY + 20, cardY = curY + 36;
+    const firstCx = padX + boxW / 2;
+    const lastCx = padX + (rowNodes.length - 1) * (boxW + gapX) + boxW / 2;
+    if (rowNodes.length > 1) axisLines.push(`<line x1="${firstCx}" y1="${axisY}" x2="${lastCx}" y2="${axisY}" class="svg-axis-line" />`);
+    if (rIdx + 1 < rowsList.length) {
+      const nextAxisY = cardY + boxH + rowGap + 20;
+      const midY = cardY + boxH + rowGap / 2;
+      axisLines.push(`<path d="M ${lastCx + 6} ${axisY} L ${width - 6} ${axisY} L ${width - 6} ${midY} L 6 ${midY} L 6 ${nextAxisY} L ${firstCx - 6} ${nextAxisY}" class="svg-edge-dashed" />`);
+    }
+    rowNodes.forEach((n, ci) => {
+      const cx = padX + ci * (boxW + gapX) + boxW / 2;
+      const dotCls = n.kind === "head" ? (n.warn ? "svg-dot-signal" : "svg-dot-sage") : (n.kind === "pivot" ? "svg-dot-focus" : "svg-dot-sage");
+      const boxCls = n.kind === "head" && n.warn ? "svg-box-warn" : (n.active ? "svg-box-focus" : "svg-box-clean");
+      const attr = n.kind === "pivot" ? ` tabindex="0" role="button" data-open-trace="${esc(n.id)}"` : "";
+      const tag = n.kind === "era" ? (lang === "zh" ? "归档基线" : "Archived") : (n.kind === "pivot" ? "ADR" : "HEAD");
+      const tLines = wrappedT[ci], sLines = wrappedS[ci];
+      const tspans = tLines.map((r, ri) => `<text x="${cx}" y="${cardY + 22 + ri * 15}" text-anchor="middle" font-size="11.5" font-weight="500" class="svg-text-ink">${esc(r)}</text>`).join("");
+      const subStart = cardY + boxH - 10 - (sLines.length - 1) * 13;
+      const subCls = n.warn ? "svg-text-signal" : (boxCls === "svg-box-sage" || boxCls === "svg-box-warn" ? "svg-text-sec" : "svg-text-muted");
+      const subTspans = sLines.map((sr, si) => `<text x="${cx}" y="${subStart + si * 13}" text-anchor="middle" font-size="10.5" class="${subCls}">${esc(sr)}</text>`).join("");
+      items.push(`<g class="svg-node"${attr}>
+        <title>${esc(n.fullTitle || n.title)}${n.sub ? ` (${esc(n.sub)})` : ""}</title>
+        <circle cx="${cx}" cy="${axisY}" r="5.5" class="${dotCls}" />
+        <text x="${cx}" y="${axisY - 11}" text-anchor="middle" font-size="10.5" font-weight="600" class="svg-text-muted">${esc(tag)}</text>
+        <rect x="${cx - boxW / 2}" y="${cardY}" width="${boxW}" height="${boxH}" rx="8" class="${boxCls}" />
+        ${tspans}${subTspans}
+      </g>`);
+    });
+    curY = cardY + boxH + rowGap;
+  });
+  const height = curY - rowGap + 14;
+  return `<svg viewBox="0 0 ${width} ${height}" class="svg-canvas" role="img" aria-label="${esc(t(lang, "ariaSvgTimeline"))}">${axisLines.join("")}${items.join("")}</svg>`;
 }
 
 export function renderProvenanceSvg(nodeEntry, lang = "zh") {
@@ -152,23 +177,19 @@ export function renderProvenanceSvg(nodeEntry, lang = "zh") {
   if (!tr.found) {
     return `<p class="muted">${esc(lang === "zh" ? "暂无溯源记录。" : "No lineage record.")}</p>`;
   }
-  const clipTxt = (v, lim = 96) => {
-    const raw = String(v ?? "").replace(/\s+/g, " ").trim();
-    return raw.length > lim ? `${raw.slice(0, lim - 1)}…` : raw;
-  };
   const originSub = tr.date || (tr.status ? trDecisionStatus(lang, tr.status) : "");
-  const col1 = [{ id: tr.id, title: clipTxt(tr.title || tr.quote || tr.id), sub: originSub, cls: "svg-box-focus", attr: `data-open-trace="${esc(tr.id)}"` }];
+  const col1 = [{ id: tr.id, title: clipWords(tr.title || tr.quote || tr.id, 96), sub: originSub, cls: "svg-box-focus", attr: `data-open-trace="${esc(tr.id)}"` }];
   const midItems = tr.anchor_type === "source"
-    ? (tr.decisions || []).map((d) => ({ id: d.id, title: clipTxt(d.title || d.id), sub: trDecisionStatus(lang, d.status || "") }))
+    ? (tr.decisions || []).map((d) => ({ id: d.id, title: clipWords(d.title || d.id, 96), sub: trDecisionStatus(lang, d.status || "") }))
     : (tr.sources || []).map((s) => (typeof s === "string"
         ? { id: s, title: s, sub: lang === "zh" ? "用户原话" : "User quote" }
-        : { id: s.id, title: clipTxt(s.quote || s.context || s.id), sub: s.date || (lang === "zh" ? "用户原话" : "User quote") }));
+        : { id: s.id, title: clipWords(s.quote || s.context || s.id, 96), sub: s.date || (lang === "zh" ? "用户原话" : "User quote") }));
   const col2 = midItems.length
     ? midItems.map((d) => ({ id: d.id, title: `${d.id}: ${d.title || d.id}`, sub: d.sub || "", cls: "svg-box-clean", attr: `data-open-trace="${esc(d.id)}"` }))
     : [{ id: "-", title: lang === "zh" ? "直接落地到模块" : "Direct to modules", sub: "", cls: "svg-box-subtle", attr: "" }];
   const mods = tr.modules || [];
   const col3 = mods.length
-    ? mods.map((m) => ({ id: m.id, title: `${m.title || m.id}`, sub: `${m.id} · ${trStage(lang, m.stage)}`, cls: "svg-box-clean", attr: `data-open-module="${esc(m.id)}"` }))
+    ? mods.map((m) => ({ id: m.id, title: stripTicks(m.title || m.id), sub: `${m.id} · ${trStage(lang, m.stage)}`, cls: "svg-box-clean", attr: `data-open-module="${esc(m.id)}"` }))
     : [{ id: "-", title: lang === "zh" ? "尚无关联模块" : "No owning module yet", sub: "", cls: "svg-box-subtle", attr: "" }];
   const col4 = [];
   if ((tr.verified_done_count || 0) > 0) {
@@ -183,7 +204,7 @@ export function renderProvenanceSvg(nodeEntry, lang = "zh") {
   for (const tk of (tr.open_or_pending_tasks || [])) {
     col4.push({
       id: tk.id,
-      title: `${tk.id}: ${tk.title}`,
+      title: `${tk.id}: ${clipWords(tk.title, 120)}`,
       sub: trTaskState(lang, tk.state),
       cls: tk.state === "blocked" ? "svg-box-warn" : "svg-box-clean",
       attr: `data-open-trace="${esc(tr.id)}"`,
@@ -232,7 +253,7 @@ export function renderProvenanceSvg(nodeEntry, lang = "zh") {
     return `<g class="svg-node" ${kbAttr}><title>${esc(b.title)}${b.sub ? ` (${esc(b.sub)})` : ""}</title><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" class="${b.cls}" />${tspans}${subSvg}</g>`;
   }).join("");
 
-  return `<svg viewBox="0 0 ${width} ${maxY}" class="svg-canvas svg-wide" role="img" aria-label="${esc(t(lang, "ariaSvgProvenance"))}">${markerDefs(uid)}${headers}${edges}${nodesSvg}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${maxY}" class="svg-canvas svg-wide" role="img" aria-label="${esc(t(lang, "ariaSvgProvenance"))}">${markerDefs(uid)}${headers}${edges}${nodesSvg}</svg><div class="diagram-scroll-hint">${esc(t(lang, "diagramScrollHint"))}</div>`;
 }
 
 export function renderDomainMapSvg(domains, domainEdges, lang = "zh") {
@@ -246,7 +267,7 @@ export function renderDomainMapSvg(domains, domainEdges, lang = "zh") {
     const overN = d.oversized_count || 0;
     const hasWarn = vioN > 0 || overN > 0;
     const cls = hasWarn ? "svg-box-warn" : (d.is_exemplar ? "svg-box-sage" : "svg-box-clean");
-    const nameLines = wrapLines(d.name || d.id, 28);
+    const nameLines = wrapLines(stripTicks(d.name || d.id), 28);
     const meta = `${trStage(lang, d.stage)} · ${d.module_count || 0} ${t(lang, "modulesUnit")} · ${d.loc || 0} ${t(lang, "linesUnit")}`;
     const warnParts = [];
     if (vioN > 0) warnParts.push(lang === "zh" ? `${vioN} 条越界` : `${vioN} violation(s)`);
@@ -370,7 +391,7 @@ export function renderModuleMapSvg(domain, lang = "zh") {
       } else {
         const warn = (m.violation_count || 0) > 0 || (m.oversized_count || 0) > 0;
         const cls = warn ? "svg-box-warn" : (domain.is_exemplar ? "svg-box-sage" : "svg-box-clean");
-        const titleText = m.title || m.id;
+        const titleText = stripTicks(m.title || m.id);
         const metaText = `${m.id} · ${m.loc || 0} ${t(lang, "linesUnit")}`;
         const lines = wrapLines(titleText, 24);
         const metaLines = wrapLines(metaText, 30);
@@ -458,5 +479,7 @@ export function renderModuleMapSvg(domain, lang = "zh") {
   }).join("");
 
   const finalH = Math.max(height, maxEdgeY);
-  return `<svg viewBox="0 0 ${width} ${finalH}" class="svg-canvas${width > 740 ? " svg-wide" : ""}" role="img" aria-label="${esc(t(lang, "ariaSvgModuleMap"))}">${markerDefs(uid)}${edgesSvg}${nodesSvg}</svg>`;
+  const wideCls = width > 960 ? " svg-wide" : "";
+  const hint = wideCls ? `<div class="diagram-scroll-hint">${esc(t(lang, "diagramScrollHint"))}</div>` : "";
+  return `<svg viewBox="0 0 ${width} ${finalH}" class="svg-canvas${wideCls}" role="img" aria-label="${esc(t(lang, "ariaSvgModuleMap"))}">${markerDefs(uid)}${edgesSvg}${nodesSvg}</svg>${hint}`;
 }
