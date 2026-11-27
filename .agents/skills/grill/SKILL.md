@@ -11,9 +11,12 @@ description: Challenge project direction, architecture, boundaries, UX, or Goodh
    [delivery-and-verification.md](../../../docs/contracts/delivery-and-verification.md#independent-review-definition),
    and [grill.md](../../../docs/guides/grill.md).
 3. Challenge the design or repository against first principles:
-   - Before coding unapproved UX/product flows, grill the draft openly, present
-     genuinely distinct architectural options, and pause (`blocked`) for owner
-     approval instead of assuming consent.
+   - Before coding unapproved product or visual directions, grill the draft
+     openly, present genuinely distinct options with rendered visual previews or
+     real screenshots (including current-screen screenshots when modifying an
+     existing UI) and plain business/product trade-offs, and pause (`blocked`)
+     for owner approval—while owning single-answer specialist UX and engineering
+     judgments directly rather than turning them into fake quizzes.
    - In holistic reviews, inspect judgments with open expectation violations
      first and consider removing or simplifying rules before proposing additions.
    - Audit whether the repo centers on real operational logic, state ownership,

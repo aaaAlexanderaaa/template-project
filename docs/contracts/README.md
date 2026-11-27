@@ -16,11 +16,12 @@ Active engineering discipline is organized into focused contracts:
    after repeated failures), and
    change-based `/grill` triggers.
 4. [frontend-and-visual-discipline.md](frontend-and-visual-discipline.md) —
-   Four ordered layers: principles, a mandatory measurable
-   best-practice baseline (WCAG 2.2 AA, typography, Core Web Vitals, states,
-   chart perception, honest provenance), replaceable owner preferences (the
-   default calm-platter style), and reference practices, plus the
-   approval gate and pre-delivery UI checks.
+   Separates context-driven frontend design (`docs/design/DESIGN.md` + per-view
+   surface specs derived from continuous user actions, data relationships, and
+   target devices under an explicit owner approval gate) from the mandatory
+   frontend engineering baseline (WCAG 2.2 AA, URL-synced state, race-safe async
+   and form safeguards, accessible component primitives, resilient CSS, and Core
+   Web Vitals).
 5. [information-organization.md](information-organization.md) — How to
    organize information for readers across documents, interface information
    architecture, and knowledge content: reader task first, organizing schemes,

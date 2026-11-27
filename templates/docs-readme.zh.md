@@ -13,7 +13,8 @@ authority: normative
 | 系统目标与顶层数据流 | `ARCHITECTURE.md` |
 | 业务域说明与成熟度阶段 | `docs/specs/<domain>/README.md` |
 | 模块职责范围、对外承诺与依赖边界 | `docs/specs/<domain>/<module>.md` |
-| 前端界面设计稿与负责人批准状态 | `docs/design/<surface>.md` |
+| 项目全局视觉系统、主导交互模式与语义变量 | `docs/design/DESIGN.md`（有前端界面时建立） |
+| 单页面交互流、拍板状态、URL 参数与全状态表 | `docs/design/<surface>.md` |
 | 跨模块权衡与架构决策 | `docs/decisions/ADR-*.md` |
 | 用户原话诉求与提出场景 | `docs/sources.toml` |
 | 里程碑分栏与任务队列 | `docs/work.toml` |

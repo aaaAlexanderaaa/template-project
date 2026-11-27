@@ -73,3 +73,18 @@ supersedes: []
     forward.
   - Putting information organization inside the frontend contract was rejected:
     the same rules govern documents and knowledge content that have no UI.
+
+- **Observed violation & resolution (2026-11-26, `SRC-038`)**:
+  - *Observed*: Shipping the concrete `Calm-Platter` tokens, pixel dimensions,
+    and 4-archetype shell inside the default frontend contract and
+    `surface-spec` template still anchored agents onto a single desktop admin
+    table look while skipping real frontend design derivation (continuous
+    action flows, visual contrast, spatial data encodings, device ergonomics)
+    and dynamic frontend engineering rules (URL state sync, accessible headless
+    primitives, async/form safeguards).
+  - *Resolution (Revise expectation — applied in `ADR-010`)*: Move personal
+    aesthetic preferences and dislikes back to the owner's personal context so
+    `template-project` remains domain-neutral; split and connect context-driven
+    frontend design (`docs/design/DESIGN.md` + lightweight `surface-spec`) with
+    a mandatory frontend engineering baseline and an optional self-contained
+    `frontend-design-engineering` skill.

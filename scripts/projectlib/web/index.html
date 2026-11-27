@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<!-- Role: Single HTML shell for the calm-platter 4-view Project Overview workbench (zero inline styles or external CDN). -->
-<!-- Anchors: spec=ui.perspective-web, ADR-005, SRC-016, SRC-019, SRC-022 -->
+<!-- Role: Single HTML shell for the 4-view Project Overview workbench (zero inline styles or external CDN). -->
+<!-- Anchors: spec=ui.perspective-web, ADR-005, ADR-010, SRC-016, SRC-019, SRC-022, SRC-040 -->
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Project Overview</title>
   <link rel="stylesheet" href="/styles/tokens.css" />
   <link rel="stylesheet" href="/styles/layout.css" />
   <link rel="stylesheet" href="/styles/components.css" />
+  <link rel="stylesheet" href="/styles/overlays.css" />
   <link rel="stylesheet" href="/styles/tables-and-inline.css" />
+  <link rel="stylesheet" href="/styles/inspector-and-bars.css" />
   <link rel="stylesheet" href="/styles/prose-and-svg.css" />
   <link rel="stylesheet" href="/styles/accessibility.css" />
 </head>
@@ -22,14 +24,14 @@
       </div>
 
       <div class="topbar-center">
-        <nav class="view-tabs" id="view-tabs" role="tablist" aria-label="Primary views">
-          <button type="button" role="tab" class="view-tab" data-view="overview" data-label="导览" id="tab-overview"></button>
-          <button type="button" role="tab" class="view-tab" data-view="boundaries" data-label="架构与边界" id="tab-boundaries"></button>
-          <button type="button" role="tab" class="view-tab" data-view="roadmap" data-label="推进与溯源" id="tab-roadmap"></button>
-          <button type="button" role="tab" class="view-tab" data-view="docs" data-label="全库文档" id="tab-docs"></button>
-        </nav>
+        <div class="view-tabs" id="view-tabs" role="tablist" aria-label="切换主视图">
+          <button type="button" role="tab" class="view-tab" data-view="overview" data-label="导览" id="tab-overview" aria-controls="view-overview"></button>
+          <button type="button" role="tab" class="view-tab" data-view="boundaries" data-label="架构与边界" id="tab-boundaries" aria-controls="view-boundaries"></button>
+          <button type="button" role="tab" class="view-tab" data-view="roadmap" data-label="推进与溯源" id="tab-roadmap" aria-controls="view-roadmap"></button>
+          <button type="button" role="tab" class="view-tab" data-view="docs" data-label="全库文档" id="tab-docs" aria-controls="view-docs"></button>
+        </div>
         <div class="view-select-wrap">
-          <select id="view-select" class="input-ctl compact-select" aria-label="Switch view">
+          <select id="view-select" class="input-ctl compact-select" aria-label="切换视图">
             <option value="overview"></option>
             <option value="boundaries"></option>
             <option value="roadmap"></option>
@@ -39,12 +41,12 @@
       </div>
 
       <div class="topbar-right">
-        <button type="button" id="btn-doc-drawer" class="top-btn topbar-primary-btn" data-action="toggle-doc-drawer"></button>
+        <button type="button" id="btn-doc-drawer" class="top-btn topbar-primary-btn" data-action="toggle-doc-drawer" aria-controls="doc-drawer" aria-expanded="false"></button>
         <button type="button" id="btn-run-tests" class="top-btn topbar-btn-collapsible" data-action="run-tests"></button>
         <button type="button" id="btn-mark-reviewed" class="top-btn topbar-btn-collapsible" data-action="mark-reviewed"></button>
         <button type="button" id="btn-lang" class="top-btn top-btn-lang topbar-btn-collapsible" data-action="toggle-lang">EN</button>
         <div class="more-wrap">
-          <button type="button" id="btn-more" class="top-btn" aria-haspopup="menu" aria-expanded="false" data-action="toggle-more">···</button>
+          <button type="button" id="btn-more" class="top-btn" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" data-action="toggle-more">···</button>
           <div id="more-menu" class="vibrancy-popover more-menu" role="menu" hidden></div>
         </div>
       </div>
@@ -53,13 +55,13 @@
   </header>
 
   <main class="workspace-host" id="workspace-host">
-    <section id="view-overview" class="view-panel"></section>
-    <section id="view-boundaries" class="view-panel" hidden></section>
-    <section id="view-roadmap" class="view-panel" hidden></section>
-    <section id="view-docs" class="view-panel" hidden></section>
+    <section id="view-overview" class="view-panel" role="tabpanel" aria-labelledby="tab-overview"></section>
+    <section id="view-boundaries" class="view-panel" role="tabpanel" aria-labelledby="tab-boundaries" hidden></section>
+    <section id="view-roadmap" class="view-panel" role="tabpanel" aria-labelledby="tab-roadmap" hidden></section>
+    <section id="view-docs" class="view-panel" role="tabpanel" aria-labelledby="tab-docs" hidden></section>
   </main>
 
-  <aside id="doc-drawer" class="vibrancy-drawer" aria-label="Document index drawer" hidden></aside>
+  <aside id="doc-drawer" class="vibrancy-drawer" aria-label="文档目录与搜索" hidden></aside>
   <div id="action-toast" class="action-toast" role="status" aria-live="polite" hidden></div>
   <button type="button" id="jump-back-btn" class="jump-back-pill" hidden></button>
 

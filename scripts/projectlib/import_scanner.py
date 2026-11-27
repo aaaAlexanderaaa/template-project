@@ -267,7 +267,11 @@ def scan_files_and_imports(
     for mod_id in modules:
         owned = by_mod[mod_id]
         total_loc = sum(f.lines for f in owned)
-        biggest = max(owned, key=lambda x: x.lines, default=None)
+        biggest = max(
+            owned,
+            key=lambda x: (x.lines / max(1, max_style_lines if x.is_style else max_source_lines), x.lines),
+            default=None,
+        )
         oversized = tuple(
             (f.path, f.lines)
             for f in owned

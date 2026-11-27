@@ -1,6 +1,6 @@
-/* Role: Vertical-line-free Priority+ tables, nested list guides, sticky parent path, and 12px-gapped inline expand cards.
- * Out of scope: Page viewport locking (layout.css), palette hex definitions (tokens.css), or doc prose.
- * Anchors: spec=ui.perspective-web, docs/contracts/frontend-and-visual-discipline.md, SRC-022 */
+/* Role: Priority+ tables, resting row signifiers, scroll-safe sticky headers, tree guides, and inline expand cards.
+ * Out of scope: Master-detail inspector split & proportion bars (inspector-and-bars.css) or prose (prose-and-svg.css).
+ * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-022, SRC-040 */
 
 .data-table {
   width: 100%;
@@ -19,6 +19,7 @@
   text-align: left;
   padding: 10px 14px;
   border-bottom: 1px solid var(--hairline);
+  white-space: nowrap;
 }
 
 body[data-archetype="orientation"] .data-table thead th { top: var(--topbar-height); }
@@ -29,10 +30,12 @@ body[data-archetype="orientation"] .data-table thead th { top: var(--topbar-heig
   border-bottom: 1px solid var(--hairline);
   vertical-align: top;
   color: var(--ink-primary);
+  overflow-wrap: break-word;
 }
 
 .data-row {
   cursor: pointer;
+  scroll-margin-top: 76px;
   transition: background-color 140ms ease;
 }
 
@@ -47,6 +50,22 @@ body[data-archetype="orientation"] .data-table thead th { top: var(--topbar-heig
 .data-row[data-expanded="true"] .small-note,
 .data-row[data-expanded="true"] .tertiary {
   color: var(--ink-secondary);
+}
+
+/* Explicit resting signifiers on selectable/expandable and jump rows */
+.row-sig {
+  display: inline-block;
+  width: 12px;
+  margin-right: 4px;
+  color: var(--ink-tertiary);
+  font-size: 11px;
+  text-align: center;
+  user-select: none;
+}
+
+.data-row[data-expanded="true"] .row-sig,
+.data-row:hover .row-sig {
+  color: var(--accent-primary);
 }
 
 .row-sub {
@@ -78,29 +97,20 @@ body[data-archetype="orientation"] .data-table thead th { top: var(--topbar-heig
   display: none;
 }
 
-@container workspace (max-width: 1024px) {
-  .col-pri-3 {
-    display: none;
-  }
-  .col-hint-mid {
-    display: inline;
-  }
+@container workspace (max-width: 1023px) {
+  .col-pri-3 { display: none; }
+  .col-hint-mid { display: inline; }
 }
 
 @container workspace (max-width: 680px) {
-  .col-pri-2,
-  .col-pri-3 {
-    display: none;
-  }
-  .col-hint-mid {
-    display: none;
-  }
-  .col-hint-narrow {
-    display: inline;
-  }
+  .col-pri-2, .col-pri-3 { display: none; }
+  .col-hint-mid { display: none; }
+  .col-hint-narrow { display: inline; }
+  .data-table thead th { white-space: normal; }
+  .data-table tbody td { overflow-wrap: anywhere; }
 }
 
-/* Nested multi-level roadmap rows with 1px hairline vertical indent lines */
+/* Nested multi-level roadmap rows with 1px vertical indent lines */
 .sticky-parent-bar {
   position: sticky;
   top: 0;
@@ -118,9 +128,7 @@ body[data-archetype="orientation"] .data-table thead th { top: var(--topbar-heig
   text-overflow: ellipsis;
 }
 
-.tree-table thead th {
-  top: 30px;
-}
+.tree-table thead th { top: 30px; }
 
 .data-table tbody td.tree-cell-d1 {
   padding-left: 24px;
@@ -137,11 +145,19 @@ body[data-archetype="orientation"] .data-table thead th { top: var(--topbar-heig
   box-shadow: inset 12px 0 0 transparent, inset 13px 0 0 var(--hairline), inset 26px 0 0 transparent, inset 27px 0 0 var(--hairline), inset 40px 0 0 transparent, inset 41px 0 0 var(--hairline);
 }
 
+.data-table tbody td.tree-cell-d4 {
+  padding-left: 68px;
+  box-shadow: inset 12px 0 0 transparent, inset 13px 0 0 var(--hairline), inset 26px 0 0 transparent, inset 27px 0 0 var(--hairline), inset 40px 0 0 transparent, inset 41px 0 0 var(--hairline), inset 54px 0 0 transparent, inset 55px 0 0 var(--hairline);
+}
+
 .tree-group-toggle {
   display: inline-flex;
+  flex-wrap: wrap;
+  text-align: left;
   align-items: center;
   gap: 6px;
-  padding: 0;
+  min-height: 24px;
+  padding: 0 2px;
   border: none;
   background: transparent;
   color: inherit;
@@ -149,7 +165,7 @@ body[data-archetype="orientation"] .data-table thead th { top: var(--topbar-heig
   cursor: pointer;
 }
 
-/* Inline downward white card with strict 12px top/bottom separation */
+/* Inline downward white card fallback (< 1024px and Overview rows) */
 .data-table tbody tr.inline-expand-row > td {
   max-width: 0;
   width: 100%;
@@ -181,16 +197,8 @@ body[data-archetype="orientation"] .data-table thead th { top: var(--topbar-heig
   gap: 6px;
 }
 
-.ctx-section:first-child {
-  padding-top: 0;
-  border-top: none;
-}
-
-.ctx-heading {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-tertiary);
-}
+.ctx-section:first-child { padding-top: 0; border-top: none; }
+.ctx-heading { font-size: 11.5px; font-weight: 600; color: var(--ink-tertiary); }
 
 .quote-box {
   padding: 10px 12px;
@@ -218,37 +226,25 @@ body[data-archetype="orientation"] .data-table thead th { top: var(--topbar-heig
   word-break: break-word;
 }
 
-.link-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.radio-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+.link-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.radio-list { display: flex; flex-direction: column; gap: 6px; }
 
 .radio-item {
   display: flex;
   align-items: flex-start;
   gap: 8px;
+  min-height: 28px;
   padding: 6px 8px;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
   cursor: pointer;
 }
 
-.starter-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px;
-}
+.starter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 
 .starter-link {
   padding: 10px 12px;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
   background: var(--bg-platter);
   text-align: left;
@@ -257,17 +253,20 @@ body[data-archetype="orientation"] .data-table thead th { top: var(--topbar-heig
   transition: background-color 140ms ease;
 }
 
-.starter-link:hover {
-  background: var(--bg-subtle-hover);
-}
-
-.data-table tbody td.tree-cell-d4 {
-  padding-left: 68px;
-  box-shadow: inset 12px 0 0 transparent, inset 13px 0 0 var(--hairline), inset 26px 0 0 transparent, inset 27px 0 0 var(--hairline), inset 40px 0 0 transparent, inset 41px 0 0 var(--hairline), inset 54px 0 0 transparent, inset 55px 0 0 var(--hairline);
-}
-
+.starter-link:hover { background: var(--bg-subtle-hover); }
 .doc-toc-indent-2 { padding-left: 20px; }
 .doc-toc-indent-3 { padding-left: 32px; }
 .drawer-cat-group { margin-top: 6px; }
-.drawer-cat-group > summary { cursor: pointer; padding: 4px 6px; font-size: 12px; font-weight: 600; color: var(--ink-secondary); }
+.drawer-cat-group > summary { cursor: pointer; min-height: 24px; padding: 4px 6px; font-size: 12px; font-weight: 600; color: var(--ink-secondary); }
+.arch-summary { margin-top: 14px; }
+.arch-summary .link-row { margin-top: 10px; }
 .arch-list { margin: 10px 0 0; padding-left: 18px; color: var(--ink-secondary); font-size: 13px; line-height: 1.6; }
+
+@container workspace (max-width: 560px) {
+  .data-table thead th, .data-table tbody td { padding: 8px 10px; }
+  .inline-expand-card { padding: 12px 14px; }
+  .inline-expand-card .btn-quiet { white-space: normal; text-align: left; max-width: 100%; }
+  .data-table tbody td.tree-cell-d2 { padding-left: 26px; }
+  .data-table tbody td.tree-cell-d3 { padding-left: 34px; }
+  .data-table tbody td.tree-cell-d4 { padding-left: 42px; }
+}

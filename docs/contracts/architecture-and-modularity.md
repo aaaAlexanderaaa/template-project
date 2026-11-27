@@ -70,19 +70,11 @@ Whenever a piece of state or configuration is read in more than one place:
 <!-- /required-reading: anti-monolith -->
 
 <!-- required-reading: css-modularity -->
-## Frontend CSS Layering & Ownership
+## Frontend CSS Layering & Component Ownership
 
-Once an interface grows beyond a single static page, CSS must be modularized
-into three explicit layers:
+Once an interface grows beyond a single static page, modularize styles and UI primitives into three explicit layers aligned with `docs/design/DESIGN.md`:
 
-1. **Design Tokens (`styles/tokens.css`)**: Single source for color palette,
-   typography scale, spacing, radii, and elevation custom properties (`--*`).
-   Feature stylesheets reference tokens rather than hardcoding hex colors.
-2. **Base & Layout Shell (`styles/base.css` / `styles/layout.css`)**: Document
-   resets and page-level structural regions only—zero feature-specific business
-   classes.
-3. **Component-Scoped Styles (`<Component>.module.css` or scoped component CSS
-   colocated beside the component)**: Each component owns its own internal
-   layout and states, exposing deliberate CSS custom properties or props when
-   callers need controlled variation.
+1. **Design Tokens (`styles/tokens.css`)**: Single source for semantic color roles, typography scale, spacing, radii, and elevation custom properties (`--*`). Feature stylesheets consume semantic tokens rather than hardcoding hex literals so themes (such as light/dark schemes) stay decoupled from component structure.
+2. **Base & Layout Shell (`styles/base.css` / `styles/layout.css`)**: Document resets and page-level structural regions (`dvh` shells, `@container` regions)—zero feature-specific business classes.
+3. **Component-Scoped Styles & Primitives (`<Component>.module.css` or scoped CSS colocated beside the component)**: Each component owns its internal layout and visual states, reusing shared accessible interaction primitives (dialogs, menus, drawers, tabs) instead of duplicating focus or positioning logic across feature folders.
 <!-- /required-reading: css-modularity -->

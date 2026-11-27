@@ -63,6 +63,8 @@ PROBE_JS = r"""
       const scroller = vp?.querySelector(".platter-scroll");
       const sb = document.getElementById("statusbar");
       report.views[name] = {
+        workspaceOverflowX: (document.getElementById("workspace-host")?.scrollWidth || 0) - (document.getElementById("workspace-host")?.clientWidth || 0),
+        topbarOverflowX: (document.getElementById("topbar")?.scrollWidth || 0) - (document.getElementById("topbar")?.clientWidth || 0),
         docOverflowX: document.documentElement.scrollWidth - window.innerWidth,
         bodyH: document.body.getBoundingClientRect().height,
         statusbarHidden: sb.hidden,
@@ -72,11 +74,31 @@ PROBE_JS = r"""
         scrollerCanScroll: scroller ? scroller.scrollHeight > scroller.clientHeight : false,
         pri2Display: pri2 ? getComputedStyle(pri2).display : null,
         pri3Display: pri3 ? getComputedStyle(pri3).display : null,
+        maxCompactCellH: Math.max(
+          0,
+          ...[...vp.querySelectorAll(".data-table thead th, .data-table tbody .status-label")].filter((el) => getComputedStyle(el).display !== "none").map((el) => el.getBoundingClientRect().height),
+          ...[...vp.querySelectorAll(".data-table tbody td.num")].filter((el) => getComputedStyle(el).display !== "none" && !el.querySelector(".prop-cell") && !el.querySelector(".row-sub")).map((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().height; })
+        ),
         statusCounts: document.getElementById("status-counts")?.textContent || "",
       };
       const firstExp = vp?.querySelector("tr.data-row[data-expand-key]");
       if (firstExp) {
-        firstExp.click();
+        if (name === "boundaries") {
+          const allExp = [...vp.querySelectorAll("tr.data-row[data-expand-key]")];
+          if (allExp.length >= 2) {
+            firstExp.click();
+            const r1Before = vp.querySelectorAll("tr.data-row[data-expand-key]")[1].getBoundingClientRect().top;
+            vp.querySelectorAll("tr.data-row[data-expand-key]")[1].click();
+            const r1After = vp.querySelectorAll("tr.data-row[data-expand-key]")[1].getBoundingClientRect().top;
+            const insp = vp.querySelector(".inspector-pane");
+            report.views.boundaries.masterDetailShift = Math.abs(r1After - r1Before);
+            report.views.boundaries.inspectorVisible = insp ? getComputedStyle(insp).display !== "none" : false;
+          } else {
+            firstExp.click();
+          }
+        } else {
+          firstExp.click();
+        }
         const card = vp.querySelector(".inline-expand-card");
         report.views[name].expandedRowCountAfter = vp.querySelectorAll(".inline-expand-row").length;
         report.views[name].inlineCardMarginTop = card ? getComputedStyle(card).marginTop : null;
@@ -100,7 +122,8 @@ PROBE_JS = r"""
         click('[data-rmode="tasks"]');
       }
       if (name === "docs") {
-        click("#btn-doc-drawer");
+        report.views.docs.drawerAutoOpened = !document.getElementById("doc-drawer").hidden;
+        if (document.getElementById("doc-drawer").hidden) click("#btn-doc-drawer");
         report.views.docs.drawerOpenAfterClick = !document.getElementById("doc-drawer").hidden;
         report.views.docs.sidenotes = [...vp.querySelectorAll(".sidenote-item")].map((n) => rect(n));
         const resHtml = document.getElementById("drawer-doc-results")?.innerHTML || "";
@@ -119,10 +142,12 @@ PROBE_JS = r"""
         const contractBtn = document.querySelector('#doc-drawer [data-select-doc="docs/contracts/architecture-and-modularity.md"]');
         if (contractBtn) {
           contractBtn.click();
+          report.views.docs.drawerClosedOnNarrowSelect = document.getElementById("doc-drawer").hidden;
           const sticky = vp.querySelector(".reading-sticky-path");
           report.views.docs.stickyOverflowX = sticky ? sticky.scrollWidth - sticky.clientWidth : null;
           report.views.docs.longDocOverflowX = document.documentElement.scrollWidth - window.innerWidth;
         }
+        if (document.getElementById("doc-drawer").hidden) click("#btn-doc-drawer");
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
         report.views.docs.drawerClosedByEsc = document.getElementById("doc-drawer").hidden;
         report.views.docs.focusAfterEsc = document.activeElement?.id || "";
@@ -149,6 +174,8 @@ PROBE_JS = r"""
     report.navTabsDisplay = getComputedStyle(document.getElementById("view-tabs")).display;
     report.moreBtnDisplay = getComputedStyle(document.querySelector(".more-wrap")).display;
     report.inlineStyleCount = document.querySelectorAll("[style]").length;
+    const allIds = [...document.querySelectorAll("[id]")].map((n) => n.id).filter(Boolean);
+    report.duplicateIdCount = allIds.length - new Set(allIds).size;
   } catch (err) {
     report.errors.push(String(err && err.stack ? err.stack : err));
   }
@@ -249,35 +276,39 @@ class ChromeGeometryTests(unittest.TestCase):
             scale_probe = tmp_path / "scale_probe.html"
             scale_probe.write_text(scale_txt.replace("</body>", PROBE_JS + "\n</body>"), encoding="utf-8")
 
-            for w, h in ((540, 900), (800, 900), (1024, 900), (1280, 900), (2560, 1200)):
-                rep = self._run_chrome(chrome, real_probe, w, h, tmp_path, f"real_{w}")
-                self.assertEqual(rep["errors"], [], f"JS errors at {w}: {rep['errors']}")
+            for w, h in ((540, 900), (640, 450), (800, 900), (1024, 900), (1280, 900), (2560, 1200)):
+                rep = self._run_chrome(chrome, real_probe, w, h, tmp_path, f"real_{w}x{h}")
+                self.assertEqual(rep["errors"], [], f"JS errors at {w}x{h}: {rep['errors']}")
                 self.assertEqual(rep["inlineStyleCount"], 0)
+                self.assertEqual(rep["duplicateIdCount"], 0)
                 self.assertEqual(rep["tabs"]["overview"]["topbar"]["h"], 32)
                 for vn in ("overview", "boundaries", "roadmap", "docs"):
                     v = rep["views"][vn]
-                    self.assertLessEqual(v["docOverflowX"], 1, f"Overflow at {w} in {vn}: {v}")
-                    self.assertLessEqual(v["tableScrollOverflow"], 1, f"Table scroll at {w} in {vn}")
+                    self.assertLessEqual(v["docOverflowX"], 1, f"Overflow at {w}x{h} in {vn}: {v}")
+                    self.assertLessEqual(v["tableScrollOverflow"], 1, f"Table scroll at {w}x{h} in {vn}")
+                    if w >= 800 and v.get("maxCompactCellH"):
+                        self.assertLessEqual(v["maxCompactCellH"], 48, f"Compact header/status squished vertically at {w}x{h} in {vn}: {v}")
                     if v.get("expDocOverflowX") is not None:
-                        self.assertLessEqual(v["expDocOverflowX"], 1, f"Expanded overflow at {w} in {vn}: {v}")
-                        self.assertLessEqual(v["cardOverflowX"], 1, f"Expanded card overflow at {w} in {vn}: {v}")
-                        self.assertLessEqual(v["expTableOverflow"], 1, f"Expanded table overflow at {w} in {vn}: {v}")
+                        self.assertLessEqual(v["expDocOverflowX"], 1, f"Expanded overflow at {w}x{h} in {vn}: {v}")
+                        self.assertLessEqual(v["cardOverflowX"], 1, f"Expanded card overflow at {w}x{h} in {vn}: {v}")
+                        self.assertLessEqual(v["expTableOverflow"], 1, f"Expanded table overflow at {w}x{h} in {vn}: {v}")
                     if vn in ("boundaries", "roadmap"):
                         self.assertFalse(v["statusbarHidden"])
                         self.assertEqual(v["statusbarRect"]["h"], 28)
-                        self.assertLessEqual(v["bodyH"], h + 1)
+                        if h > 560:
+                            self.assertLessEqual(v["bodyH"], h + 1)
                     else:
                         self.assertTrue(v["statusbarHidden"])
-                self.assertLessEqual(rep["views"]["roadmap"]["traceDocOverflowX"], 1, f"Trace expand overflow at {w}: {rep['views']['roadmap']}")
-                self.assertLessEqual(rep["views"]["roadmap"]["traceTableOverflow"], 1, f"Trace expand table overflow at {w}: {rep['views']['roadmap']}")
-                self.assertLessEqual(rep["enOverviewOverflowX"], 1, f"EN overview overflow at {w}: {rep}")
-                self.assertLessEqual(rep["enCanvasOverflowX"], 1, f"EN canvas-bar overflow at {w}: {rep}")
+                self.assertLessEqual(rep["views"]["roadmap"]["traceDocOverflowX"], 1, f"Trace expand overflow at {w}x{h}: {rep['views']['roadmap']}")
+                self.assertLessEqual(rep["views"]["roadmap"]["traceTableOverflow"], 1, f"Trace expand table overflow at {w}x{h}: {rep['views']['roadmap']}")
+                self.assertLessEqual(rep["enOverviewOverflowX"], 1, f"EN overview overflow at {w}x{h}: {rep}")
+                self.assertLessEqual(rep["enCanvasOverflowX"], 1, f"EN canvas-bar overflow at {w}x{h}: {rep}")
                 self.assertIsNotNone(rep["views"]["docs"]["stickyOverflowX"])
-                self.assertLessEqual(rep["views"]["docs"]["stickyOverflowX"], 1, f"Docs sticky path overflow at {w}: {rep['views']['docs']}")
-                self.assertLessEqual(rep["views"]["docs"]["longDocOverflowX"], 1, f"Docs long doc overflow at {w}: {rep['views']['docs']}")
+                self.assertLessEqual(rep["views"]["docs"]["stickyOverflowX"], 1, f"Docs sticky path overflow at {w}x{h}: {rep['views']['docs']}")
+                self.assertLessEqual(rep["views"]["docs"]["longDocOverflowX"], 1, f"Docs long doc overflow at {w}x{h}: {rep['views']['docs']}")
                 fs = rep["views"]["roadmap"]["filterSum"]
                 self.assertTrue(fs["all"] > 0 and fs["sum"] == fs["all"])
-                if w == 540:
+                if w in (540, 640):
                     self.assertEqual(rep["navTabsDisplay"], "none")
                     self.assertNotEqual(rep["selectVisible"], "none")
                     self.assertNotEqual(rep["moreBtnDisplay"], "none")
@@ -293,7 +324,7 @@ class ChromeGeometryTests(unittest.TestCase):
                     self.assertLessEqual(ov["center"]["right"], ov["rightWrap"]["x"] + 1)
                 else:
                     self.assertNotEqual(rep["views"]["boundaries"]["pri2Display"], "none")
-                    self.assertNotEqual(rep["views"]["boundaries"]["pri3Display"], "none")
+                    self.assertEqual(rep["views"]["boundaries"]["pri3Display"], "none")
                     base_ov = rep["tabs"]["overview"]
                     for vn in ("boundaries", "roadmap", "docs"):
                         for k in ("overview", "boundaries", "roadmap", "docs", "lang"):
@@ -303,6 +334,13 @@ class ChromeGeometryTests(unittest.TestCase):
                     notes = rep["views"]["docs"]["sidenotes"]
                     for i in range(1, len(notes)):
                         self.assertGreaterEqual(notes[i]["top"], notes[i - 1]["top"] + notes[i - 1]["h"] - 1)
+                if w >= 1024 and h > 560:
+                    self.assertTrue(rep["views"]["boundaries"]["inspectorVisible"])
+                    self.assertLessEqual(rep["views"]["boundaries"]["masterDetailShift"], 1)
+                else:
+                    self.assertFalse(rep["views"]["boundaries"]["inspectorVisible"])
+                self.assertEqual(rep["views"]["docs"]["drawerAutoOpened"], w >= 1280)
+                self.assertEqual(rep["views"]["docs"]["drawerClosedOnNarrowSelect"], w < 1280)
                 if w == 2560:
                     for vn in ("overview", "boundaries", "roadmap"):
                         pr = rep["views"][vn]["platterRect"]
@@ -319,6 +357,21 @@ class ChromeGeometryTests(unittest.TestCase):
                 self.assertEqual(rep["views"]["docs"]["focusAfterEsc"], "btn-doc-drawer")
                 self.assertEqual(rep["kbToggle"]["expanded"], "true")
                 self.assertTrue(rep["kbToggle"]["focusedKey"])
+
+            # Real 360px mobile container geometry (tests @container topbar <=440px and workspace <=560px directly)
+            probe_360 = tmp_path / "probe_360.html"
+            probe_360.write_text(
+                real_probe.read_text(encoding="utf-8").replace("</head>", "<style>html,body{width:360px;max-width:360px;}</style></head>", 1),
+                encoding="utf-8",
+            )
+            rep_360 = self._run_chrome(chrome, probe_360, 800, 900, tmp_path, "probe_360")
+            self.assertEqual(rep_360["errors"], [])
+            self.assertEqual(rep_360["inlineStyleCount"], 0)
+            self.assertEqual(rep_360["navTabsDisplay"], "none")
+            self.assertNotEqual(rep_360["selectVisible"], "none")
+            for vn in ("overview", "boundaries", "roadmap", "docs"):
+                self.assertLessEqual(rep_360["views"][vn]["topbarOverflowX"], 1, f"360px topbar overflow in {vn}: {rep_360['views'][vn]}")
+                self.assertLessEqual(rep_360["views"][vn]["workspaceOverflowX"], 1, f"360px workspace overflow in {vn}: {rep_360['views'][vn]}")
 
             scale_rep = self._run_chrome(chrome, scale_probe, 1280, 900, tmp_path, "scale_1280")
             self.assertEqual(scale_rep["errors"], [])
@@ -356,6 +409,7 @@ class ChromeGeometryTests(unittest.TestCase):
             try:
                 g_txt = _disp(srv, "GET", "/api/graph")
                 d_txt = _disp(srv, "GET", "/api/diff")
+                c_txt = _disp(srv, "GET", "/api/context?q=example.module")
                 tok = json.loads(g_txt)["csrf_token"]
                 t_txt = _disp(srv, "POST", "/api/tests/run", {}, {"X-Project-Token": tok})
             finally:
@@ -364,16 +418,24 @@ class ChromeGeometryTests(unittest.TestCase):
             live_snap = export_standalone_html(live_repo, tmp_path / "live_snap.html").read_text(encoding="utf-8")
             live_html = re.sub(r"<script>\s*window\.__PERSPECTIVE_DATA__\s*=.*?</script>", "", live_snap, count=1, flags=re.S)
             shim = f"""<meta name="project-csrf" content="{tok}" /><script>
-window.__LIVE_API__={{graph:{g_txt},diff:{d_txt},tests:{t_txt}}};
-window.fetch=(u)=>String(u||"").startsWith("/api/tests/run")
-  ?new Promise(r=>setTimeout(()=>r(new Response(JSON.stringify(window.__LIVE_API__.tests),{{status:200}})),30))
-  :Promise.resolve(new Response(JSON.stringify(String(u||"").startsWith("/api/diff")?window.__LIVE_API__.diff:window.__LIVE_API__.graph),{{status:200}}));
+window.__LIVE_API__={{graph:{g_txt},diff:{d_txt},ctx:{c_txt},tests:{t_txt}}};
+window.fetch=(u)=>{{
+  const s=String(u||"");
+  if(s.startsWith("/api/tests/run"))return new Promise(r=>setTimeout(()=>r(new Response(JSON.stringify(window.__LIVE_API__.tests),{{status:200}})),30));
+  if(s.startsWith("/api/context"))return new Promise(r=>setTimeout(()=>r(new Response(JSON.stringify(window.__LIVE_API__.ctx),{{status:200}})),25));
+  return Promise.resolve(new Response(JSON.stringify(s.startsWith("/api/diff")?window.__LIVE_API__.diff:window.__LIVE_API__.graph),{{status:200}}));
+}};
 </script>"""
             live_js = r"""<script>(async function(){
   const rep={errors:[]};window.addEventListener("error",e=>rep.errors.push(String(e.message||e)));
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  for(let i=0;i<40&&!document.querySelector("#view-overview .platter");i++)await sleep(20);
+  for(let i=0;i<40&&!document.querySelector("#view-overview .overview-h1");i++)await sleep(20);
+  document.getElementById("tab-boundaries").click();
+  const mRow=document.querySelector("#view-boundaries tr[data-expand-key]");
+  if(mRow){mRow.focus();mRow.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));await sleep(50);}
+  rep.focusSurvivedLazyContext=Boolean(document.activeElement?.dataset?.expandKey);
   document.getElementById("tab-roadmap").click();document.querySelector('[data-rmode="diff"]').click();
+  rep.urlSearch=window.location.search||window.location.hash;
   rep.diffRows=document.querySelectorAll("#view-roadmap .data-row").length;
   const btn=document.getElementById("btn-run-tests"),w0=btn.getBoundingClientRect().width;btn.click();await sleep(10);
   rep.btnWidthShift=Math.abs(btn.getBoundingClientRect().width-w0);
@@ -385,6 +447,9 @@ window.fetch=(u)=>String(u||"").startsWith("/api/tests/run")
             live_file.write_text(live_html.replace("</head>", shim + "\n</head>", 1).replace("</body>", live_js + "\n</body>", 1), encoding="utf-8")
             lrep = self._run_chrome(chrome, live_file, 1280, 900, tmp_path, "live_1280")
             self.assertEqual(lrep["errors"], [])
+            self.assertTrue(lrep["focusSurvivedLazyContext"])
+            self.assertIn("view=roadmap", lrep["urlSearch"])
+            self.assertIn("rmode=diff", lrep["urlSearch"])
             self.assertGreaterEqual(lrep["diffRows"], 1)
             self.assertLessEqual(lrep["btnWidthShift"], 0.5)
             self.assertFalse(lrep["toastHidden"])

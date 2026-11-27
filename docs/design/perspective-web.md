@@ -3,8 +3,8 @@ id: ui.perspective-web
 domain: perspective-ui
 kind: surface-spec
 stage: usable
-summary: "Calm-platter 4-view Project Overview web workbench built under SRC-022 and ADR-005 for unfamiliar visitors, project owners, and independent reviewers."
-promise: "Any reader navigates whole-repo purpose, runtime flow, module boundaries, full documentation with Tufte sidenotes, verbatim lineage, and row-expanded context cleanly across 540px to 3440px viewports without raw noise."
+summary: "4-view local Project Overview web workbench with newcomer-first orientation, wide-screen master-detail inspection, inline proportional bars, Tufte document reader, and URL-synced state."
+promise: "Any reader navigates whole-repo purpose, runtime flow, module boundaries, full documentation with sidenotes, and verbatim lineage across 320px to 3440px viewports and 200% zoom with URL-synced state and zero lost context."
 owns:
   - "scripts/projectlib/web/**"
 depends_on:
@@ -13,56 +13,35 @@ sources:
   - SRC-016
 ---
 
-# Project Overview Web Workbench (`T-204`)
+# Project Overview Web Workbench
 
-## 1. Owner Design Approval Gate & Page Archetypes
+## 1. Approval Gate & Design System Link
 
-- **Design Status**: `approved` under owner specification `SRC-022` and architecture decision `ADR-005`. The implementation task (`T-204`) and its sign-off state live in `docs/work.toml`. `project.py init` distributes the rebuilt files under [scripts/projectlib/web/](../../scripts/projectlib/web/).
-- **Approved Option & Historical Reference**: Earlier options drafted in [frontend-design-options.html](frontend-design-options.html) compared **Option A:** a 4-view workbench with a fixed top bar, **Option B:** a single linear long-form narrative scroll, and **Option C:** a persistent three-column IDE browser. In `SRC-022`, the owner locked in the five-standard specification matching **Option A:**'s fixed `32px` top navigation bar (`NSToolbar`), a single white central platter over a `#F5F5F7` canvas, and task-specific page scrolling (`100dvh` locked frames for dense management tables; natural page scroll plus Tufte sidenotes for long-form reading).
-- **Target Readers**:
-  1. Unfamiliar visitors seeking what the repository builds, what it excludes, how data and control flow end-to-end, and how folders map to modules.
-  2. Project owners checking domain health, resolving blocking questions inline, approving completed work, and tracing verbatim requirements (`SRC-*` -> `ADR-*` -> modules -> tasks).
-  3. Downstream project adopters launching the exact same workbench on multi-subsystem codebases up to 100k+ lines, 500 tasks, and 200 documents.
+- **Design status**: `approved` — 4-view workbench direction approved by the owner under `SRC-022` / `ADR-005` (comparing earlier [frontend-design-options.html](frontend-design-options.html) **Option A:** 4-view topbar workbench, **Option B:** linear narrative scroll, and **Option C:** 3-column IDE browser); Phase 2 specialist UX & frontend engineering refinements implemented directly under `ADR-010` / `SRC-040` (`T-212` in `docs/work.toml`) and verified via live browser screenshots.
+- **Project design system**: Follows [docs/design/DESIGN.md](DESIGN.md) for semantic tokens, typographic hierarchy, master-detail responsiveness, proportional visuals, and accessibility baselines.
 
-## 2. Four Top-Bar Views & Scroll Archetypes
+## 2. Reader, Continuous Action Flow & Spatial Layout
 
-| Fixed Tab | Page Archetype | Scroll & Framing | Content Delivered |
-|---|---|---|---|
-| **1. `Overview`** (`导览`) | **Showcase & Orientation** | Natural page scroll, single centered white platter (`max-width: 1080px`) | Conditional pending-decision / awaiting-approval rows (inline downward expansion), repository one-liner, subsystem purpose & code-vs-doc breakdown, full-width `Mermaid` system flow diagrams, 3–4 essential reading entrypoints, and directory responsibility table (all doc links expandable inline). |
-| **2. `Boundaries`** (`架构与边界`) | **Data Operations & Management** | Locked `100dvh` outer frame, inner platter scroll, sticky table headers, fixed `28px` status bar | Canvas filters (subsystem selector, `Issues only N`, sub-mode tabs: `Module Matrix` / `Dependency Map` / `Check Findings`) -> borderless tabular-numeric matrix with 6px status dots, LOC vs budget cap, violation/lag counts, Priority+ hidden-column header hints -> inline 12px-gapped white context card on row click. |
-| **3. `Roadmap`** (`推进与溯源`) | **Data Operations & Management** | Locked `100dvh` outer frame, inner platter scroll, sticky `Domain > Milestone` path bar on scroll, fixed `28px` status bar | Canvas sub-modes (`Roadmap & Tasks` / `Lineage & ADRs` / `Git Diff & Tests`), status filters, collapsible domain/milestone tree (`1px` indent guide) plus swimlane SVG toggle -> clickable `SRC-*`/`ADR-*` trace table & capped provenance SVG -> Git ref diff comparison table with file status and line deltas. |
-| **4. `Documents`** (`全库文档`) | **Long-Form Reading** | Natural page scroll (`min-height: 100dvh`), sticky document breadcrumb, grid `max-width: 1040px` | On-demand left vibrancy drawer (`Contents` / `Search` with focus-preserving filter / `Page Notes`) -> `700px` centered white reading platter (Markdown prose, callouts, anchor headings, embedded `Mermaid` SVG) -> `240px` right Tufte sidenotes rail aligned on canvas (moving inline at `<1024px`) -> temporary bottom-right `Back` button after cross-doc jumps. |
+- **Target readers & opening 30-second questions**:
+  1. **Unfamiliar visitors**: What does this repository build, what sits outside its scope, how does its runtime/review loop execute, and what does each subsystem/folder own?
+  2. **Project owners & reviewers**: Are any decisions `blocked` or is a `/grill` review overdue? Which modules approach size budgets or lag behind commits, and how do `SRC-*` quotes trace through `ADR-*` to code and tasks?
+- **Four views & continuous action ergonomics**:
+  1. **`Overview` (`导览`)**: Opens with `h1` project title, one-liner, and system `Mermaid` diagram first; renders compact top banners only when `blocked` items or `grill_suggested` review lag exist; places routine `ready_for_check` sign-offs in a collapsible disclosure and lists subsystem code + doc volume, starter reads, and expandable directory responsibilities.
+  2. **`Boundaries` (`架构与边界`)**: Sub-modes `Module Matrix`, `Dependency Map`, and `Check Findings`. At `>= 1024px` (and height `> 560px`), tabular modes pair a scrollable left list with a persistent `396px` right Context Pack inspector (`ArrowUp`/`ArrowDown` & click step cleanly with `0px` list jump); below `1024px` they fall back to scroll-anchored inline expansion.
+  3. **`Roadmap` (`推进与溯源`)**: Sub-modes `Roadmap & Tasks` (collapsible domain/milestone tree + optional timeline SVG), `Lineage & ADRs`, and `Git Diff & Tests`. `Tasks` and `Diff` share the responsive `396px` master-detail inspector on wide screens, while `Lineage & ADRs` expands its 4-column `960px` provenance diagram across full platter width with scroll anchoring so all four columns remain legible together.
+  4. **`Documents` (`全库文档`)**: Centered Markdown prose (`<= 700px`) + `240px` right Tufte sidenote rail at `>= 1024px` (inline disclosure below `1024px`) + left index/search/notes drawer (auto-opened on wide desktop `>= 1280px` when first entering `Documents`, overlay drawer when narrower).
+- **Cross-view context & return navigation**: Drilling across views (`Overview` -> `Documents`, `Documents` sidenote -> `Roadmap` trace, `Trace` -> `Boundaries` module) scrolls the target into view and records return history (`#jump-back-btn` + browser `Back`).
 
-## 3. Anti-Jitter, Responsive Priority+ & Provenance Rules
+## 3. Data Presentation & Signal Separation
 
-- **Canvas vs Platter & Restraint**: Underlying `#F5F5F7` canvas holds quiet view filters and page-level summaries; only the main reading or working panel uses `#FFFFFF` with a subtle hairline border and natural shadow. Zero thick `border-left` callouts, card-in-card walls, duplicate top metric cards, table horizontal scrollbars (`overflow-x: auto`), hover-jump animations, or emojis.
-- **Zero-Shift Fixed Controls**: Every scrollbar container reserves `scrollbar-gutter: stable`; `#topbar` locks `32px` height across a 3-column grid (`minmax(0, 1fr) auto minmax(0, 1fr)`) with fixed-width bold-reserved view tabs (`#btn-doc-drawer`, `#btn-run-tests`, `#btn-mark-reviewed`, `#btn-lang` keep fixed widths/positions and switch `disabled` in place rather than hiding or reflowing during `POST` updates); `@container topbar` collapses action buttons into the `···` vibrancy menu at `<= 1080px` so half-screens and `1024px` windows never collide with view tabs.
-- **Container-Driven Table Collapsing**: Under `@container workspace`, `.col-pri-3` hides at `<= 1024px` and `.col-pri-2` also hides at `<= 680px`, showing exact hidden-column notes in table headers while clicking any row expands full 4-part context inline (with middle-truncated SHAs/paths and one-click copy).
-- **Signal Separation & Language**: Every detail section separates `[Human quote & approval]`, `[AI-maintained spec]`, and `[Measured fact]`. Template-project defaults to plain Chinese in the browser (`web_default_lang`) with instant `EN` / `中文` switching and downstream `language` inheritance.
+- **Proportional visuals + aligned tables**: Inline proportion bars pair with `tabular-nums` numbers for module file budget utilization (respecting `max_style_lines` vs `max_source_lines`), milestone completion (`done/total`), subsystem code + documentation lines, and Git diff `+added / -deleted` counts; topology and lineage relationships use bounded SVGs (`charts.js`, `diagrams.js`).
+- **Provenance & resting signifiers**: Every detail card separates `[Human quote & approval]`, `[AI-maintained spec]`, and `[Measured fact]`. Rows carry explicit resting chevrons (`▸`/`▾` for inspect/expand, `→` for view/doc jumps), buttons/controls carry `>= 3:1` `--control-border` outlines, and full file lists expand cleanly beyond the first 6 items.
 
-## 4. File Split & Line Budgets
+## 4. URL State, Async Lifecycle & File Split
 
-Line-budget reminders are configured in [docs-policy.toml](../../docs-policy.toml) (`max_style_lines` for stylesheets, `max_source_lines` for scripts).
-
-| Layer | File | Single Responsibility |
-|---|---|---|
-| Document shell | `scripts/projectlib/web/index.html` | Fixed `32px` topbar, 4 view hosts, `28px` statusbar, floating toast, and on-demand doc drawer |
-| Design tokens | `scripts/projectlib/web/styles/tokens.css` | Authoritative CSS `:root` variables |
-| Viewport & layout | `scripts/projectlib/web/styles/layout.css` | Page scroll archetypes, 3-col topbar grid, `@container` breakpoints, max-width caps |
-| Controls & surfaces | `scripts/projectlib/web/styles/components.css` | Canvas filters, single platter, dots, buttons, toast, vibrancy popover & drawer |
-| Tables & tree | `scripts/projectlib/web/styles/tables-and-inline.css` | Borderless `tabular-nums` tables, Priority+ column hiding, `1px` tree guides, 12px inline cards |
-| Reading & SVG | `scripts/projectlib/web/styles/prose-and-svg.css` | Markdown prose, heading scroll margins, callouts, `240px` Tufte sidenotes, SVG strokes |
-| Accessibility | `scripts/projectlib/web/styles/accessibility.css` | Visible `:focus-visible` outline and `prefers-reduced-motion` handling shared by every view |
-| Copy & enum translators | `scripts/projectlib/web/js/i18n.js` | Plain ZH/EN dictionary, enum/rule translators, middle truncation, and SVG wrapping |
-| Markdown & anchors | `scripts/projectlib/web/js/markdown.js` | Markdown/table/callout parser, `required-reading` anchors, heading scroll, relative doc-link resolution, and Tufte alignment |
-| Diagram renderer | `scripts/projectlib/web/js/diagrams.js` | Local `Mermaid` flowchart and sequence SVG renderer |
-| Topology charts | `scripts/projectlib/web/js/charts.js` | Timeline, capped provenance flow, domain bypass map, and module dependency SVGs |
-| Context & sidenotes | `scripts/projectlib/web/js/drawer.js` | Subsystem digest, 4-part inline context cards, Markdown reader, and multi-kind Tufte sidenotes |
-| Roadmap panels | `scripts/projectlib/web/js/roadmap_panels.js` | Provenance trace rows, latest test run card, and Git diff comparison table |
-| View assembly | `scripts/projectlib/web/js/views.js` | Pure HTML string assembly and exact status counts for all 4 views |
-| Keyboard & hover | `scripts/projectlib/web/js/interactions.js` | Esc closes the more menu or doc drawer and returns focus, Enter/Space toggles focusable rows, prose hover highlights sidenotes |
-| State & routing | `scripts/projectlib/web/js/app.js` | Single `uiState` owner, non-destructive search updates, smooth refresh, jump history, CSRF writes |
-
-## 5. Pre-Delivery Verification Scope
-
-Before closing `T-204`, verify every item of [pre-delivery-ui-self-check](../contracts/frontend-and-visual-discipline.md#pre-delivery-ui-self-check) (principles, measured WCAG 2.2 AA contrast/keyboard/focus/motion baseline, and calm-platter preferences) across `540px`, `800px`, `1280px`, and `2560px+` viewports plus synthetic `500`-task / `4`-level / `200`-doc scale data in headless Chromium, `unittest`, and `check_docs.py --strict`.
+- **URL parameters synced to `uiState`**: `view`, `bmode`, `dom`, `issues`, `rmode`, `rstate`, `arch`, `swim`, `base`, `doc`, `sel`, `diag`, `lang`, plus `#section` anchors (`pushState` on view/doc/drill transitions, `replaceState` on filter toggles, `popstate` restore).
+- **Complete state matrix & safeguards**: Initial loading & fetch-error retry view on `/api/graph`; `150ms`-delayed topbar refresh bar keeping existing data visible; preserved `<textarea>` drafts on failed `POST`, in-flight button locks, `Cmd/Ctrl + Enter` with `event.isComposing` IME guard, focus-first-invalid on empty blocker submit, and `AbortController` protection on `/api/diff`.
+- **Modular file split** (within `docs-policy.toml` line budgets: `<= 300` style lines, `<= 500` source lines):
+  - Shell & styles: `index.html`, `styles/{tokens,layout,components,overlays,tables-and-inline,inspector-and-bars,prose-and-svg,accessibility}.css`
+  - Scripts: `js/{i18n,url_state,api_client,markdown,diagrams,charts,drawer,roadmap_panels,views,interactions,app}.js`
+- **Verification**: Verified against [pre-delivery-ui-self-check](../contracts/frontend-and-visual-discipline.md#pre-delivery-ui-self-check) across `360px`, `540px`, `800px`, `1024px`, `1280px`, `2560px`, and `200%` zoom in headless Chromium (`test_chrome_geometry.py`), `test_web_workbench.py`, and `check_docs.py --strict`.

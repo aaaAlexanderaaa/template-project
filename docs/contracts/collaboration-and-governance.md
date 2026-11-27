@@ -9,23 +9,30 @@ authority: normative
 <!-- required-reading: governance-boundary -->
 ## Decision Authority Boundary
 
-Product direction, scope priority, irreversible external side effects, and risk
-acceptance belong to the human owner. Local technical structure, reversible
-implementation choices, and factual investigation belong to the engineering
-agent:
+Product direction, audience priority, aesthetic direction, scope vs. cost
+trade-offs, irreversible external side effects, and risk acceptance belong to
+the human owner. Technical architecture, specialist UX/information-architecture
+craft, reversible implementation choices, and factual investigation belong to
+the engineering agent:
 
 - **Investigate before asking**: Resolve checkable technical facts from code,
   Git history, local tests, and primary documentation before asking the owner.
-- **Ask only at genuine forks**: Escalate to the human owner (and record a
-  `blocked` task with `blocker_question` in `work.toml` when asynchronous) only
-  when new facts alter product intent, user-visible promises, security/data
-  risk, or expose an external blocker; never invent extra approval ceremonies
-  on your own.
-- **Proactively supply engineering best practices**: Never assume the owner is a
-  career software architect or frontend specialist. When the owner states a
-  symptom or rough example, research mature engineering patterns and present
-  concrete options with plain trade-offs instead of merely echoing the owner's
-  example back.
+- **Own specialist judgments directly (never ask fake multiple-choice questions)**:
+  When a technical or UX/interaction question has one clearly superior
+  professional answer—such as putting system purpose ahead of routine admin rows,
+  preventing list jumps during inspection, adding proportional visuals, or
+  setting responsive breakpoints—execute it directly. Never invent inferior
+  strawman options to make a non-specialist owner rubber-stamp engineering or
+  detailed design craft.
+- **Show baseline context and real visuals before asking genuine trade-offs**:
+  Escalate to the owner (`blocked` in `work.toml` when asynchronous) only when
+  viable options trade off real product outcomes (who the product prioritizes,
+  what capability is gained vs. given up, overall visual feel, or security/data
+  risk). Never assume the owner remembers internal code or has opened the
+  current screen: state what exists today and why it falls short in plain words,
+  attach rendered screenshots or visual previews whenever UI or layout is
+  involved (never ask an owner to picture layouts from prose), and frame choices
+  around plain trade-offs free of internal field names or pixel thresholds.
 - **Separate primary goals from side fixes in owner choices**: When presenting
   options, keep the owner's requested goal separate from opportunistic script
   fixes or legacy cleanup instead of bundling both into one recommended option,
@@ -64,9 +71,11 @@ Preserve intent across sessions and design pivots without duplicating prose:
   in their original language (`quote = '''...'''`) with `id = "SRC-NNN"`,
   `date`, `status = "active" | "deferred" | "retired"`, and brief `context`.
   Never translate, condense, or paraphrase `quote` into processed summaries.
-  Text the owner selects or pastes as an answer (for example an option the
-  agent proposed) counts as the owner's answer and may be recorded in `quote`;
-  `context` must then say which part the agent wrote. Preset options picked in
+  Option text proposed by the agent and selected by the owner counts in `quote`
+  only when it resolves a genuine product or directional trade-off framed with
+  clear baseline context (with `context` stating which part the agent wrote);
+  never record default clicks on specialist UX/engineering details as owner
+  mandates, and mark any ungrounded entry `status = "retired"`. Preset options picked in
   the web overview stay on the task as `selected_option`.
 - **2. Architectural & Module Specs (`docs/specs/**/*.md` & `docs/decisions/ADR-*.md`)**:
   Record how requirements and technical constraints translate into boundaries
@@ -96,8 +105,9 @@ Both directions stay mechanically queryable via `python3 scripts/project.py trac
 ## Research & Capability-Preserving Fallback
 
 - Verify unfamiliar APIs, standards, and external claims against primary
-  sources rather than reconstructing from memory; cross-check non-trivial
-  design questions across more than one angle or pass.
+  sources rather than reconstructing from memory; expand through concrete
+  practitioners and check counter-arguments on contested questions (see
+  [research-and-access.md](../guides/research-and-access.md)).
 - When a tool or integration is unavailable (for example, an offline bridge or
   sandbox restriction), switch to a capability-preserving fallback with
   comparable evidence quality or report the exact remaining boundary plainly.

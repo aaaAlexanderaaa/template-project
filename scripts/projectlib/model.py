@@ -207,14 +207,16 @@ def module_source_refs(graph: ProjectGraph, spec: ModuleSpec) -> tuple[list[str]
     Task sources stay on tasks."""
     direct: list[str] = []
     for sid in spec.sources:
-        if sid and sid not in direct:
+        src_obj = graph.sources.get(sid)
+        if sid and sid not in direct and (src_obj is None or src_obj.status != "retired"):
             direct.append(sid)
     via: list[tuple[str, str]] = []
     seen = set(direct)
     for dec in sorted(graph.decisions.values(), key=lambda d: d.id):
         if dec.status != "superseded" and (spec.id in dec.affects or spec.domain in dec.affects):
             for sid in dec.sources:
-                if sid and sid not in seen:
+                src_obj = graph.sources.get(sid)
+                if sid and sid not in seen and (src_obj is None or src_obj.status != "retired"):
                     seen.add(sid)
                     via.append((sid, dec.id))
     return direct, via

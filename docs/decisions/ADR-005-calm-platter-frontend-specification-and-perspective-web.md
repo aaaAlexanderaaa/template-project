@@ -9,9 +9,6 @@ sources:
   - SRC-021
   - SRC-022
 affects:
-  - discipline.entry-and-contracts
-  - discipline.guides-and-skills
-  - discipline.templates
   - exemplar.shared
   - exemplar.checkout
   - perspective.context-pack
@@ -33,3 +30,7 @@ supersedes: []
   3. Align `examples/reference-app` tokens with the canonical `--bg-canvas` / `--bg-platter` / `--ink-*` token set while keeping backward-compatible token aliases for `CheckoutCard`.
 - **Trade-offs & rejected alternatives**:
   - Rejecting marketing-style hero banners, duplicate stat cards above tables, `border-left` colored callouts, nested card-in-card walls, lazy horizontal `overflow-x: auto` table scrollbars, and permanent 3–4 narrow columns keeps multi-scale complex repositories (from `template-project` up to 100k+ LOC repos) calm, spatially stable, and legible from `540px` splits up to `3440px` displays.
+
+- **Observed violation & resolution (2026-11-26, `SRC-038`)**:
+  - *Observed*: Codifying the owner's `Calm-Platter` tokens, pixel dimensions, and 4-archetype shell inside the shared normative contract (`frontend-and-visual-discipline.md`) and `templates/surface-spec*.md` turned a desktop-tool preference into a universal template that bypassed domain-specific frontend design derivation and dynamic frontend engineering rules.
+  - *Resolution (Revise expectation — applied in `ADR-010`)*: Keep `ADR-005` as the local historical record of `template-project`'s initial `perspective-web` build (`T-204`), while `ADR-010` makes the shared frontend contract and starter templates domain-neutral (`DESIGN.md` + lightweight `surface-spec` + mandatory engineering baseline + portable `frontend-design-engineering` skill) and schedules a fresh audit of `perspective-web`.

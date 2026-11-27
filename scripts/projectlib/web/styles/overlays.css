@@ -1,0 +1,113 @@
+/* Role: Floating vibrancy overlays (overflow menu, document index drawer), return-history pill, and transient action toast.
+ * Out of scope: Base surface platters and inline form/toolbar controls (components.css) or page scroll framing (layout.css).
+ * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-022, SRC-040 */
+
+.more-wrap {
+  position: relative;
+}
+
+.vibrancy-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 168px;
+  padding: 6px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--control-border);
+  background: var(--bg-vibrancy);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--popover-shadow);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.popover-item {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 28px;
+}
+
+.vibrancy-drawer {
+  position: fixed;
+  top: var(--topbar-height);
+  left: 0;
+  bottom: 0;
+  width: min(328px, 90vw);
+  z-index: 50;
+  background: var(--bg-vibrancy);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-right: 1px solid var(--hairline);
+  box-shadow: var(--popover-shadow);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  gap: 8px;
+}
+
+.drawer-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.drawer-filters {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.drawer-filters[hidden] {
+  display: none;
+}
+
+.jump-back-pill {
+  position: fixed;
+  right: 20px;
+  bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  min-height: 28px;
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--control-border);
+  background: var(--bg-vibrancy);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--popover-shadow);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.action-toast {
+  position: fixed;
+  right: 20px;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  max-width: min(420px, calc(100vw - 32px));
+  z-index: 65;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--status-err);
+  background: var(--bg-vibrancy);
+  backdrop-filter: blur(16px);
+  color: var(--ink-primary);
+  font-size: 12.5px;
+  box-shadow: var(--popover-shadow);
+}
+
+.action-toast.is-ok {
+  border-color: var(--status-ok);
+}
+
+.inline-error-msg {
+  color: var(--status-err);
+  font-size: 12px;
+  margin-top: 4px;
+}

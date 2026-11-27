@@ -12,7 +12,7 @@ from pathlib import Path
 TEMPLATE_INTERNAL_DOMAINS = ("discipline", "graph-engine", "perspective-ui", "reference-app")
 # Decision IDs that belong to template-project itself; extend when the template adds an ADR
 # (tests/test_discipline_transfer_and_consistency.py checks this list against docs/decisions/).
-TEMPLATE_INTERNAL_ADRS = ("ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005", "ADR-006", "ADR-007", "ADR-008", "ADR-009")
+TEMPLATE_INTERNAL_ADRS = ("ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005", "ADR-006", "ADR-007", "ADR-008", "ADR-009", "ADR-010")
 TEMPLATE_INTERNAL_TESTS = (
     "test_discipline_transfer_and_consistency.py",
     "test_project_cli_and_server.py",
@@ -52,6 +52,12 @@ def sanitize_copied_checkout(target: Path) -> None:
     if design_dir.is_dir():
         for df in ("perspective-web.md", "frontend-design-options.html"):
             (design_dir / df).unlink(missing_ok=True)
+        des_sys = design_dir / "DESIGN.md"
+        if des_sys.is_file() and any(
+            tok in des_sys.read_text(encoding="utf-8", errors="ignore")
+            for tok in ("template-project", "scripts/projectlib/web", "perspective-web")
+        ):
+            des_sys.unlink(missing_ok=True)
         des_readme = design_dir / "README.md"
         if des_readme.is_file() and "perspective-web.md" in des_readme.read_text(encoding="utf-8", errors="ignore"):
             des_readme.unlink(missing_ok=True)
@@ -76,6 +82,10 @@ def sanitize_copied_checkout(target: Path) -> None:
         src_readme.unlink(missing_ok=True)
         if (target / "src").is_dir() and not any((target / "src").iterdir()):
             (target / "src").rmdir()
+    for addon_skill in ("clean-chatgpt-flavor", "deep-research", "plain-chinese-writing"):
+        sk_dir = target / ".agents" / "skills" / addon_skill
+        if sk_dir.is_dir():
+            shutil.rmtree(sk_dir)
     for rel in ("README_CN.md", "tmp/project-state.json"):
         (target / rel).unlink(missing_ok=True)
 

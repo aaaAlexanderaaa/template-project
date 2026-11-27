@@ -2,8 +2,8 @@
 id: ui.example-surface
 domain: example
 kind: surface-spec
-summary: "{{Who reads/uses this screen and what job it helps them complete}}"
-promise: "{{What the reader can always find, do, and trust on this screen}}"
+summary: "{{Who uses this screen and what job it helps them complete}}"
+promise: "{{What the user can always find, do, and trust on this screen}}"
 owns:
   - "src/ui/example/**"
 depends_on:
@@ -14,33 +14,25 @@ sources:
 
 # {{Surface Title}}
 
-## 1. Owner Design Approval Gate & Archetype
+## 1. Approval Gate & Design System Link
 
-- **Design Status**: `pending_owner_choice` (change to `approved` only after explicit owner selection; block any UI task in `docs/work.toml` while pending; historical sketches never count as consent).
-- **Approved Option & Reference**: {{Selected layout option and link to `SRC-*` confirmation}}
-- **Page Archetype**: {{Pick one: `Data Operations & Management` | `Long-Form Reading` | `Lightweight Utility` | `Showcase & Orientation` (see `docs/contracts/frontend-and-visual-discipline.md`, Section 4.3)}}
+- **Design status**: `pending_owner_choice` when introducing a new product/visual direction or genuine workflow trade-off (present rendered visual previews/screenshots and plain trade-offs; keep `blocked` in `docs/work.toml` until chosen), or `approved` when executing routine screens and specialist UX/accessibility refinements inside an already approved `docs/design/DESIGN.md` (never invent fake A/B/C layout quizzes for specialist details).
+- **Direction & basis**: {{Approved product/workflow direction (and rejected trade-offs if escalated) or specialist spatial rationale under `DESIGN.md`, plus `SRC-*` / `ADR-*` link}}
+- **Project design system**: Follows `docs/design/DESIGN.md` (created from `templates/design-system.md`) {{note any surface-specific adaptation and why}}
 
-## 2. Reader, Task & Information Organization (Principles)
+## 2. Reader, Continuous Action Flow & Spatial Layout
 
-- **Target reader and first questions**: {{Reader background, what they already know, and the exact questions the first screen answers}}
-- **Primary task and single focus**: {{The one main thing this screen helps the reader do, and what is deliberately secondary}}
-- **Organizing scheme and layers**: {{How content is grouped at each level (task, topic, time, ...), what sits in the summary / working / detail layers, and how a detail keeps its context and a way back (`docs/contracts/information-organization.md`)}}
-- **States**: {{Loading, empty, partial, error, stale, and success behavior, with counts tied to the underlying data}}
+- **Target user & opening questions**: {{User background, what they already know, and the exact question the view answers in the first 30 seconds}}
+- **Primary focus & continuous action**: {{The single focal point and main repeated action—e.g. sequential triage, side-by-side comparison, focused reading, or form entry—and why the chosen spatial layout keeps context stable}}
+- **Information layers & navigation back**: {{Summary / working / detail split (`docs/contracts/information-organization.md`), and how opened details preserve parent context and return paths}}
 
-## 3. Best-Practice Baseline (Mandatory)
+## 3. Data Presentation & Signal Separation
 
-- **Accessibility**: {{Measured contrast of the text/background token pairs in use (`>= 4.5:1`, large text `>= 3:1`, meaningful marks `>= 3:1`); keyboard order and visible focus; targets `>= 24px`; labels and text alternatives; reduced-motion behavior}}
-- **Stability and performance**: {{How layout shift is prevented (reserved space, `scrollbar-gutter: stable`, `tabular-nums`) and how refresh keeps stale data visible}}
-- **Data presentation**: {{Encodings chosen by perceptual accuracy, labeled units, numerator/denominator/scope for rates, and distinction of physical facts / AI records / human approvals}}
+- **Visual encodings vs. tables**: {{Why specific domain quantities or structures use charts/proportion bars/diagrams vs aligned `tabular-nums` tables, with units and numerator/denominator/scope stated}}
+- **Provenance & interactive signifiers**: {{How physical facts, AI records, and human approvals stay distinct, and how clickable/editable controls signal affordance without requiring hover}}
 
-## 4. Owner Preferences Applied
+## 4. URL State, Async Lifecycle & Engineering Verification
 
-- **Preference source**: {{Default calm-platter style from `docs/contracts/frontend-and-visual-discipline.md` Section 4, or this project's own recorded preferences (link)}}
-- **Canvas vs platter split** (default style): {{What quiet filters/hints sit on `--bg-canvas` vs what sits inside the single `--bg-platter`, with no duplicate stats and no card-in-card walls}}
-- **Window widths** (default style): {{Behavior across `<680px`, `680–1024px`, `1024–1440px`, and `>1440px`, hiding low-priority table columns rather than adding horizontal scrollbars}}
-- **Long fields** (default style): {{Middle truncation + click-to-expand details for UUID/SHA/paths, and disabled-in-place controls}}
-
-## 5. Styles & Verification
-
-- **Style ownership**: {{`:root` tokens isolated in `tokens.css`; component CSS follows `max_style_lines` in `docs-policy.toml`}}
-- **Verification**: Verified against the pre-delivery self-check (`docs/contracts/frontend-and-visual-discipline.md#pre-delivery-ui-self-check`): principle checks, measured best-practice checks, and preference checks across `540px`, `800px`, `1280px`, and `2560px+`.
+- **URL parameters & state owner**: {{Single state owner and exact query/hash parameters synced for refresh, shared links, and browser Back/Forward}}
+- **Complete state matrix**: {{`loading` (stale-while-revalidate / delayed spinner), `empty` (with recovery action), `partial`, `error` (cause + next step), `offline`/`stale`, and concurrency/submit safeguards}}
+- **Style ownership & live verification**: {{Tokens consumed from `styles/tokens.css`; component styles scoped within `docs-policy.toml` line-budget reminders; verified in a live browser against `docs/contracts/frontend-and-visual-discipline.md#pre-delivery-ui-self-check` across target viewports, `200%` zoom, and full keyboard flow}}

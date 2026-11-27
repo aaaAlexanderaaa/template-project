@@ -25,9 +25,20 @@ from .toml_writer import append_verbatim_source, archive_completed_milestone, mu
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 ALLOWED_LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
-STYLE_FILES = ("tokens.css", "layout.css", "components.css", "tables-and-inline.css", "prose-and-svg.css", "accessibility.css")
+STYLE_FILES = (
+    "tokens.css",
+    "layout.css",
+    "components.css",
+    "overlays.css",
+    "tables-and-inline.css",
+    "inspector-and-bars.css",
+    "prose-and-svg.css",
+    "accessibility.css",
+)
 JS_BUNDLE_ORDER = (
     "i18n.js",
+    "url_state.js",
+    "api_client.js",
     "markdown.js",
     "diagrams.js",
     "charts.js",

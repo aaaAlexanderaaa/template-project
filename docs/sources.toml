@@ -610,3 +610,57 @@ quote = '''
 2 同意
 3 同意
 '''
+
+[[sources]]
+id = "SRC-038"
+date = "2026-11-26"
+status = "active"
+context = "Owner critique of turning personal aesthetic preferences into a rigid frontend template, request to research mainstream frontend design/engineering skills because professional best practices cannot come from personal preference alone, request for multiple-choice decisions, and four architectural choices separating yet coupling frontend design and frontend engineering before re-auditing perspective-web. Paragraphs 1-3 and line A4 are the owner's verbatim words; lines A1-A3 are option texts written by the agent and selected by the owner; the owner then approved the resulting redesign plan."
+quote = '''
+这个会话里，我们来探讨一下关于审美的事情吧。
+
+你读了这个项目，会发现我们此前就已经探讨过关于我的审美，我的偏向于个人的审美，或者是从项目纪律角度的审美。但它有一个问题是，它把一个偏好和倾向变成了一个模板。虽然能够产生质量相对还可以的 UI，但这个 UI 在我看来仍然是有一些欠考虑的。
+
+换句话说，从我的角度看来，这一套系统在前端设计上，或者说我们这一套纪律、偏好和 template 在前端设计上是有欠缺的，是有漏洞的，是有不完善的点的。它没有考虑前端设计真正应该考虑的那一些东西。
+
+毕竟我不懂前端，我也没写过前端，我只有自己的审美偏好。
+
+我们先探讨这个问题，先不要改任何的文件。
+
+你可以去读一读这个项目。
+
+你同时做个调研吧，看看流行的被推荐的哪些前端设计/工程的skill，以及它们出于什么场景在何时向什么人推荐，如何做的，有什么可参考的。我觉得best practice不是我能输入的，我能输入的只有我的偏好和厌恶
+
+我看了，调研的还行，但是我要做选择题，不要让我做问答题
+
+A1: (Recommended) 契约瘦身留底线 + 新增 1 个按需前端设计与工程 Skill（契约只留原则与可测量的交互/工程硬底线；把业务推导 DESIGN.md、视觉字阶与图形表达、交付走查做成 .agents/skills/ 下自包含的按需 Skill，非前端项目零负担且可独立分发）
+A2: 个人好恶迁回你的全局个人记忆，template-project 只保留中立的专业设计与工程规范（模板对外部采用者最纯粹中立；你自己的项目靠 user-memory 注入好恶，后续需你显式确认更新个人记忆）
+A3: (Recommended) 项目级 docs/design/DESIGN.md（定全局交互模型、设备环境与视觉系统）+ 轻量级 surface-spec（只定单页面的核心任务、数据关系与异常状态，去掉四选一壳子和灰底白板填空）
+A4: 前端工程 和 前端设计是两件事情，但是又是紧密的两件事情。我倾向于出改造方案，同意了落地之后也重新审计本仓库的perspective web
+'''
+
+[[sources]]
+id = "SRC-039"
+date = "2026-11-26"
+status = "retired"
+context = "Retired on 2026-11-27 per SRC-040: agent-drafted specialist UX/engineering options clicked by default without visual screenshots or genuine product trade-offs; preserved only as audit history and excluded from active owner approvals."
+quote = '''
+A1: (Recommended) 宽屏（>= 1024px）改为“左表 + 右侧常驻检视栏（Master-Detail）”，窄屏退回行内展开并带滚动锚定（连续点击或按上下方向键巡检模块、任务、溯源时列表零跳动，跨视图跳转统一保留返回上一步入口；代价是宽屏表格列宽略收窄以让出右栏）
+A2: (Recommended) 首屏先展示拉大字阶的项目主标题/一句话定位与核心运行逻辑图；仅当存在真正卡住的 blocked 问题或评审累积超阈值时在顶部显示紧凑提示条，常规待验收（ready_for_check）收进摘要折叠区或放在核心架构之后
+A3: (Recommended) 视觉表达与工程底线一起升级：补齐紧凑行内比例条（文件体积预算比、里程碑进度、子系统代码+文档规模）与静止态可点击线索，宽屏进“全库文档”默认展开左侧目录栏，落盘本仓 docs/design/DESIGN.md 并一次性修透全部前端工程缺陷
+'''
+
+[[sources]]
+id = "SRC-040"
+date = "2026-11-27"
+status = "active"
+context = "Two-turn exchange on 2026-11-26 and 2026-11-27 revoking SRC-039 as rubber-stamped specialist defaults and establishing executive decision & reporting discipline: never push specialist UX/engineering judgments with one obvious professional answer onto a non-frontend owner as fake multiple-choice questions, never ask about unseen interfaces or layouts in prose without showing real visual screenshots first, and frame genuine executive choices around plain trade-offs rather than technical details. Final reply '1.同意 2.同意' approved: (1) codifying this decision-layer & visual-screenshot rule across template-project contracts/skills/templates, retiring SRC-039, and fixing the screenshot-exposed perspective-web visual defects; (2) syncing the same collaboration rule into global user-memory (ONBOARD.zh-CN.md, AGENT_MEMORY.zh-CN.md, AGENT_MEMORY.md)."
+quote = '''
+我要补充一下，刚才我做了三个选择。但事实上这三个选择并不是我做的，而是我只是选了你的建议项。因为我不仅不知道你到底在问我什么，也不知道你想从我这里得到什么。几个选项我也看不出什么区别来。你在和我讨论前端设计的时候，就应该知道我对前端是没有认知的。你在跟我探讨细节的时候，就应该知道我是没有办法在没有图片的情况下去想象一个布局是怎样的。你懂这个意思吗？所以我做前面的三个选择，只是简单地直接选了你的三个建议项，而不是我认为这三个建议项更好。这是我需要向你强调的。
+
+除此之外，我还要补充一个点呢。就是你让我做的选择，其实全部是工程判断。但我早就说过了，我不会写前端。你让一个 CEO 去做工程判断，是一个正确的做法吗？再比如说，你让一个 CEO 去 做细节的设计思考是正确的做法吗？对于一个 CEO 来讲，他面临一个 选择的时候，他首先要有决策的上下文。他不关注细节，他只关心 trade off 在哪里。所以你不能给明显只有一个正确答案的三个选项。你也不能给。对于做决策。特别是从顶层设计的角度做决策的时候，无助于事的技术细节。因为你每一个技术细节都假设了我对这个项目的技术有更多的了解，或者我对技术本身有更多的了解。那我比方说，你说这个首屏，什么主次顺序、焦点。你得先让我看到有，首屏是什么。你以为我点开过首屏吗？我所有的东西都没看过，就要去做这三个决策。堪比是你直接让 CEO 去签字。但是 CEO 不知道他在签什么文件。
+
+其实这在某种程度是你在进行汇报或思考决策时的一个需要被某种纪律覆盖的缺陷
+
+1.同意 2.同意
+'''

@@ -56,7 +56,7 @@ title = "Publish plain-language working agreement, core contracts, guides, and s
 state = "ready_for_check"
 human_check = "pending"
 specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates"]
-decisions = ["ADR-002", "ADR-003", "ADR-004", "ADR-005"]
+decisions = ["ADR-002", "ADR-003", "ADR-004"]
 sources = ["SRC-010", "SRC-011", "SRC-012", "SRC-013", "SRC-019", "SRC-020", "SRC-021", "SRC-022", "SRC-023"]
 
 [[tasks]]
@@ -82,13 +82,13 @@ sources = ["SRC-013", "SRC-015", "SRC-018", "SRC-019", "SRC-020"]
 [[tasks]]
 id = "T-204"
 milestone = "M-UI-01"
-title = "Rebuild perspective web UI and codify calm-platter Frontend Design Specification"
+title = "Rebuild 4-view perspective web UI (initial calm-platter shared rules later neutralized by ADR-010 / T-211)"
 state = "ready_for_check"
 human_check = "pending"
 specs = ["perspective.context-pack", "perspective.server", "ui.perspective-web"]
 decisions = ["ADR-002", "ADR-004", "ADR-005"]
 sources = ["SRC-021", "SRC-022", "SRC-014", "SRC-015", "SRC-016", "SRC-017", "SRC-018", "SRC-019", "SRC-020"]
-selected_option = "SRC-022 Frontend Design Specification (4-view NSToolbar + single white platter + Tufte sidenotes + 100dvh management tables)"
+selected_option = "SRC-022 Frontend Design Specification for 4-view perspective-web (shared contract later made domain-neutral in ADR-010)"
 
 [[tasks]]
 id = "T-205"
@@ -151,3 +151,25 @@ human_check = "pending"
 specs = ["discipline.guides-and-skills"]
 decisions = []
 sources = ["SRC-031", "SRC-036", "SRC-037"]
+
+[[tasks]]
+id = "T-211"
+milestone = "M-DIS-02"
+title = "Decouple personal aesthetic preferences from the neutral frontend contract, separate executive visual trade-offs from agent-owned specialist UX/engineering execution, and package the frontend-design-engineering skill"
+state = "ready_for_check"
+human_check = "pending"
+specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "perspective.server", "ui.perspective-web", "exemplar.shared"]
+decisions = ["ADR-010"]
+sources = ["SRC-038", "SRC-040"]
+selected_option = "Move personal preferences/dislikes to user-memory; keep template neutral with visual-first executive trade-off gates, agent-owned specialist UX craft + Frontend Engineering baselines, and an on-demand frontend-design-engineering skill"
+
+[[tasks]]
+id = "T-212"
+milestone = "M-UI-01"
+title = "Upgrade perspective-web under ADR-010 and DESIGN.md: wide-screen master-detail inspector, newcomer-first overview hierarchy, inline proportional bars, URL-synced state, async/form/focus safeguards, and 320px/200%-zoom + screenshot verification"
+state = "ready_for_check"
+human_check = "pending"
+specs = ["perspective.context-pack", "perspective.server", "ui.perspective-web"]
+decisions = ["ADR-010"]
+sources = ["SRC-038", "SRC-040"]
+selected_option = "Specialist UX & engineering defaults under ADR-010 / SRC-040 (retiring ungrounded SRC-039): master-detail inspector (>=1024px), newcomer-first Overview hierarchy, inline proportional bars, open wide-screen doc drawer, DESIGN.md, and full URL/async/WCAG/screenshot fixes"

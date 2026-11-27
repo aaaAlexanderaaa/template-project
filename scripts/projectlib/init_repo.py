@@ -378,7 +378,7 @@ def run_init_command(
                 for fp in src_dir.glob("*.md"):
                     if sync or overwrite_starters or not (dst_dir / fp.name).exists():
                         shutil.copy2(fp, dst_dir / fp.name)
-        for skill_name in ("grill", "onboard-discipline"):
+        for skill_name in ("grill", "onboard-discipline", "frontend-design-engineering"):
             sk_src, sk_dst = template_root / ".agents" / "skills" / skill_name / "SKILL.md", target / ".agents" / "skills" / skill_name / "SKILL.md"
             if sk_src.is_file() and (sync or overwrite_starters or not sk_dst.exists()):
                 sk_dst.parent.mkdir(parents=True, exist_ok=True)
@@ -388,7 +388,7 @@ def run_init_command(
             if script_file.is_file() and script_file.suffix in (".py", ".js", ".css", ".html"):
                 script_file.write_text(strip_internal_anchors(script_file.read_text(encoding="utf-8"), script_file.suffix), encoding="utf-8")
 
-    for stem in ("adr", "domain-readme", "module-spec", "surface-spec", "charter", "adoption-assessment", "independent-review"):
+    for stem in ("adr", "domain-readme", "module-spec", "design-system", "surface-spec", "charter", "adoption-assessment", "independent-review"):
         src_name = f"{stem}.zh.md" if lang == "zh" and (tpl_dir / f"{stem}.zh.md").is_file() else f"{stem}.md"
         t_src, t_dst = tpl_dir / src_name, target / "templates" / f"{stem}.md"
         if t_src.is_file() and (sync or overwrite_starters or not t_dst.exists()):

@@ -13,7 +13,8 @@ authority: normative
 | System purpose & top-level flow | `ARCHITECTURE.md` |
 | Domain summary & maturity `stage` | `docs/specs/<domain>/README.md` |
 | Module `owns`, `depends_on`, & `promise` | `docs/specs/<domain>/<module>.md` |
-| UI surface design, approval gate & layout options | `docs/design/<surface>.md` |
+| Project-wide visual system, interaction model & semantic tokens | `docs/design/DESIGN.md` (when the project has a UI) |
+| UI surface flow, approval gate, URL state & state matrix | `docs/design/<surface>.md` |
 | Cross-module architectural trade-offs | `docs/decisions/ADR-*.md` |
 | Verbatim user quotes in original language | `docs/sources.toml` |
 | Milestones (`done/now/next/later`) & tasks | `docs/work.toml` |

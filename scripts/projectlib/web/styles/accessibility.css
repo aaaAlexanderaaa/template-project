@@ -1,10 +1,60 @@
-/* Role: Shared accessibility rules for the web overview: visible keyboard focus and reduced motion.
- * Out of scope: Colors and contrast values (tokens.css), layout grids (layout.css), component looks (components.css).
- * Anchors: spec=ui.perspective-web, docs/contracts/frontend-and-visual-discipline.md, ADR-007 */
+/* Role: Shared accessibility rules: unobstructed keyboard focus rings, touch hit-area scaling, and reduced motion.
+ * Out of scope: Palette hex literals (tokens.css), layout grids (layout.css), and component chrome (components.css).
+ * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, ADR-007, ADR-010, SRC-040 */
 
 :is(button, a, input, select, textarea, summary, [tabindex="0"]):focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
+}
+
+/* Inset outline on full-width table rows and SVG nodes so overflow containers never clip focus rings */
+tr.data-row:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+
+.svg-node:focus-visible {
+  outline: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Coarse-pointer touch ergonomics (>= 40px comfortable finger targets) */
+@media (pointer: coarse) {
+  .top-btn,
+  .btn-quiet,
+  .btn-primary,
+  .filter-btn,
+  .view-tab,
+  .input-ctl,
+  .compact-select,
+  .doc-tree-btn,
+  .check-label,
+  .tree-group-toggle,
+  .diagram-src-toggle > summary {
+    min-height: 40px;
+  }
+
+  .topbar {
+    height: auto;
+    min-height: 44px;
+  }
+
+  .topbar-grid {
+    min-height: 44px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

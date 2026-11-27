@@ -3,10 +3,10 @@
  * Anchors: spec=exemplar.checkout, SRC-010, SRC-022 */
 
 .card {
-  background: var(--bg-platter);
-  border: 1px solid var(--platter-border);
-  border-radius: var(--radius-platter);
-  box-shadow: var(--platter-shadow);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-card);
   padding: var(--space-md);
 }
 
@@ -18,8 +18,8 @@
 }
 
 .submitButton {
-  background: var(--accent-primary);
-  color: var(--bg-platter);
+  background: var(--accent-action);
+  color: var(--surface-card);
   border-radius: var(--radius-control);
   padding: var(--space-sm) var(--space-md);
   transition: opacity 140ms ease;

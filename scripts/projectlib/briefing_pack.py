@@ -9,6 +9,7 @@ from typing import Any
 
 from .context_pack import build_context_pack, build_lineage_trace, collect_task_design_docs, select_primary_task_spec
 from .git_telemetry import compare_git_refs, match_path_to_module
+from .import_scanner import STYLE_EXTS
 from .model import ProjectGraph, derive_module_source_ids
 from .validator import validate_project_graph
 
@@ -30,7 +31,8 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
         mod = graph.modules.get(primary_spec_id) if primary_spec_id else None
         dom_id = ms.domain if ms else (mod.domain if mod else "core")
         dom = graph.domains.get(dom_id)
-        src = graph.sources.get(t.sources[0]) if t.sources else None
+        active_t_srcs = [sid for sid in t.sources if sid in graph.sources and graph.sources[sid].status != "retired"]
+        src = graph.sources.get(active_t_srcs[0]) if active_t_srcs else None
         design_docs = collect_task_design_docs(graph, t)
         base_entry = {
             "task_id": t.id,
@@ -40,7 +42,7 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
             "domain_name": dom.name if dom else dom_id,
             "module_id": mod.id if mod else "",
             "specs": list(t.specs),
-            "sources": list(t.sources),
+            "sources": active_t_srcs,
             "design_docs": design_docs,
             "promise": (mod.promise if mod and mod.promise else (dom.promise if dom else "")),
             "source_id": src.id if src else "",
@@ -191,7 +193,7 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
                     "parent": tk.parent,
                     "depth": depth,
                     "specs": list(tk.specs),
-                    "sources": list(tk.sources),
+                    "sources": [sid for sid in tk.sources if sid in graph.sources and graph.sources[sid].status != "retired"],
                     "decisions": list(tk.decisions),
                     "design_docs": collect_task_design_docs(graph, tk),
                     "blocker_question": tk.blocker_question,
@@ -218,12 +220,15 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
 
         budgets_cfg = graph.policy.get("budgets", {})
         max_src_cap = int(budgets_cfg.get("max_source_lines", 500))
+        max_style_cap = int(budgets_cfg.get("max_style_lines", 300))
         modules_cards = []
         for m in dom_mods:
             tel = graph.module_telemetry.get(m.id)
             m_tasks = [tk for tk in graph.tasks.values() if m.id in tk.specs and not tk.archived]
             m_viols = [v for v in illegal_out if v["source_module"] == m.id]
             m_docs = [d for d in graph.repo_docs if d.owner_module == m.id]
+            max_fp = tel.max_file_path if tel else ""
+            mod_max_cap = max_style_cap if max_fp and Path(max_fp).suffix.lower() in STYLE_EXTS else max_src_cap
             modules_cards.append(
                 {
                     "id": m.id,
@@ -236,7 +241,7 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
                     "depends_on": list(m.depends_on),
                     "sources": derive_module_source_ids(graph, m),
                     "loc": tel.total_loc if tel else 0,
-                    "max_loc": max_src_cap,
+                    "max_loc": mod_max_cap,
                     "file_count": tel.file_count if tel else 0,
                     "doc_count": len(m_docs),
                     "doc_loc": sum(d.line_count for d in m_docs),
@@ -253,7 +258,7 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
                             "state": tk.state,
                             "human_check": tk.human_check,
                             "specs": list(tk.specs),
-                            "sources": list(tk.sources),
+                            "sources": [sid for sid in tk.sources if sid in graph.sources and graph.sources[sid].status != "retired"],
                             "decisions": list(tk.decisions),
                             "design_docs": collect_task_design_docs(graph, tk),
                             "blocker_question": tk.blocker_question,
@@ -272,11 +277,11 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
         dom_tasks = [tk for tk in graph.tasks.values() if tk.milestone in dom_ms_ids]
         dom_sources = sorted(
             {sid for m in dom_mods for sid in derive_module_source_ids(graph, m)}
-            | {sid for tk in dom_tasks for sid in tk.sources}
+            | {sid for tk in dom_tasks for sid in tk.sources if sid in graph.sources and graph.sources[sid].status != "retired"}
         )
         dom_decisions = sorted(
-            {d.id for d in graph.decisions.values() if any(aid in dom_mod_ids for aid in d.affects)}
-            | {did for tk in dom_tasks for did in tk.decisions}
+            {d.id for d in graph.decisions.values() if d.status != "superseded" and any(aid in dom_mod_ids for aid in d.affects)}
+            | {did for tk in dom_tasks if not tk.archived for did in tk.decisions if graph.decisions.get(did) and graph.decisions[did].status != "superseded"}
         )
         domains_out.append(
             {
@@ -334,6 +339,7 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
             "trace": build_lineage_trace(graph, s.id),
         }
         for s in graph.sources.values()
+        if s.status != "retired"
     ] + [
         {
             "id": d.id,

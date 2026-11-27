@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_srv = sub.add_parser(
         "serve",
-        help="Run the local calm-platter Project Overview web workbench and HTTP API.",
+        help="Run the local Project Overview web workbench and HTTP API.",
     )
     p_srv.add_argument("--host", default="127.0.0.1")
     p_srv.add_argument("--port", type=int, default=8765)

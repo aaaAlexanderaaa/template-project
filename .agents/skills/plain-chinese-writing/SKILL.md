@@ -1,11 +1,6 @@
 ---
 name: plain-chinese-writing
-description: >-
-  Write and revise clear, natural modern Chinese prose for essays, knowledge
-  entries, technical documentation, and product copy. Uses positive-first
-  craft principles (clear actors, concrete scenes, domain-standard English
-  terms, breathable structure, and single-pass holistic editing) rather than
-  negative banned-word lists that trigger mechanical word-swapping.
+description: Write and revise clear, natural modern Chinese prose for essays, knowledge entries, technical documentation, and product copy using positive-first craft principles (clear actors, concrete scenes, standard English terms, breathable structure, and holistic editing).
 ---
 
 # 平实中文写作（正面标准与自然润色）

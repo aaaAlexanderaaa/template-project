@@ -25,7 +25,7 @@ These constraints sit next to the purpose they serve and are reviewed against it
 2. **Lossless, leak-free transfer**: `project.py init` and `read_rules.py onboard` transfer full discipline without leaking `template-project` internal domains, ADRs, or tests.
 3. **Facts fail checks; judgments remind**: Build-failing checks remain strictly deterministic facts; numeric thresholds and wording heuristics remind rather than block.
 4. **Goal-anchored subtraction**: Holistic reviews check open expectation violations first and consider removing or simplifying rules and side tasks before adding work; subtraction rethinks how to meet the goal cleanly rather than abandoning it.
-5. **Bounded complexity by layer**: Core discipline evolves through sharper general abstractions; specialized procedures extend horizontally through on-demand skills; `scripts/` stays capped at universal structural checks rather than framework-specific parsers; the optional web view stays read-only and minimal. Every module's promise implies what it does not promise, keeping most of its work centered on its main role.
+5. **Bounded complexity by layer**: Core discipline evolves through sharper general abstractions; specialized procedures extend horizontally through on-demand skills; `scripts/` stays capped at universal structural checks rather than framework-specific parsers; the optional web view stays minimal (read-only in exported snapshots, with only CSRF-guarded local task/review actions in live `serve` mode). Every module's promise implies what it does not promise, keeping most of its work centered on its main role.
 
 ## 2. Core Operational Logic & Failure Loop
 
@@ -51,7 +51,7 @@ flowchart LR
 |---|---|---|
 | Verbatim owner requirements & critiques | [docs/sources.toml](docs/sources.toml) (`SRC-*`) | Specs, ADRs, `work.toml` links |
 | Non-negotiable engineering rules | [AGENTS.md](AGENTS.md) & [docs/contracts/](docs/contracts/README.md) | `templates/AGENTS*.md`, `scripts/read_rules.py` |
-| Approved & pending UI surface designs | [docs/design/perspective-web.md](docs/design/perspective-web.md) & [docs/decisions/ADR-005-calm-platter-frontend-specification-and-perspective-web.md](docs/decisions/ADR-005-calm-platter-frontend-specification-and-perspective-web.md) | `scripts/projectlib/web/`; prior unapproved drafts never unlock code |
+| Approved & pending UI designs | `docs/design/` ([DESIGN.md](docs/design/DESIGN.md) & [perspective-web.md](docs/design/perspective-web.md)) & [ADR-005](docs/decisions/ADR-005-calm-platter-frontend-specification-and-perspective-web.md) / [ADR-010](docs/decisions/ADR-010-neutral-frontend-design-and-engineering-handshake.md) | `scripts/projectlib/web/`; prior unapproved drafts never unlock code |
 | Architectural decisions & rationales | [docs/decisions/](docs/decisions/ADR-004-discipline-first-architecture-and-open-closed-loop-review.md) (`ADR-*`) | Module specs & review baselines |
 | Module bounds (`owns`, `promise`, `depends_on`) | [docs/specs/discipline/README.md](docs/specs/discipline/README.md) & sibling domains (`docs/specs/*/`) | Validator, import checks, onboarding |
 | Milestones, tasks & review baseline | [docs/work.toml](docs/work.toml) & [docs-policy.toml](docs-policy.toml) (`review_anchor_sha` updated on clean `mark-reviewed`, dirty-worktree state in `tmp/project-state.json`) | `project.py status`, CLI progress summary |
@@ -75,7 +75,7 @@ Each domain's stage (`prototype`, `usable`, `stable`) is kept only in its `docs/
 | **1. Primary Product** | `discipline` | Owns entry agreements, contracts, `/grill` & independent review protocols, plain-language rules, skills, and starter templates transferred to downstream projects. Spec: [docs/specs/discipline/README.md](docs/specs/discipline/README.md) |
 | **2. Live Example** | `reference-app` | Minimal working checkout/CLI exemplar proving how a real product module applies `owns`, single-source state, sequence flows, and plain copy. Spec: [docs/specs/reference-app/README.md](docs/specs/reference-app/README.md) |
 | **3. Subordinate Checker** | `graph-engine` | Bounded helper (`check_docs.py`, `read_rules.py`, `project.py` CLI) verifying universal structural facts (links, IDs, single-source version, path ownership, basic imports) without host domain assumptions or framework-specific parsers. Spec & internal layer diagram: [docs/specs/graph-engine/README.md](docs/specs/graph-engine/README.md) |
-| **4. Optional Web Overview** | `perspective-ui` | Local HTTP API & 4-view web overview in the default calm-platter style (`project.py serve`). Rebuilt in `scripts/projectlib/web/` under `SRC-022` and `ADR-005` ([perspective-web.md](docs/design/perspective-web.md)). Spec: [docs/specs/perspective-ui/README.md](docs/specs/perspective-ui/README.md) |
+| **4. Optional Web Overview** | `perspective-ui` | Local HTTP API & 4-view web overview (`project.py serve`) built for this repository under `SRC-022` and `ADR-005` / `ADR-010` ([DESIGN.md](docs/design/DESIGN.md), [perspective-web.md](docs/design/perspective-web.md)). Spec: [docs/specs/perspective-ui/README.md](docs/specs/perspective-ui/README.md) |
 
 ## 5. Downstream Transfer Path (`init` & `onboard`)
 

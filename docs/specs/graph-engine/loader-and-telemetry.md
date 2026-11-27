@@ -35,5 +35,5 @@ flowchart LR
 ## 3. State Ownership, Constraints & Forbidden Couplings
 
 - **Review Anchor Resolution**: `loader.py` reads `[collaboration].review_anchor_sha` from `docs-policy.toml` as tracked baseline and applies local overrides from `tmp/project-state.json` when present.
-- **Dynamic Domain Inference**: `doc_inventory.py` holds generic folder descriptions only and assigns a directory a single domain ONLY when matched docs/`owns` patterns map unambiguously to one domain; shared multi-domain directories keep `domain = ""`.
+- **Dynamic Domain Inference & Design Indexing**: `doc_inventory.py` classifies `docs/design/*.md` (including `DESIGN.md`) under the `design` category, holds generic folder descriptions only, and assigns a directory a single domain ONLY when matched docs/`owns` patterns map unambiguously to one domain; shared multi-domain directories keep `domain = ""`. `import_scanner.py` tracks ES module and `@import` CSS edges across split style and script bundles.
 - **Forbidden couplings**: Imports ONLY `graph.model`; must never import `perspective-ui` or hardcode template domains. Also inspects working-tree changes when `compare_git_refs` receives an empty `base_ref` and tracks uncommitted worktree digest in `tmp/project-state.json` so `mark-reviewed` clears cleanly.

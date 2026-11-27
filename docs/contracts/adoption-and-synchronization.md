@@ -72,8 +72,9 @@ already-adopted repository:
    - **Replaced with the template's copy**: `scripts/check_docs.py`,
      `scripts/project.py`, `scripts/read_rules.py`, `scripts/rule_reading.py`,
      all of `scripts/projectlib/`, `docs/contracts/*.md`, `docs/guides/*.md`,
-     `.agents/skills/grill/` and `.agents/skills/onboard-discipline/`, and the
-     starter files under `templates/`.
+     `.agents/skills/grill/`, `.agents/skills/onboard-discipline/`, and
+     `.agents/skills/frontend-design-engineering/`, plus the starter files
+     under `templates/`.
    - **Changed in `docs-policy.toml`**: only `discipline_version` (set to the
      template's), `identity = "template"` switched to `"product"`, and missing
      tool directories added to `harness_paths`. Stage, budgets, collaboration
@@ -98,6 +99,22 @@ already-adopted repository:
 
 Newest first. Each entry lists only what an upgrading project should check.
 
+- **2026.11.5**
+  - `docs/contracts/frontend-and-visual-discipline.md` and
+    `docs/contracts/collaboration-and-governance.md` now separate **owner
+    product/visual direction** (escalated only on genuine trade-offs with
+    rendered visual previews/screenshots and plain outcome language—never fake
+    multiple-choice quizzes on specialist details), **agent specialist UX craft**
+    (`docs/design/DESIGN.md` + lightweight `surface-spec` files), and
+    **mandatory frontend engineering baselines** (WCAG 2.2 AA, URL-synced state,
+    race-safe async/form safeguards, accessible primitives, `dvh` / `@container`
+    sizing, and live screenshot visual inspection). The template owner's personal
+    `calm-platter` tokens are no longer shipped as a global default.
+  - Compare your `AGENTS.md` and `docs/README.md` with the printed starter
+    files to drop outdated `calm-platter` default wording and add
+    `docs/design/DESIGN.md` (`templates/design-system.md`) when your project
+    has a UI. The portable UI derivation and audit workflow is synced to
+    `.agents/skills/frontend-design-engineering/SKILL.md`.
 - **2026.11.4**
   - Goal-anchored subtraction, promise-implies-non-promise, and 4-layer
     complexity bounds are now explicit (`AGENTS.md`, `ARCHITECTURE.md`,
@@ -112,7 +129,7 @@ Newest first. Each entry lists only what an upgrading project should check.
   - Added four concise universal principles: separating stable structure from
     volatile catalogs and keeping maintenance out of reader navigation
     (`information-organization.md`), discovering strong sources through
-    practitioners and checking counter-arguments (`research-and-access.md`), and
+    practitioners and checking counter-arguments (`docs/guides/research-and-access.md`), and
     separating exact engineering facts from multi-definition open-domain data
     without fabricated precision (`delivery-and-verification.md`).
   - `plain_language_jargon` is now a non-blocking reminder alongside

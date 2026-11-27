@@ -1,11 +1,6 @@
 ---
 name: deep-research
-description: >-
-  Run structured, primary-source research for unfamiliar technical domains,
-  knowledge overviews, fast-moving fields, or contested industry and social
-  topics. Covers framing for a named reader, people-centered source discovery,
-  dialectical counter-argument checks, multi-caliber open-domain data analysis
-  without fabricated scores, and date-anchored coverage and freshness checks.
+description: Run structured, primary-source research for unfamiliar technical domains, knowledge overviews, fast-moving fields, or contested industry and social topics with named-reader framing, dialectical checks, multi-caliber data analysis, and date-anchored freshness verification.
 ---
 
 # Deep Research

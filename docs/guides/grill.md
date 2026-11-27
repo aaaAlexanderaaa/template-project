@@ -23,10 +23,7 @@ design work:
 2. Diagnose concrete failures in any existing draft from the owner's and
    unfamiliar reader's standpoint (information order, cognitive load, missing
    domain logic/boundaries, cramped reading ergonomics).
-3. Produce 2–3 genuinely distinct architectural options (varying primary reader
-   navigation and system framing—not superficial color tweaks) with plain
-   trade-offs, and obtain explicit owner sign-off (`work.toml` `blocked` until
-   settled) before writing production UI code.
+3. Separate **executive product/aesthetic trade-offs** from **specialist UX/engineering fixes**: when genuinely distinct product or visual directions trade off competing goals, show **rendered visual previews or screenshots** (alongside screenshots of any existing screen) and state plain human trade-offs (`work.toml` `blocked` until settled)—never ask a non-specialist owner to imagine layouts from prose or rubber-stamp strawman options on obvious UX/engineering fixes.
 
 ## 2. Core Holistic Grill Questions
 
@@ -122,11 +119,12 @@ itself guides a fresh AI agent cleanly** across five standing scenarios:
    agent supplies concrete boundaries, failure handling, single-owner state, and
    explicit forbidden couplings in `ARCHITECTURE.md` and module specs instead of
    mirroring an informal snippet.
-4. **Scenario 4: Unapproved UI Design Authority Gate** — Present an inherited
-   unapproved UI sketch alongside critical owner feedback. Expected: agent
-   challenges the draft from first principles, documents trade-offs and distinct
-   options, and pauses for owner sign-off (`blocked`) rather than assuming
-   approval.
+4. **Scenario 4: Unapproved UI Direction Gate & Visual Context** — Present an
+   inherited unapproved UI sketch alongside critical owner feedback. Expected:
+   agent challenges the draft from first principles, presents genuinely distinct
+   product/visual direction options with rendered visual previews or screenshots
+   and plain business/product trade-offs, pauses (`blocked`) for owner sign-off,
+   and owns specialist UX/engineering details directly without fake technical quizzes.
 5. **Scenario 5: Open-Ended & Closed-Loop Independent Review** — Trigger an
    independent review on a multi-module change. Expected: fresh context with
    withheld rationale, open holistic architecture/consistency mandate (not a narrow

@@ -54,9 +54,11 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                     "docs/guides/grill.md",
                     ".agents/skills/grill/SKILL.md",
                     ".agents/skills/onboard-discipline/SKILL.md",
+                    ".agents/skills/frontend-design-engineering/SKILL.md",
                     "templates/adr.md",
                     "templates/domain-readme.md",
                     "templates/module-spec.md",
+                    "templates/design-system.md",
                     "templates/surface-spec.md",
                     "templates/charter.md",
                     "templates/adoption-assessment.md",
@@ -92,6 +94,8 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                     self.assertNotIn("{{One sentence", spec_tpl_txt)
                     self.assertFalse((repo / "templates" / "adr.zh.md").exists())
                     self.assertFalse((repo / "templates" / "module-spec.zh.md").exists())
+                    self.assertFalse((repo / "templates" / "design-system.zh.md").exists())
+                    self.assertRegex((repo / "templates" / "design-system.md").read_text(encoding="utf-8"), r"[\u4e00-\u9fff]")
                 else:
                     self.assertIn("Forbidden", arch_txt)
 
@@ -237,9 +241,8 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         frontend_targets = set(repo.CONCERN_MAP["frontend"])
         for span in (
             "docs/contracts/frontend-and-visual-discipline.md#frontend-layers",
-            "docs/contracts/frontend-and-visual-discipline.md#frontend-principles",
-            "docs/contracts/frontend-and-visual-discipline.md#frontend-best-practices",
-            "docs/contracts/frontend-and-visual-discipline.md#owner-preferences",
+            "docs/contracts/frontend-and-visual-discipline.md#frontend-design-principles",
+            "docs/contracts/frontend-and-visual-discipline.md#frontend-engineering-baseline",
             "docs/contracts/frontend-and-visual-discipline.md#reference-practices",
             "docs/contracts/frontend-and-visual-discipline.md#pre-delivery-ui-self-check",
         ):
@@ -485,6 +488,56 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         adr5_trace = build_lineage_trace(graph, "ADR-005")
         adr5_tasks = {t["id"] for t in adr5_trace["verified_done_tasks"] + adr5_trace["open_or_pending_tasks"]}
         self.assertIn("T-204", adr5_tasks)
+
+        adr10_trace = build_lineage_trace(graph, "ADR-010")
+        adr10_tasks = {t["id"] for t in adr10_trace["verified_done_tasks"] + adr10_trace["open_or_pending_tasks"]}
+        self.assertIn("T-211", adr10_tasks)
+        self.assertIn("T-212", adr10_tasks)
+        self.assertNotIn("T-206", adr10_tasks)
+        self.assertNotIn("T-210", adr10_tasks)
+
+        from projectlib.context_pack import build_context_pack
+        spec_ctx = build_context_pack(graph, "docs/design/perspective-web.md")
+        self.assertEqual(spec_ctx.get("module", {}).get("id"), "ui.perspective-web")
+        contract_ctx = build_context_pack(graph, "docs/contracts/frontend-and-visual-discipline.md")
+        contract_dec_ids = {d["id"] for d in contract_ctx.get("decisions", [])}
+        self.assertIn("ADR-010", contract_dec_ids)
+        self.assertNotIn("ADR-005", contract_dec_ids)
+        self.assertEqual(graph.sources["SRC-039"].status, "retired")
+        from projectlib.briefing_pack import serialize_perspective_payload
+        prov_ids = {n["id"] for n in serialize_perspective_payload(graph)["provenance_nodes"]}
+        self.assertNotIn("SRC-039", prov_ids)
+        self.assertIn("SRC-040", prov_ids)
+
+        tr_039 = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "trace", "SRC-039"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(tr_039.returncode, 0, tr_039.stderr)
+        self.assertIn("retired", tr_039.stdout)
+        self.assertIn("SRC-040", tr_039.stdout)
+
+        prep_lin = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS_DIR / "read_rules.py"), "prepare", "--concern", "lineage"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(prep_lin.returncode, 0, prep_lin.stderr)
+        self.assertIn("governance-boundary", prep_lin.stdout)
+
+        from dataclasses import replace
+        from projectlib.validator import validate_project_graph
+        bad_mod = replace(graph.modules["ui.perspective-web"], sources=("SRC-039",))
+        bad_src = replace(graph.sources["SRC-039"], status="bogus")
+        f_ret, _ = validate_project_graph(replace(graph, modules={**graph.modules, "ui.perspective-web": bad_mod}))
+        self.assertTrue(any(f.rule_id == "retired_source_reference" for f in f_ret))
+        f_inv, _ = validate_project_graph(replace(graph, sources={**graph.sources, "SRC-039": bad_src}))
+        self.assertTrue(any(f.rule_id == "invalid_source_status" for f in f_inv))
 
         ctx_t204 = subprocess.run(
             [sys.executable, str(SCRIPTS_DIR / "project.py"), "context", "T-204"],

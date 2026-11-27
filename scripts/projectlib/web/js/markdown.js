@@ -45,7 +45,12 @@ function _mdInline(rawText, baseDocPath = "") {
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, url) => {
     if (/^(https?:|mailto:|file:)/.test(url)) return `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
     if (url.startsWith("#")) return `<a href="${url}">${label}</a>`;
-    if (/^(?![a-z][a-z0-9+.-]*:)[^\s"]+$/i.test(url)) return `<a href="#doc" data-doc-link="${url}" data-base-doc="${escHtml(baseDocPath)}">${label}</a>`;
+    if (/^(?![a-z][a-z0-9+.-]*:)[^\s"]+$/i.test(url)) {
+      const resolved = resolveDocLinkPath(baseDocPath, url);
+      const frag = url.includes("#") ? `#${url.split("#").slice(1).join("#")}` : "";
+      const deepHref = resolved ? `?view=docs&amp;doc=${encodeURIComponent(resolved)}${frag}` : `#${frag.slice(1) || "doc"}`;
+      return `<a href="${deepHref}" data-doc-link="${url}" data-base-doc="${escHtml(baseDocPath)}">${label}</a>`;
+    }
     return label;
   });
   out = out.replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>");
@@ -210,7 +215,7 @@ export function alignDocSidenotes(enabled) {
     if (marginTop > 0) rules.push(`.sidenote-item[data-note-id="${escSel(item.dataset.noteId)}"] { margin-top: ${marginTop}px; }`);
     prevBottom = clampedTop + h;
   });
-  _sidenoteSheet.replaceSync(rules.length ? `@container workspace (min-width: 1025px) { ${rules.join(" ")} }` : "");
+  _sidenoteSheet.replaceSync(rules.length ? `@container workspace (min-width: 1024px) { ${rules.join(" ")} }` : "");
 }
 
 export function resolveDocLinkPath(baseDoc, href) {

@@ -115,6 +115,8 @@ class RuleRepository:
             "docs/contracts/collaboration-and-governance.md#expectations-and-resolutions",
         ),
         "lineage": (
+            "docs/contracts/collaboration-and-governance.md#governance-boundary",
+            "docs/contracts/collaboration-and-governance.md#inquiry-and-fallback",
             "docs/contracts/collaboration-and-governance.md#three-level-bidirectional-lineage",
             "docs/contracts/collaboration-and-governance.md#expectations-and-resolutions",
         ),
@@ -136,9 +138,8 @@ class RuleRepository:
         ),
         "frontend": (
             "docs/contracts/frontend-and-visual-discipline.md#frontend-layers",
-            "docs/contracts/frontend-and-visual-discipline.md#frontend-principles",
-            "docs/contracts/frontend-and-visual-discipline.md#frontend-best-practices",
-            "docs/contracts/frontend-and-visual-discipline.md#owner-preferences",
+            "docs/contracts/frontend-and-visual-discipline.md#frontend-design-principles",
+            "docs/contracts/frontend-and-visual-discipline.md#frontend-engineering-baseline",
             "docs/contracts/frontend-and-visual-discipline.md#reference-practices",
             "docs/contracts/frontend-and-visual-discipline.md#pre-delivery-ui-self-check",
         ),

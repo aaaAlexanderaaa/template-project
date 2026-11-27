@@ -44,8 +44,8 @@ KNOWN_DIRS: tuple[tuple[str, str, str, str, str], ...] = (
         ".agents/skills",
         "可调用 Agent 技能",
         "Agent Skills",
-        "按需触发的技能说明书，包含项目接入评估、设计质询与独立评审，以及可选附加技能（如 Clean ChatGPT Flavor）。",
-        "On-demand skill instructions covering onboarding inventory, design grill, independent review, and optional add-on skills such as Clean ChatGPT Flavor.",
+        "按需触发的技能说明书，覆盖项目接入评估、设计质询与独立评审、前端设计与工程推导，以及可选附加技能。",
+        "On-demand skill instructions covering onboarding inventory, design grill, independent review, frontend design/engineering, and optional add-on skills.",
     ),
     (
         "templates",
@@ -63,10 +63,10 @@ KNOWN_DIRS: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "docs/design",
-        "前端界面设计规格",
-        "UI Surface Specs",
-        "说明界面服务谁、负责人设计批准状态、主次信息如何组织，以及 CSS 分层与交互状态约定。",
-        "Design specs defining target readers, owner design approval status, visual hierarchy, CSS layering, and interaction states.",
+        "前端设计与界面规格",
+        "UI Design & Surface Specs",
+        "存放项目全局设计系统（DESIGN.md）与单页面界面规格，衔接负责人批准的视觉/交互方案与前端工程实现。",
+        "Project-wide design systems (DESIGN.md) and per-screen surface specs connecting approved UI design decisions with frontend engineering.",
     ),
     (
         "docs/decisions",
@@ -175,7 +175,7 @@ def _clip_plain_summary(text: str, limit: int = 180) -> str:
 def _extract_plain_summary(text: str, meta: dict, body: str) -> str:
     for key in ("summary", "one_liner", "promise", "description"):
         val = str(meta.get(key, "")).strip()
-        if val:
+        if val and val not in (">", ">-", "|", "|-"):
             return val
     in_fence = False
     pending_label = ""

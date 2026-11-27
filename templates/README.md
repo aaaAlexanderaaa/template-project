@@ -11,7 +11,8 @@ UI approval gates, and open closed-loop independent review protocols:
 - [adr.md](adr.md) / [adr.zh.md](adr.zh.md) — Cross-module architectural decision (`docs/decisions/ADR-NNN-slug.md`).
 - [domain-readme.md](domain-readme.md) / [domain-readme.zh.md](domain-readme.zh.md) — Per-domain overview with boundaries, runtime flow, and forbidden couplings (`docs/specs/<domain>/README.md`).
 - [module-spec.md](module-spec.md) / [module-spec.zh.md](module-spec.zh.md) — Module spec claiming source globs, interfaces, invariants, and dependencies (`docs/specs/<domain>/<module>.md`).
-- [surface-spec.md](surface-spec.md) / [surface-spec.zh.md](surface-spec.zh.md) — Frontend UI surface spec with explicit Owner Design Approval gate (`docs/design/<surface>.md`).
+- [design-system.md](design-system.md) / [design-system.zh.md](design-system.zh.md) — Project-wide UI design system, interaction model, device ergonomics, and semantic token handshake (`docs/design/DESIGN.md`).
+- [surface-spec.md](surface-spec.md) / [surface-spec.zh.md](surface-spec.zh.md) — Lightweight per-screen UI spec covering approval gate, continuous action flow, data presentation, and URL/async states (`docs/design/<surface>.md`).
 - [independent-review.md](independent-review.md) / [independent-review.zh.md](independent-review.zh.md) — Open-ended independent review (author's explanations withheld) and closed-loop re-verification record.
 - [sources.toml](sources.toml) — Append-only ledger for verbatim user quotes (`docs/sources.toml`).
 - [work.toml](work.toml) — Roadmap slots (`done/now/next/later`) and task states (`docs/work.toml`).

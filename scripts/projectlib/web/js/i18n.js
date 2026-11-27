@@ -1,6 +1,6 @@
-// Role: Plain Chinese/English UI copy, enum translators, middle truncation, and SVG label wrapping.
+// Role: Plain Chinese/English UI copy, enum translators, middle truncation, proportional bar helper, and SVG label wrapping.
 // Out of scope: Markdown-to-HTML parsing (markdown.js), SVG layout math (charts.js/diagrams.js), and DOM events (app.js).
-// Anchors: spec=ui.perspective-web, docs/README.md#language-standard, SRC-016, SRC-019, SRC-022
+// Anchors: spec=ui.perspective-web, docs/README.md#language-standard, SRC-016, SRC-019, SRC-022, SRC-040
 
 export const I18N = {
   zh: {
@@ -17,15 +17,20 @@ export const I18N = {
     docDrawerOnlyDocsTip: "展开文档目录与全文检索抽屉",
     statusLive: "本地服务",
     statusStatic: "离线快照",
-    actionNeededHead: "待负责人决定或验收",
+    actionNeededHead: "待负责人拍板的阻塞项",
+    readyDisclosureHead: "待负责人确认验收的已完成任务",
+    readyDisclosureHint: "点击展开逐项验收",
     actionCalmNote: "当前没有阻塞问题或待确认验收项。",
+    reviewAlertPrefix: "评审累积提醒：距上次评审基准已累积 ",
+    reviewAlertSuffix: "，可评估执行一次独立检查或 /grill。",
+    btnViewDiff: "查看变更对照",
     btnApproveInline: "确认验收通过",
     btnSubmitBlocker: "写入决定并恢复",
-    blockerCustomLabel: "或填写新的文字决定（逐字写入 sources.toml）：",
+    blockerCustomLabel: "或填写新的文字决定（Cmd/Ctrl+Enter 提交，逐字写入 sources.toml）：",
     blockerPickRequired: "请先选择预设方案，或在下方填写具体决定。",
     overviewIntroTitle: "项目定位与端到端运行逻辑",
     starterDocsTitle: "新访客建议先读这几篇",
-    dirTableTitle: "仓库目录分工（点击行展开文件清单）",
+    dirTableTitle: "仓库目录分工（点击行展开关联文档）",
     colDirPath: "目录",
     colDirRole: "职责说明",
     colDirDomain: "归属业务域",
@@ -43,7 +48,7 @@ export const I18N = {
     emptyFiltered: "当前筛选条件下无匹配记录",
     colModName: "模块与职责",
     colModStage: "阶段 / 状态",
-    colModLoc: "行数 / 上限",
+    colModLoc: "行数 / 预算比",
     colModDeps: "越界与滞后",
     colModDomain: "所属子系统",
     findingColRule: "检查项与说明",
@@ -59,7 +64,7 @@ export const I18N = {
     colTaskState: "当前状态",
     colTaskSignoff: "验收",
     colTaskSources: "需求与决策",
-    srcTraceHead: "需求原话与决策溯源表（点击行展开完整原话、ADR 与任务）",
+    srcTraceHead: "需求原话与决策溯源表（点击或按方向键检视完整链路）",
     diffBaseLabel: "对比基线：",
     diffNoBase: "仅当前工作区改动",
     diffClean: "当前区间无文件变动。",
@@ -104,13 +109,13 @@ export const I18N = {
     testFailed: "存在失败用例",
     drawerMermaidRaw: "查看图表源码",
     modulesUnit: "个模块",
-    colTraceImpact: "影响对象与状态",
+    colTraceImpact: "代码与文档规模",
     colTraceLinks: "关联需求 / ADR / 任务",
-    codeLocLabel: "代码行数",
-    docLocLabel: "文档行数",
-    subsystemsTitle: "子系统边界、设计依据与不做什么",
+    codeLocLabel: "代码",
+    docLocLabel: "文档",
+    subsystemsTitle: "子系统边界、设计依据与代码/文档规模",
     showCompletedArchived: "已完成 / 已归档里程碑",
-    templateGuideNote: "模板仓库导读：先通过下方 3–4 篇入门文档掌握结构，再用 project.py init 带走全套规则与模板。",
+    templateGuideNote: "模板仓库导读：先通过下方入门文档掌握结构，再用 project.py init 带走全套规则与模板。",
     dayZeroNote: "当前代码尚未声明正式模块规格，下表由目录扫描实时生成。",
     filterTodoStates: "待开始",
     drawerModules: "归属模块",
@@ -131,6 +136,27 @@ export const I18N = {
     decisionsUnit: "项决策",
     sourcesUnit: "条原话",
     testRunEmpty: "尚未记录本地测试运行结果；在本地服务模式下点击顶部「运行测试」即可执行。",
+    inspectorEmptyNote: "点击左侧任意行或按 ↑ / ↓ 方向键巡检（展开后按 Tab 或 → 进入右侧操作，Esc 返回列表），列表零跳动。",
+    moreFilesToggle: "个其余文件",
+    loadErrorTitle: "加载仓库图谱失败",
+    retryBtn: "重新加载",
+    loadingGraphNote: "正在读取仓库结构与实测数据…",
+    ariaSwitchView: "切换主视图",
+    ariaDomainFilter: "按子系统筛选",
+    ariaDocSearch: "搜索文档标题或正文",
+    ariaDocCategory: "按文档分类筛选",
+    ariaDocDrawer: "文档目录与全文搜索抽屉",
+    ariaMoreActions: "更多操作",
+    ariaInspector: "选中项上下文检视栏",
+    ariaSvgTimeline: "项目里程碑与决策时间轴",
+    ariaSvgProvenance: "需求原话与决策四列溯源图",
+    ariaSvgDomainMap: "子系统依赖关系图",
+    ariaSvgModuleMap: "模块内部依赖关系图",
+    ariaSvgFlowchart: "系统运行流程图",
+    ariaSvgSequence: "交互时序图",
+    blockedAlertPrefix: "存在 ",
+    blockedAlertSuffix: " 项阻塞问题待负责人拍板，请优先确认方案。",
+    btnJumpBlocked: "查看阻塞项",
   },
   en: {
     brandFallback: "Project Overview",
@@ -146,11 +172,16 @@ export const I18N = {
     docDrawerOnlyDocsTip: "Open document contents & search drawer",
     statusLive: "Local server",
     statusStatic: "Offline snapshot",
-    actionNeededHead: "Owner Decisions & Sign-Offs Needed",
+    actionNeededHead: "Blocked Decisions Awaiting Owner Choice",
+    readyDisclosureHead: "Completed Tasks Ready for Owner Sign-Off",
+    readyDisclosureHint: "Click to review & approve",
     actionCalmNote: "No blocked questions or pending sign-offs right now.",
+    reviewAlertPrefix: "Review cadence: ",
+    reviewAlertSuffix: " accumulated since last review anchor; consider a holistic check or /grill.",
+    btnViewDiff: "Inspect Diff",
     btnApproveInline: "Approve Outcome",
     btnSubmitBlocker: "Save Decision",
-    blockerCustomLabel: "Or write a custom decision (stored verbatim in sources.toml):",
+    blockerCustomLabel: "Or write a custom decision (Cmd/Ctrl+Enter submits; stored verbatim in sources.toml):",
     blockerPickRequired: "Choose an option or enter a decision before submitting.",
     overviewIntroTitle: "Project Purpose & Runtime Flow",
     starterDocsTitle: "Recommended First Reads for Newcomers",
@@ -172,7 +203,7 @@ export const I18N = {
     emptyFiltered: "No records match the current filters",
     colModName: "Module & Promise",
     colModStage: "Stage / Health",
-    colModLoc: "LOC / Cap",
+    colModLoc: "LOC / Budget",
     colModDeps: "Violations & Lag",
     colModDomain: "Domain",
     findingColRule: "Finding",
@@ -188,7 +219,7 @@ export const I18N = {
     colTaskState: "Status",
     colTaskSignoff: "Sign-off",
     colTaskSources: "Sources & ADRs",
-    srcTraceHead: "Verbatim Sources & Decisions (click row for full lineage)",
+    srcTraceHead: "Verbatim Sources & Decisions (click or use Up/Down arrows)",
     diffBaseLabel: "Compare baseline:",
     diffNoBase: "Working tree changes",
     diffClean: "No modified files in this range.",
@@ -233,13 +264,13 @@ export const I18N = {
     testFailed: "Tests failed",
     drawerMermaidRaw: "View diagram source",
     modulesUnit: "modules",
-    colTraceImpact: "Impact & Status",
+    colTraceImpact: "Code & Doc Scale",
     colTraceLinks: "Linked Sources / ADRs / Tasks",
-    codeLocLabel: "Code lines",
-    docLocLabel: "Doc lines",
-    subsystemsTitle: "Subsystem Boundaries, Non-Goals & Decisions",
+    codeLocLabel: "Code",
+    docLocLabel: "Docs",
+    subsystemsTitle: "Subsystem Boundaries, Non-Goals & Scale",
     showCompletedArchived: "Completed / Archived",
-    templateGuideNote: "Discipline template guide: start with the 3–4 key docs below, then run project.py init in target repos.",
+    templateGuideNote: "Discipline template guide: start with the key docs below, then run project.py init in target repos.",
     dayZeroNote: "No formal module specs declared yet; rows below come from direct directory scanning.",
     filterTodoStates: "Planned / Todo",
     drawerModules: "Modules",
@@ -260,6 +291,27 @@ export const I18N = {
     decisionsUnit: "ADRs",
     sourcesUnit: "SRCs",
     testRunEmpty: "No local test run recorded yet; click Run Tests in local server mode.",
+    inspectorEmptyNote: "Select any row on the left or press Up / Down arrows to inspect (press Tab or Right Arrow to enter inspector controls, Esc to return).",
+    moreFilesToggle: "more files",
+    loadErrorTitle: "Failed to load project graph",
+    retryBtn: "Retry",
+    loadingGraphNote: "Loading repository structure & telemetry…",
+    ariaSwitchView: "Switch primary view",
+    ariaDomainFilter: "Filter by domain",
+    ariaDocSearch: "Search document title or body",
+    ariaDocCategory: "Filter by document category",
+    ariaDocDrawer: "Document index and search drawer",
+    ariaMoreActions: "More actions",
+    ariaInspector: "Selected item context inspector",
+    ariaSvgTimeline: "Milestone and decision timeline",
+    ariaSvgProvenance: "Four-column provenance lineage diagram",
+    ariaSvgDomainMap: "Domain dependency map",
+    ariaSvgModuleMap: "Module dependency map",
+    ariaSvgFlowchart: "System flowchart",
+    ariaSvgSequence: "Sequence diagram",
+    blockedAlertPrefix: "",
+    blockedAlertSuffix: " blocked decision(s) awaiting owner choice.",
+    btnJumpBlocked: "Review Blocked",
   },
 };
 
@@ -269,12 +321,15 @@ export function t(lang, key) {
 }
 
 export function escHtml(value) {
-  return String(value ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+  return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+
+export function fmtInline(value) {
+  return escHtml(value).replace(/`([^`\n]+)`/g, '<code class="mono">$1</code>');
+}
+
+export function stripTicks(value) {
+  return String(value ?? "").replace(/`/g, "");
 }
 
 export function truncMiddle(text, head = 16, tail = 14) {
@@ -290,6 +345,13 @@ export function fmtNum(val) {
 
 export function fmtStatusCount(lang, shown, total, unitKey) {
   return `${t(lang, "statusShowingPrefix")}${fmtNum(shown)} / ${fmtNum(total)} ${t(lang, unitKey)}`;
+}
+
+export function renderPropBar(num, den, tone = "") {
+  const raw = Number(den) > 0 ? (Number(num) || 0) / Number(den) : 0;
+  const bucket = raw <= 0 ? 0 : Math.min(100, Math.max(10, Math.round(raw * 10) * 10));
+  const toneCls = tone ? ` prop-fill-${tone}` : "";
+  return `<span class="prop-track" aria-hidden="true"><span class="prop-fill${toneCls} prop-w-${bucket}"></span></span>`;
 }
 
 export function wrapTextLines(text, maxChars = 22) {
@@ -412,6 +474,8 @@ export function trRuleId(lang, ruleId) {
     toml_syntax: { zh: "配置文件 TOML 语法错误", en: "TOML syntax error" },
     frontmatter: { zh: "文档头元数据格式错误", en: "Invalid frontmatter metadata" },
     source_id: { zh: "用户原话编号格式或重复异常", en: "Invalid or duplicate source ID" },
+    invalid_source_status: { zh: "用户原话状态字段取值非法", en: "Invalid source status" },
+    retired_source_reference: { zh: "活跃规格或文档引用了已作废原话", en: "Active doc/spec references retired source" },
     duplicate_id: { zh: "同一编号在清单中重复出现", en: "Duplicate ID definition" },
     oversized_file: { zh: "文件行数超出预算上限", en: "Oversized code file" },
     missing_file_role: { zh: "缺少文件职责说明", en: "Missing file Role header" },

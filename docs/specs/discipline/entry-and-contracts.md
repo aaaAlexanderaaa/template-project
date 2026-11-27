@@ -31,8 +31,8 @@ sources:
 ```mermaid
 flowchart LR
   Task["Incoming Task + User Request"] --> Triage["3-Perspective Check + Trigger Table (AGENTS.md)"]
-  Triage -->|Touches UI or Direction| DesignGate["Draft Options + /grill in docs/design/ (Block Until Owner Picks)"]
-  Triage -->|Clear Requirements| Execute["Implement + Sync Authoritative Owner Files"]
+  Triage -->|Touches UI/Product Direction| DesignGate["Screenshot-Backed Options + /grill in docs/design/ (Block Until Owner Picks)"]
+  Triage -->|Clear Requirements or Specialist Detail| Execute["Implement + Sync Authoritative Owner Files + Screenshot Self-Check"]
   DesignGate -->|Approved| Execute
   Execute --> Verify["Run Stage-Matched Checks & Behavioral Scenarios"]
   Verify -->|Review Required| Indep["Open Review (Author Explanations Withheld)"]
@@ -42,5 +42,5 @@ flowchart LR
 ## 3. State Ownership, Hard Invariants & Forbidden Couplings
 
 - **Single authoritative owners**: Normative rules live only in `AGENTS.md` and `docs/contracts/*.md`; language rules live only in `docs/README.md#language-standard`.
-- **Forbidden couplings**: Unapproved drafts in `docs/design/` or older UI code MUST NOT count as approval to implement a design; reviewers MUST NOT receive author justifications or narrow code-only checklists before holistic inspection.
+- **Forbidden couplings**: Unapproved drafts in `docs/design/` or older UI code MUST NOT count as approval to implement a product/visual direction, and single-answer specialist UX/engineering judgments MUST NOT be pushed onto the owner as fake multiple-choice questions (`ADR-010`, `SRC-040`); reviewers MUST NOT receive author justifications or narrow code-only checklists before holistic inspection.
 - **Verification**: Enforced mechanically by `read_rules.py` span integrity checks, `check_docs.py --strict`, and downstream sync checks in `tests/test_discipline_transfer_and_consistency.py`.

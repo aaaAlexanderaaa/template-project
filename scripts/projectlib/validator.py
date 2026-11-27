@@ -165,6 +165,8 @@ def validate_project_graph(
             referenced_sources.add(sid)
             if sid not in graph.sources:
                 emit("unknown_source", "broken_links_and_ids", mod.doc_path, f"Module `{mod.id}` references unknown source `{sid}`.")
+            elif graph.sources[sid].status == "retired":
+                emit("retired_source_reference", "broken_links_and_ids", mod.doc_path, f"Module `{mod.id}` references retired source `{sid}`.")
             elif sid in via_adr:
                 emit(
                     "duplicate_module_source",
@@ -184,6 +186,8 @@ def validate_project_graph(
             referenced_sources.add(sid)
             if sid not in graph.sources:
                 emit("unknown_source", "broken_links_and_ids", dec.doc_path, f"Decision `{dec.id}` references unknown source `{sid}`.")
+            elif dec.status != "superseded" and graph.sources[sid].status == "retired":
+                emit("retired_source_reference", "broken_links_and_ids", dec.doc_path, f"Active decision `{dec.id}` references retired source `{sid}`.")
         for aff in dec.affects:
             if aff not in graph.modules and aff not in graph.domains:
                 emit("unknown_affect", "broken_links_and_ids", dec.doc_path, f"Decision `{dec.id}` affects unknown module/domain `{aff}`.")
@@ -220,10 +224,30 @@ def validate_project_graph(
             referenced_sources.add(sid)
             if sid not in graph.sources:
                 emit("unknown_source", "broken_links_and_ids", task.origin_path, f"Task `{task.id}` references unknown source `{sid}`.")
+            elif not task.archived and graph.sources[sid].status == "retired":
+                emit("retired_source_reference", "broken_links_and_ids", task.origin_path, f"Active task `{task.id}` references retired source `{sid}`.")
 
-    # 3. Orphan active sources check
+    design_dir = root / "docs" / "design"
+    if design_dir.is_dir():
+        for d_md in sorted(design_dir.glob("*.md")):
+            rel_d = d_md.relative_to(root).as_posix()
+            ds_clean = re.sub(r"```[\s\S]*?```|~~~[\s\S]*?~~~", "", d_md.read_text(encoding="utf-8", errors="ignore"))
+            for sid in sorted(set(re.findall(r"\bSRC-\d+\b", ds_clean))):
+                referenced_sources.add(sid)
+                if sid not in graph.sources:
+                    emit("unknown_source", "broken_links_and_ids", rel_d, f"`{rel_d}` references unknown source `{sid}`.")
+                elif graph.sources[sid].status == "retired":
+                    emit("retired_source_reference", "broken_links_and_ids", rel_d, f"`{rel_d}` references retired source `{sid}`.")
+            if d_md.name == "DESIGN.md":
+                for did in sorted(set(re.findall(r"\bADR-\d+\b", ds_clean))):
+                    if did not in graph.decisions:
+                        emit("unknown_decision", "broken_links_and_ids", rel_d, f"`{rel_d}` references unknown decision `{did}`.")
+
+    # 3. Source status validity & orphan active sources check
     for sid, src in graph.sources.items():
-        if src.status == "active" and sid not in referenced_sources:
+        if src.status not in ("active", "deferred", "retired"):
+            emit("invalid_source_status", "broken_links_and_ids", src.origin_path, f"Source `{sid}` has invalid status `{src.status}`.")
+        elif src.status == "active" and sid not in referenced_sources:
             emit(
                 "orphan_source",
                 "orphan_active_sources",

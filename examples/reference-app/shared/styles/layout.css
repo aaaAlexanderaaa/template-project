@@ -8,7 +8,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg-canvas);
+  background: var(--surface-paper);
   color: var(--ink-primary);
 }
 

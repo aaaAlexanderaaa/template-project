@@ -127,7 +127,7 @@ function assignLayers(order, edges) {
   return { layers: Array.from(cols.entries()).sort((a, b) => a[0] - b[0]).map(([, ids]) => ids), rank };
 }
 
-function renderFlowchartSvg(code, uid) {
+function renderFlowchartSvg(code, uid, lang = "zh") {
   const lines = code.replace(/\r\n/g, "\n").split("\n").filter((l) => l.trim());
   const { horizontal, order, labels, edges } = parseFlowchart(lines);
   if (!order.length) return "";
@@ -268,12 +268,12 @@ function renderFlowchartSvg(code, uid) {
     return `<g><title>${escHtml(fullTitle)}</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8" class="svg-box-clean" />${tspans}</g>`;
   }).join("");
 
-  return `<svg viewBox="0 0 ${finalW} ${finalH}" class="svg-canvas${finalW > 740 ? " svg-wide" : ""}" role="img" aria-label="Flowchart">
+  return `<svg viewBox="0 0 ${finalW} ${finalH}" class="svg-canvas${finalW > 740 ? " svg-wide" : ""}" role="img" aria-label="${escHtml(t(lang, "ariaSvgFlowchart"))}">
     <defs><marker id="${uid}-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" class="svg-text-muted" /></marker></defs>
     ${edgeSvg}${nodeSvg}</svg>`;
 }
 
-function renderSequenceSvg(code, uid) {
+function renderSequenceSvg(code, uid, lang = "zh") {
   const lines = code.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
   const actors = [], actorLabels = new Map(), steps = [];
   const addActor = (id, label) => {
@@ -327,7 +327,7 @@ function renderSequenceSvg(code, uid) {
     return `<path d="M ${x1} ${y} L ${x2} ${y}" class="${cls}" marker-end="url(#${uid}-arr)" />${captions}`;
   }).join("");
 
-  return `<svg viewBox="0 0 ${width} ${height}" class="svg-canvas${width > 740 ? " svg-wide" : ""}" role="img" aria-label="Sequence Diagram">
+  return `<svg viewBox="0 0 ${width} ${height}" class="svg-canvas${width > 740 ? " svg-wide" : ""}" role="img" aria-label="${escHtml(t(lang, "ariaSvgSequence"))}">
     <defs><marker id="${uid}-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" class="svg-text-focus" /></marker></defs>
     ${lifelines}${arrows}</svg>`;
 }
@@ -337,8 +337,8 @@ export function renderMermaidSvg(code, lang = "zh") {
   const first = (src.split(/\r?\n/)[0] || "").trim().toLowerCase();
   const uid = `m-${diagramHash(src)}`;
   let svg = "";
-  if (first.startsWith("flowchart") || first.startsWith("graph")) svg = renderFlowchartSvg(src, uid);
-  else if (first.startsWith("sequencediagram")) svg = renderSequenceSvg(src, uid);
+  if (first.startsWith("flowchart") || first.startsWith("graph")) svg = renderFlowchartSvg(src, uid, lang);
+  else if (first.startsWith("sequencediagram")) svg = renderSequenceSvg(src, uid, lang);
   const fallback = svg || `<pre><code>${escHtml(src)}</code></pre>`;
   return `${fallback}<details class="diagram-src-toggle"><summary>${escHtml(t(lang, "drawerMermaidRaw"))}</summary><pre><code>${escHtml(src)}</code></pre></details>`;
 }

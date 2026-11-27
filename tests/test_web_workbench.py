@@ -1,6 +1,6 @@
-# Role: Tests calm-platter web workbench views, SVG renderers, standalone IIFE boot, and scale constraints.
+# Role: Tests Project Overview web workbench views, URL state, contrast, SVG renderers, standalone IIFE boot, and scale constraints.
 # Out of scope: HTTP socket routes and CLI command integration (covered by test_project_cli_and_server.py).
-# Anchors: spec=ui.perspective-web, SRC-014, SRC-016, SRC-019, SRC-022
+# Anchors: spec=ui.perspective-web, SRC-014, SRC-016, SRC-019, SRC-022, SRC-040
 
 from __future__ import annotations
 
@@ -245,6 +245,8 @@ console.log("SVG_OK:" + outputs.length);
                 self.assertGreaterEqual(ratio, 4.5, f"--{ink} on --{tint} is {ratio:.2f}:1, below WCAG AA 4.5:1")
         # Tertiary ink falls below 4.5:1 on the expanded-row wash, so expanded rows must switch it to secondary ink.
         self.assertLess(contrast(web_tokens["ink-tertiary"], over_platter("highlight-wash")), 4.5)
+        self.assertGreaterEqual(contrast(web_tokens["line-strong"], web_tokens["bg-canvas"]), 3.0)
+        self.assertGreaterEqual(contrast(web_tokens["ink-secondary"], web_tokens["svg-node-tint"]), 4.5)
         tables_css = (ROOT / "scripts" / "projectlib" / "web" / "styles" / "tables-and-inline.css").read_text(encoding="utf-8")
         self.assertRegex(tables_css, r'\.data-row\[data-expanded="true"\] \.tertiary\s*\{\s*color: var\(--ink-secondary\)')
 
@@ -323,6 +325,7 @@ console.log("SVG_OK:" + outputs.length);
             verify_js = f"""
 import vm from "node:vm";
 import {{ trRuleId, trDiffDomain }} from "./i18n.js";
+import {{ parseUrlIntoState, syncStateToUrl }} from "./url_state.js";
 import {{ renderMarkdownToHtml }} from "./markdown.js";
 import {{ extractMarkdownHeadings, renderDocContentAndSidenotes, buildDocDrawerResultsHtml, extractArchitectureHighlights, taskPackFromGraph }} from "./drawer.js";
 import {{ renderOverviewView, renderBoundariesView, renderRoadmapView, renderDocsView }} from "./views.js";
@@ -372,7 +375,8 @@ function checkOut(label, res, lang) {{
   for (const bad of ["[object Object]", "undefined", "NaN"]) {{
     if (html.includes(bad)) throw new Error(label + " leaked " + bad);
   }}
-  const visible = html.replace(/<[^>]+>/g, " ");
+  const withoutQuotes = html.replace(/<div class="quote-box">[\\s\\S]*?<\\/div>/g, " ");
+  const visible = withoutQuotes.replace(/<[^>]+>/g, " ");
   for (const rawKey of ["drawerMermaidRaw", "modulesUnit", "tasksUnit", "colTraceImpact", "colTraceLinks", "codeLocLabel", "docLocLabel", "subsystemsTitle", "showCompletedArchived", "docLagUnit", "testRunTitle"]) {{
     if (visible.includes(rawKey)) throw new Error(label + " leaked raw i18n key: " + rawKey);
   }}
@@ -384,9 +388,20 @@ function checkOut(label, res, lang) {{
   return html;
 }}
 
+for (const doc of data.repo_docs) {{
+  if (String(doc.summary || "").startsWith(">")) throw new Error("YAML block chomp leaked into doc summary: " + doc.path + " -> " + doc.summary);
+}}
 for (const lang of ["zh", "en"]) {{
   const ov = renderOverviewView(data, {{ ...baseState, lang, expandedKey: "ov-dir::docs" }});
   checkOut("overview:" + lang, ov, lang);
+  if (!ov.html.includes("overview-h1") || !ov.html.includes("prop-track")) throw new Error("Overview missing h1 or proportional bars");
+  if (ov.html.includes("ready-disclosure") && ov.html.indexOf("overview-h1") > ov.html.indexOf("ready-disclosure")) {{
+    throw new Error("Overview placed ready-disclosure before h1 hero");
+  }}
+  const ovBlocked = renderOverviewView({{ ...data, blocked_inbox: [{{ task_id: "T-999", domain_id: "discipline", domain_name: "Discipline", title: "Blocked item", blocker_question: "Which option?", blocker_options: ["A", "B"] }}] }}, {{ ...baseState, lang, expandedKey: "ov-act::T-999" }});
+  if (!ovBlocked.html.includes("alert-strip-err") || ovBlocked.html.indexOf("overview-h1") > ovBlocked.html.indexOf("overview-blocked-section")) {{
+    throw new Error("Overview placed blocked table before h1 hero or omitted alert-strip-err");
+  }}
   for (const bm of ["matrix", "map", "findings"]) {{
     const out = renderBoundariesView(data, {{ ...baseState, lang, boundarySubMode: bm, expandedKey: bm === "matrix" ? "bnd-mod::ui.perspective-web" : "" }});
     checkOut("boundaries:" + bm + ":" + lang, out, lang);
@@ -483,12 +498,51 @@ if (!rmScale.statusLeft.includes("500 / 500") || !rmScale.statusLeft.includes("é
 renderBoundariesView(scaleGraph, {{ ...baseState, lang: "zh" }});
 renderDocsView(scaleGraph, {{ ...baseState, lang: "zh", selectedDocPath: scaleDocs[199].path }});
 
+const urlMock = {{ ...baseState }};
+let syncedHref = "";
+globalThis.window = {{
+  location: {{ protocol: "http:", pathname: "/", search: "?view=boundaries&bmode=findings&dom=discipline&issues=1&sel=bnd-fnd%3A%3A0&lang=en", hash: "#sec-2" }},
+  history: {{ replaceState(_s, _t, u) {{ syncedHref = u; }}, pushState(_s, _t, u) {{ syncedHref = u; }} }},
+}};
+const parsedFrag = parseUrlIntoState(urlMock, "zh", "AGENTS.md");
+if (urlMock.view !== "boundaries" || urlMock.boundarySubMode !== "findings" || urlMock.boundaryDomain !== "discipline" || !urlMock.boundaryOnlyIssues || urlMock.expandedKey !== "bnd-fnd::0" || urlMock.lang !== "en" || parsedFrag !== "sec-2") {{
+  throw new Error("URL state parse mismatch: " + JSON.stringify(urlMock));
+}}
+syncStateToUrl(urlMock, "zh", true, "sec-2");
+if (!syncedHref.includes("view=boundaries") || !syncedHref.includes("bmode=findings") || !syncedHref.includes("lang=en") || !syncedHref.endsWith("#sec-2")) {{
+  throw new Error("URL query sync mismatch: " + syncedHref);
+}}
+globalThis.window.location = {{ protocol: "http:", pathname: "/", search: "", hash: "" }};
+parseUrlIntoState(urlMock, "zh", "AGENTS.md");
+if (urlMock.view !== "overview" || urlMock.boundarySubMode !== "matrix" || urlMock.roadmapSubMode !== "tasks" || urlMock.lang !== "zh" || urlMock.selectedDocPath !== "AGENTS.md") {{
+  throw new Error("popstate back to root failed to reset omitted defaults: " + JSON.stringify(urlMock));
+}}
+globalThis.window.location = {{ protocol: "file:", pathname: "/tmp/snap.html", search: "", hash: "" }};
+urlMock.view = "docs";
+urlMock.selectedDocPath = "README.md";
+syncStateToUrl(urlMock, "zh", true, "sec-3");
+if (syncedHref !== "/tmp/snap.html#?view=docs&doc=README.md#sec-3") throw new Error("file: URL hash+frag mismatch: " + syncedHref);
+globalThis.window.location.hash = "#?view=docs&doc=README.md#sec-3";
+if (parseUrlIntoState(urlMock, "zh", "AGENTS.md") !== "sec-3" || urlMock.view !== "docs" || urlMock.selectedDocPath !== "README.md") {{
+  throw new Error("file: URL parse failed to recover doc + fragment");
+}}
+urlMock.view = "overview";
+urlMock.expandedKey = "";
+syncStateToUrl(urlMock, "zh", false, "");
+if (syncedHref !== "/tmp/snap.html") throw new Error("file: overview URL doubled path: " + syncedHref);
+const rmDupCheck = renderRoadmapView(scaleGraph, {{ ...baseState, lang: "zh", expandedKey: "rm-tk::T-001" }}).html;
+const seenIds = new Set();
+for (const m of rmDupCheck.matchAll(/\\bid="([^"]+)"/g)) {{
+  if (seenIds.has(m[1])) throw new Error("Duplicate DOM id in master-detail render: " + m[1]);
+  seenIds.add(m[1]);
+}}
+
 const iifeSrc = {json.dumps(iife_code)};
 const domMap = new Map();
 const makeEl = (id = "") => ({{
   id, textContent: "", innerHTML: "", hidden: false, disabled: false, title: "", value: "", dataset: {{}},
   options: [{{}}, {{}}, {{}}, {{}}], style: {{}}, classList: {{ toggle() {{}}, add() {{}}, remove() {{}} }},
-  setAttribute() {{}}, addEventListener() {{}}, querySelector() {{ return null; }}, querySelectorAll() {{ return []; }},
+  setAttribute() {{}}, addEventListener() {{}}, contains() {{ return false; }}, focus() {{}}, querySelector() {{ return null; }}, querySelectorAll() {{ return []; }},
   closest() {{ return null; }}, getBoundingClientRect() {{ return {{ top: 0, bottom: 0, left: 0 }}; }},
 }});
 for (const eid of ["brand-title", "brand-meta", "tab-overview", "tab-boundaries", "tab-roadmap", "tab-docs", "view-select", "btn-doc-drawer", "btn-run-tests", "btn-mark-reviewed", "btn-lang", "btn-more", "more-menu", "topbar", "doc-drawer", "view-overview", "view-boundaries", "view-roadmap", "view-docs", "statusbar", "status-counts", "status-telemetry", "jump-back-btn"]) {{

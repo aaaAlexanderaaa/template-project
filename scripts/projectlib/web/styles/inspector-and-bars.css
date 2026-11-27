@@ -1,0 +1,196 @@
+/* Role: Wide-screen master-detail inspector split, newcomer-first overview hero/banners, and inline proportional bars.
+ * Out of scope: Global palette literals (tokens.css), topbar layout (layout.css), or prose styling (prose-and-svg.css).
+ * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, ADR-010, SRC-040 */
+
+/* Overview hero hierarchy & conditional alert strips */
+.overview-hero-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.overview-h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--ink-primary);
+}
+
+.overview-lead {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+  max-width: 78ch;
+}
+
+.alert-strip-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.alert-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 9px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--control-border);
+  background: var(--bg-canvas);
+  font-size: 13px;
+}
+
+.alert-strip-warn {
+  background: var(--warn-wash);
+  border-color: var(--status-warn);
+}
+
+.alert-strip-err {
+  background: var(--err-wash);
+  border-color: var(--status-err);
+}
+
+.alert-strip .status-label,
+.ready-disclosure .status-label,
+.platter-section > .status-label {
+  white-space: normal;
+  min-width: 0;
+}
+
+#overview-blocked-section {
+  scroll-margin-top: 52px;
+}
+
+.ready-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.ready-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ready-disclosure[open] > summary {
+  margin-bottom: 10px;
+}
+
+/* Wide-screen (>= 1024px) master-detail split inside management platter */
+.mgmt-split {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.inspector-pane {
+  display: none;
+}
+
+@media (min-height: 561px) {
+  @container workspace (min-width: 1024px) {
+    .mgmt-split.has-inspector {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 396px;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .mgmt-split.has-inspector .col-pri-3 {
+      display: none;
+    }
+
+    .mgmt-split.has-inspector .col-hint-mid {
+      display: inline;
+    }
+
+    .mgmt-split.has-inspector tr.inline-expand-row {
+      display: none;
+    }
+
+    .mgmt-split.has-inspector .inspector-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      border-left: 1px solid var(--hairline);
+      background: var(--bg-canvas);
+      padding: 12px 14px;
+    }
+
+    .mgmt-split.has-inspector .inspector-pane .inline-expand-card {
+      margin: 0;
+    }
+  }
+}
+
+.inspector-empty {
+  padding: 28px 18px;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Compact inline proportional bars paired with tabular-nums figures */
+.prop-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prop-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.prop-track {
+  display: inline-flex;
+  width: 60px;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  border: 1px solid var(--control-border);
+  flex-shrink: 0;
+}
+
+.prop-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent-primary);
+}
+
+.prop-fill-ok { background: var(--status-ok); }
+.prop-fill-warn { background: var(--status-warn); }
+.prop-fill-err { background: var(--status-err); }
+
+.prop-w-0 { width: 0%; }
+.prop-w-10 { width: 10%; }
+.prop-w-20 { width: 20%; }
+.prop-w-30 { width: 30%; }
+.prop-w-40 { width: 40%; }
+.prop-w-50 { width: 50%; }
+.prop-w-60 { width: 60%; }
+.prop-w-70 { width: 70%; }
+.prop-w-80 { width: 80%; }
+.prop-w-90 { width: 90%; }
+.prop-w-100 { width: 100%; }

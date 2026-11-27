@@ -156,6 +156,14 @@ def print_trace_summary(tr: dict[str, Any], lang: str = "en") -> None:
     raw_kind = str(tr.get("anchor_type", ""))
     kind_lbl = _ANCHOR_TYPE_ZH.get(raw_kind, raw_kind) if is_zh else raw_kind
     print(f"=== {'溯源追踪' if is_zh else 'Lineage Trace'} ({kind_lbl}): {tr.get('id')} ===")
+    if raw_kind == "source":
+        src_st = str(tr.get("status") or "active")
+        if src_st == "retired":
+            print("状态:     已作废 (retired — 不作为有效负责人审批依据)" if is_zh else "Status:    retired (revoked — excluded from active owner approvals)")
+        elif src_st != "active":
+            print(f"{'状态' if is_zh else 'Status'}:    {src_st}")
+        if tr.get("title") and tr.get("title") != tr.get("id"):
+            print(f"{'背景说明' if is_zh else 'Context'}:   {tr['title']}")
     if tr.get("quote"):
         print(f"{'用户原话' if is_zh else 'Quote'}:\n{tr['quote']}\n")
     decs = tr.get("decisions") or []
@@ -164,7 +172,8 @@ def print_trace_summary(tr: dict[str, Any], lang: str = "en") -> None:
         print(f"{lbl}: ", ", ".join(f"{d['id']} ({_fmt_dec_status(d['status'], lang)})" for d in decs if isinstance(d, dict)))
     srcs = tr.get("sources") or []
     if isinstance(srcs, list) and srcs:
-        ids = [s["id"] if isinstance(s, dict) else str(s) for s in srcs]
+        ret_sfx = " (已作废)" if is_zh else " (retired)"
+        ids = [f"{s['id']}{ret_sfx if s.get('status') == 'retired' else ''}" if isinstance(s, dict) else str(s) for s in srcs]
         print(f"{'来源原话' if is_zh else 'Sources'}:   ", ", ".join(ids))
     mods = tr.get("modules") or []
     if isinstance(mods, list) and mods:
@@ -172,6 +181,9 @@ def print_trace_summary(tr: dict[str, Any], lang: str = "en") -> None:
         print(f"{'涉及模块' if is_zh else 'Modules'}:   ", ", ".join(
             m["id"] + (f" ({via_word} {m['via_decision']})" if m.get("via_decision") else "") for m in mods if isinstance(m, dict)
         ))
+    ddocs = tr.get("design_docs") or []
+    if isinstance(ddocs, list) and ddocs:
+        print(f"{'设计文档' if is_zh else 'Design'}:    ", ", ".join(str(x) for x in ddocs))
     done_list = tr.get("verified_done_tasks") or []
     open_list = tr.get("open_or_pending_tasks") or []
     if is_zh:
@@ -262,6 +274,10 @@ def print_context_pack(pack: dict[str, Any], target: str, task_obj: Any = None, 
             print(f"{'摘要' if is_zh else 'Summary'}:  {doc['summary']}")
         if pack.get("domain"):
             print(f"{'业务域' if is_zh else 'Domain'}:   {pack['domain'].get('name', '')}")
+        if pack.get("decisions"):
+            print(f"{'关联决策' if is_zh else 'Decisions'}: " + ", ".join(d["id"] for d in pack["decisions"]))
+        if pack.get("verbatim_sources"):
+            print(f"{'关联原话' if is_zh else 'Sources'}:   " + ", ".join(q["id"] for q in pack["verbatim_sources"]))
     elif pack.get("focus_kind") == "directory" and "directory" in pack:
         dr = pack["directory"]
         label = dr["label_zh"] if is_zh else dr["label_en"]

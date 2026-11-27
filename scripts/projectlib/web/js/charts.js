@@ -127,13 +127,14 @@ export function renderTimelineSvg(data, lang = "zh") {
     const cx = padX + idx * colW + 88;
     const dotCls = n.kind === "head" ? (n.warn ? "svg-dot-signal" : "svg-dot-sage") : (n.kind === "pivot" ? "svg-dot-focus" : "svg-dot-sage");
     const boxCls = n.kind === "head" && n.warn ? "svg-box-warn" : (n.active ? "svg-box-focus" : "svg-box-clean");
-    const attr = n.kind === "pivot" ? ` data-open-trace="${esc(n.id)}"` : "";
+    const attr = n.kind === "pivot" ? ` tabindex="0" role="button" data-open-trace="${esc(n.id)}"` : "";
     const tag = n.kind === "era" ? (lang === "zh" ? "归档基线" : "Archived") : (n.kind === "pivot" ? "ADR" : "HEAD");
     const rows = wrappedTitles[idx];
     const subRows = wrappedSubs[idx];
     const tspans = rows.map((r, ri) => `<text x="${cx}" y="${cardY + 24 + ri * 15}" text-anchor="middle" font-size="11.5" font-weight="500" class="svg-text-ink">${esc(r)}</text>`).join("");
     const subStart = cardY + boxH - 10 - (subRows.length - 1) * 13;
-    const subTspans = subRows.map((sr, si) => `<text x="${cx}" y="${subStart + si * 13}" text-anchor="middle" font-size="10.5" class="${n.warn ? "svg-text-signal" : "svg-text-muted"}">${esc(sr)}</text>`).join("");
+    const subCls = n.warn ? "svg-text-signal" : (boxCls === "svg-box-sage" || boxCls === "svg-box-warn" ? "svg-text-sec" : "svg-text-muted");
+    const subTspans = subRows.map((sr, si) => `<text x="${cx}" y="${subStart + si * 13}" text-anchor="middle" font-size="10.5" class="${subCls}">${esc(sr)}</text>`).join("");
     return `<g class="svg-node"${attr}>
       <title>${esc(n.title)}${n.sub ? ` (${esc(n.sub)})` : ""}</title>
       <circle cx="${cx}" cy="${axisY}" r="6" class="${dotCls}" />
@@ -143,7 +144,7 @@ export function renderTimelineSvg(data, lang = "zh") {
     </g>`;
   }).join("");
 
-  return `<svg viewBox="0 0 ${width} ${height}" class="svg-canvas${width > 1100 ? " svg-wide" : ""}" role="img" aria-label="Timeline">${line}${items}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" class="svg-canvas${width > 1100 ? " svg-wide" : ""}" role="img" aria-label="${esc(t(lang, "ariaSvgTimeline"))}">${line}${items}</svg>`;
 }
 
 export function renderProvenanceSvg(nodeEntry, lang = "zh") {
@@ -225,11 +226,13 @@ export function renderProvenanceSvg(nodeEntry, lang = "zh") {
   const nodesSvg = boxes.flat().map((b) => {
     const tspans = b.lines.map((ln, ri) => `<text x="${b.x + 11}" y="${b.y + 20 + ri * 15}" font-size="11.5" font-weight="500" class="svg-text-ink">${esc(ln)}</text>`).join("");
     const subStart = b.y + b.h - 9 - Math.max(0, b.subLines.length - 1) * 13;
-    const subSvg = b.subLines.map((sr, si) => `<text x="${b.x + 11}" y="${subStart + si * 13}" font-size="10.5" class="svg-text-muted">${esc(sr)}</text>`).join("");
-    return `<g class="svg-node" ${b.attr}><title>${esc(b.title)}${b.sub ? ` (${esc(b.sub)})` : ""}</title><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" class="${b.cls}" />${tspans}${subSvg}</g>`;
+    const subCls = b.cls === "svg-box-sage" || b.cls === "svg-box-warn" ? "svg-text-sec" : "svg-text-muted";
+    const subSvg = b.subLines.map((sr, si) => `<text x="${b.x + 11}" y="${subStart + si * 13}" font-size="10.5" class="${subCls}">${esc(sr)}</text>`).join("");
+    const kbAttr = b.attr ? `tabindex="0" role="button" ${b.attr}` : "";
+    return `<g class="svg-node" ${kbAttr}><title>${esc(b.title)}${b.sub ? ` (${esc(b.sub)})` : ""}</title><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" class="${b.cls}" />${tspans}${subSvg}</g>`;
   }).join("");
 
-  return `<svg viewBox="0 0 ${width} ${maxY}" class="svg-canvas svg-wide" role="img" aria-label="Provenance Lineage">${markerDefs(uid)}${headers}${edges}${nodesSvg}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${maxY}" class="svg-canvas svg-wide" role="img" aria-label="${esc(t(lang, "ariaSvgProvenance"))}">${markerDefs(uid)}${headers}${edges}${nodesSvg}</svg>`;
 }
 
 export function renderDomainMapSvg(domains, domainEdges, lang = "zh") {
@@ -314,15 +317,16 @@ export function renderDomainMapSvg(domains, domainEdges, lang = "zh") {
     const subStart = p.y + p.h - 10 - (card.subLines.length - 1) * 14;
     const metaStart = subStart - 16 - (card.metaLines.length - 1) * 14;
     const metaSvg = card.metaLines.map((ln, ri) => `<text x="${p.x + 14}" y="${metaStart + ri * 14}" font-size="11" class="svg-text-sec">${esc(ln)}</text>`).join("");
-    const subSvg = card.subLines.map((ln, ri) => `<text x="${p.x + 14}" y="${subStart + ri * 14}" font-size="10.5" class="${card.hasWarn ? "svg-text-signal" : "svg-text-muted"}">${esc(ln)}</text>`).join("");
-    return `<g class="svg-node" data-zoom-domain="${esc(d.id)}">
+    const subCls = card.hasWarn ? "svg-text-signal" : (card.cls === "svg-box-sage" ? "svg-text-sec" : "svg-text-muted");
+    const subSvg = card.subLines.map((ln, ri) => `<text x="${p.x + 14}" y="${subStart + ri * 14}" font-size="10.5" class="${subCls}">${esc(ln)}</text>`).join("");
+    return `<g class="svg-node" tabindex="0" role="button" data-zoom-domain="${esc(d.id)}">
       <title>${esc(d.name || d.id)} (${esc(d.id)})</title>
       <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="10" class="${card.cls}" />
       ${titleSvg}${metaSvg}${subSvg}
     </g>`;
   }).join("");
 
-  return `<svg viewBox="0 0 ${width} ${height}" class="svg-canvas" role="img" aria-label="Domain Dependency Map">${markerDefs(uid)}${edgeSvg}${nodesSvg}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" class="svg-canvas" role="img" aria-label="${esc(t(lang, "ariaSvgDomainMap"))}">${markerDefs(uid)}${edgeSvg}${nodesSvg}</svg>`;
 }
 
 export function renderModuleMapSvg(domain, lang = "zh") {
@@ -441,11 +445,12 @@ export function renderModuleMapSvg(domain, lang = "zh") {
     if (c.isExternal) {
       const extSvg = c.lines.map((ln, ri) => `<text x="${x + 12}" y="${y + 20 + ri * 15}" font-size="11" font-weight="500" class="svg-text-sec">${esc(ln)}</text>`).join("");
       const subSvg = c.metaLines.map((ln, ri) => `<text x="${x + 12}" y="${metaStart + ri * 13}" font-size="10" class="svg-text-muted">${esc(ln)}</text>`).join("");
-      return `<g class="svg-node" data-open-module="${esc(mod.id)}"><title>${esc(mod.id)}</title><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="svg-box-external" />${extSvg}${subSvg}</g>`;
+      return `<g class="svg-node" tabindex="0" role="button" data-open-module="${esc(mod.id)}"><title>${esc(mod.id)}</title><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="svg-box-external" />${extSvg}${subSvg}</g>`;
     }
     const titleSvg = c.lines.map((ln, ri) => `<text x="${x + 12}" y="${y + 20 + ri * 15}" font-size="12" font-weight="600" class="svg-text-ink">${esc(ln)}</text>`).join("");
-    const metaSvg = c.metaLines.map((ln, ri) => `<text x="${x + 12}" y="${metaStart + ri * 13}" font-size="10.5" class="${c.warn ? "svg-text-signal" : "svg-text-muted"}">${esc(ln)}</text>`).join("");
-    return `<g class="svg-node" data-open-module="${esc(mod.id)}">
+    const metaCls = c.warn ? "svg-text-signal" : (c.cls === "svg-box-sage" ? "svg-text-sec" : "svg-text-muted");
+    const metaSvg = c.metaLines.map((ln, ri) => `<text x="${x + 12}" y="${metaStart + ri * 13}" font-size="10.5" class="${metaCls}">${esc(ln)}</text>`).join("");
+    return `<g class="svg-node" tabindex="0" role="button" data-open-module="${esc(mod.id)}">
       <title>${esc(c.titleText)} (${esc(c.metaText)})</title>
       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${c.cls}" />
       ${titleSvg}${metaSvg}
@@ -453,5 +458,5 @@ export function renderModuleMapSvg(domain, lang = "zh") {
   }).join("");
 
   const finalH = Math.max(height, maxEdgeY);
-  return `<svg viewBox="0 0 ${width} ${finalH}" class="svg-canvas${width > 740 ? " svg-wide" : ""}" role="img" aria-label="Module Dependency Map">${markerDefs(uid)}${edgesSvg}${nodesSvg}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${finalH}" class="svg-canvas${width > 740 ? " svg-wide" : ""}" role="img" aria-label="${esc(t(lang, "ariaSvgModuleMap"))}">${markerDefs(uid)}${edgesSvg}${nodesSvg}</svg>`;
 }
