@@ -664,3 +664,66 @@ quote = '''
 
 1.同意 2.同意
 '''
+
+[[sources]]
+id = "SRC-041"
+date = "2026-11-27"
+status = "active"
+context = "Multi-turn exchange on 2026-11-27 while building the owner's personal aesthetic and engineering preference profile. After six rounds of rendered specimens, the owner rejected deriving a general style from a single scene (an alert dashboard) and rejected agent-mixed palettes, asking for mature palettes and design approaches instead, and pointed out the lopsided weight between a dense left panel and a short right list. The agent then proposed three neutral template rules (option text agent-written): (1) read the owner's personal preference profile when provided and let DESIGN.md record only project deviations; (2) let a non-designer owner choose visual direction from multi-scene specimens built on mature design systems with key parameters labeled in plain words, never deriving a project-wide style from one scene; (3) take colors from mature systems' official tokens and published data-visualization palettes and keep adjacent panel weight proportional to content. The owner selected all three with '同意全部 3 条'. The owner's personal taste itself stays in his private user-memory, outside this repository."
+quote = '''
+我觉得除了best practice 以外，还需要维护一个个人偏好，审美偏好和工程偏好都需要。但这需要你grill me 来获得我更精准的画像，我讨厌总是要说“不好看”但是我又因为缺少足够的专业知识来描述应该怎么做得更好
+
+不对，配色问题和样式问题。配色太低级，样式太低级。我喜欢圆角玻璃立体感受和现代配色。比例不对，如果左侧有这么多信息，为什么右侧的列表只有几个？这很反直觉
+
+此外，我们现在在探讨什么东西？告警dashboard设计还是审美偏好？我没太理解为什么你会把审配偏好等价成告警dashboard设计来和我探讨，因为很明显的就是，会有很多很多很多场景需要考虑，我现在有的那个审美风格上次好像也是类似的场景单独提炼出来的，然后就不通用了
+
+配色不行，不要自己做配色，又很成熟的配色和设计思路
+
+同意全部 3 条
+'''
+
+[[sources]]
+id = "SRC-042"
+date = "2026-11-28"
+status = "active"
+context = "Follow-up during personal preference profiling and open panoramic frontend design/engineering research. After AI-generated fake full-page comps broke on real scrolling and an atomic swatch board tested raw scales without intensity, gradients, or whole-screen coordination, the owner rejected flattening frontend design into a narrow current-app list, requested open deep research across future scenarios, and pointed out that universal professional best practices an AI theoretically knows are silently skipped unless explicitly documented and triggered. He approved adding all six neutral best-practice blocks into template-project contracts, skills, and templates (keeping personal taste outside this repository)."
+quote = '''
+5c/5a都可以，看情况，但是这里只有色阶，没有强度和搭配，也没有考虑渐变色、适配我们的前面的选项。毕竟审美不是单独的几个好看组件搭到一起，而是整体的和谐
+
+不能只用我现在遇到的，我要的是全景，你是否面向未来？难道我一辈子只用这5中前端吗？做一个前端/设计 会涉及到怎样的场景，需要我做怎样的选择题？你把一个复杂问题扁平化只能得到平庸答案
+
+先充分调研，开放性调研，你没有deep-dive skill吗？
+
+我认可这份报告，比我考虑得多一些。但是通用专业底线似乎被简化了，我的意思是，可能通用专业底线是AI知道的，但是当你没有显示要求的时候，它可能会忽略这个。就好像当我说做个研究和，当我说用deep-dive做个研究的时候，你的表现是完全不同的。best  practice是是值得被记录的
+
+A1: (Recommended) 先把这 6 块中立通用最佳实践显式补进 template-project 的契约、Skill 和模板并跑通校验（暂不提交），紧接着推进你的 13 组个人全景画像实测
+'''
+
+[[sources]]
+id = "SRC-043"
+date = "2026-11-28"
+status = "active"
+context = "Owner review of the first three-scene validation proof during preference profiling. The owner identified two remaining blind spots—achieving high information density with low cognitive load (preserving holistic and underlying observability rather than stripping out data for low-information simplicity) and adopting mature deep-reading best practices (citing Substack, Tufte CSS, and Gwern's sidenote study)—and approved integrating both neutral pillars into template-project alongside building genuinely dense and deep-reading validation proofs. Private site links and tokens discussed in the session stay outside this public repository."
+quote = '''
+现在还有没考虑的问题：布局的信息密度，我要追求所见即所得的同时要求密度高，但是又不增加认知负担。你现在只考虑 了 信息密度低的状态，却没考虑密度高的状态。我并非一定要所有地方都高密度，但我认为优雅不是单纯的没东西的简单，而是把复杂性藏在简单里并且不影响整体和底层的可观测性。
+
+既然你知道是存在最佳实践的，那么深度阅读的最佳实践会集中在哪里呢？比如阅读量大的平台，比如substack。或者一些好的博客 https://edwardtufte.github.io/tufte-css/ 甚至有人对阅读中的一类元素”注释“都做了细致的研究https://gwern.net/sidenote
+
+同意，开始
+'''
+
+[[sources]]
+id = "SRC-044"
+date = "2026-11-28"
+status = "active"
+context = "Hands-on owner audit of the dense observability and deep-reading interactive proofs (private project name redacted in brackets for this public repository). The owner exposed four concrete UI engineering and space-budget failures—hover-induced layout oscillation making chart dots unclickable, transplanting a storytelling shell and redundant half-screen bar views onto an operations dashboard without matching visual space to information density, trapping hover glossary previews behind an explicit close button, and dumping half-screen desktop sidenotes to the bottom of the section—plus a bare-URL default-route defect when opening the standalone HTML without test hash parameters. After v2 resolved all five defects, the owner approved codifying these neutral engineering baselines into template-project and persisting his personal preferences into his separate user-memory repository."
+quote = '''
+01 ：首先有基础的交互问题，悬停导位置变化退出悬停，永远点不上一个点。其次，反事实对照是没想明白的纯垃圾；我偏好微粒全景，可以接受昼夜热阵，但是两者都没讲清楚它们想干什么；8台主机分布的那个占了半个屏幕的bar视图是想干什么？；原始证据和90日活跃诡计又想干什么？你是为了单纯展示各种不同的UI框架？还是真的做六个一个工作台觉得它很好？ 用我自己的感受来看，你只是把我做好的[已有项目]中的部分视图用一个糟糕的UI重新画了一遍，甚至布局还很糟糕。你有考虑个一个组件以它的信息量和信息密度应该占用多少的视觉空间吗？你有考虑过你是在做一个dashboard吗？
+02 也有基础交互问题，一个悬浮词条为什么非得找到那个X我才能关掉？我作为一个读者在看内容的时候需要分心去找一个关闭按钮就是最大的设计失败。选择三栏但是半屏的时候段落尾部的1/2这种注释，为什么在最底下？这是布局的错误，你考虑过读者怎么读吗？
+
+仅从截图上来看，我同意你这个版本了，但是deep-proof.html是旧文件，我打开的不是截图里的样子
+
+OK 这个版本还可以，我们的进展现在怎么样了
+
+看过了，还行。先把已经有的信息整理进去吧，该进template-project的进template-project，该进memory的进memory
+'''

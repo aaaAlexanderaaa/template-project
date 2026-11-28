@@ -99,6 +99,34 @@ already-adopted repository:
 
 Newest first. Each entry lists only what an upgrading project should check.
 
+- **2026.11.6**
+  - `docs/contracts/frontend-and-visual-discipline.md` and the
+    `frontend-design-engineering` and `grill` skills now codify the complete
+    neutral frontend best-practice baseline explicitly so agents apply it
+    reliably: read an external owner preference profile and keep only project
+    deviations in `docs/design/DESIGN.md`; align visual direction through
+    real-world cross-domain benchmarks plus atomic official-token calibration
+    and live interactive validation rather than fake full-page mockups; pair
+    official color scales with whole-screen 60–30–10 area-intensity harmony,
+    `OKLab`/`OKLCH` interpolation, off-white optical elevation, and honest
+    translucency legibility bounds; scale density by application posture and
+    follow `W3C clreq` CJK-Latin typography; enforce explicit finite-state
+    modeling, DOM/SVG/Canvas rendering boundaries, native Web Platform
+    primitives, INP task yielding, feedback-first interruptible interaction
+    physics, zero dead areas, `0px` hover shift (`pointer-events: none` floating
+    tooltips), high-density calm observability (Tufte Micro/Macro + Shneiderman
+    Overview/Zoom-Filter/Details-on-Demand with live denominators, Focus+Context,
+    and proportional visual space budgets, never faking minimalism by deleting
+    data), deep-reading ergonomics (unified reading sheet, non-blocking left TOC,
+    aligned collision-free sidenotes, pointer-leave auto-dismissing inline
+    transclusion without `×` hunting, and half-screen/mobile inline pop-in
+    fallback beneath the paragraph), and bare-URL full-page live scroll +
+    interactive browser verification (never a static `y=0` screenshot alone).
+  - If your `docs/design/DESIGN.md` copies the owner's general taste, move that
+    content to the owner's own profile and keep only project deviations, using
+    the updated deviation, posture, harmony, and physics slots in
+    `templates/design-system.md`.
+
 - **2026.11.5**
   - `docs/contracts/frontend-and-visual-discipline.md` and
     `docs/contracts/collaboration-and-governance.md` now separate **owner

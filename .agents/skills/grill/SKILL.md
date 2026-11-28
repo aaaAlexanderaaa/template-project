@@ -14,7 +14,10 @@ description: Challenge project direction, architecture, boundaries, UX, or Goodh
    - Before coding unapproved product or visual directions, grill the draft
      openly, present genuinely distinct options with rendered visual previews or
      real screenshots (including current-screen screenshots when modifying an
-     existing UI) and plain business/product trade-offs, and pause (`blocked`)
+     existing UI; visual direction uses the real-world benchmarks and atomic
+     calibration flow in
+     [frontend-and-visual-discipline.md](../../../docs/contracts/frontend-and-visual-discipline.md#frontend-layers))
+     and plain business/product trade-offs, and pause (`blocked`)
      for owner approval—while owning single-answer specialist UX and engineering
      judgments directly rather than turning them into fake quizzes.
    - In holistic reviews, inspect judgments with open expectation violations

@@ -23,7 +23,7 @@ design work:
 2. Diagnose concrete failures in any existing draft from the owner's and
    unfamiliar reader's standpoint (information order, cognitive load, missing
    domain logic/boundaries, cramped reading ergonomics).
-3. Separate **executive product/aesthetic trade-offs** from **specialist UX/engineering fixes**: when genuinely distinct product or visual directions trade off competing goals, show **rendered visual previews or screenshots** (alongside screenshots of any existing screen) and state plain human trade-offs (`work.toml` `blocked` until settled)—never ask a non-specialist owner to imagine layouts from prose or rubber-stamp strawman options on obvious UX/engineering fixes.
+3. Separate **executive product/aesthetic trade-offs** from **specialist UX/engineering fixes**: when genuinely distinct product or visual directions trade off competing goals, show **rendered visual previews or screenshots** (alongside screenshots of any existing screen; visual direction uses the real-world benchmarks and atomic calibration flow in [frontend-and-visual-discipline.md](../contracts/frontend-and-visual-discipline.md#frontend-layers)) and state plain human trade-offs (`work.toml` `blocked` until settled)—never ask a non-specialist owner to imagine layouts from prose or rubber-stamp strawman options on obvious UX/engineering fixes.
 
 ## 2. Core Holistic Grill Questions
 

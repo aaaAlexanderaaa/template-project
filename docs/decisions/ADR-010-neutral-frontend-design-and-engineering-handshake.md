@@ -6,6 +6,10 @@ title: "Make the frontend discipline domain-neutral, couple frontend design (`DE
 sources:
   - SRC-038
   - SRC-040
+  - SRC-041
+  - SRC-042
+  - SRC-043
+  - SRC-044
 affects:
   - discipline.entry-and-contracts
   - discipline.guides-and-skills
@@ -94,17 +98,28 @@ supersedes: []
 
 - **Expectation**:
   1. Adopting projects with UIs derive a project-specific `docs/design/DESIGN.md`
-     from their domain objects, continuous user actions, target devices, and
-     owner inputs rather than inheriting `template-project`'s `Calm-Platter`
-     palette or 4-archetype shell.
-  2. Built or audited frontends satisfy both design clarity (clear focal hierarchy,
-     stable continuous actions, relationship-matched visuals, visible signifiers)
-     and engineering baselines (URL-synced state, accessible primitives, full
-     states, multi-device/zoom resilience).
+     from application posture, domain objects, continuous user actions, target
+     devices, and owner inputs (the owner's personal preference profile kept
+     outside the repository, plus recorded project deviations) rather than
+     inheriting `template-project`'s `Calm-Platter` palette or 4-archetype
+     shell. Visual direction alignment starts from real-world cross-domain
+     benchmarks and atomic official-token / interactive harmony calibration
+     rather than AI-invented fake mockups, and colors combine official scales
+     with whole-screen area-intensity and `OKLab`/`OKLCH` harmony.
+  2. Built or audited frontends satisfy both design clarity (clear focal
+     hierarchy, stable continuous actions, relationship-matched visuals,
+     visible signifiers, `clreq` typography, honest materiality, panel weight
+     proportional to content) and engineering baselines (URL-synced state,
+     explicit finite states, native Web Platform & accessible headless
+     primitives, rendering-layer fit, INP & feedback-first physics, multi-device
+     resilience, and live scrolling + interactive browser screenshot audits).
   *Wrong if* downstream projects still converge onto an unconsidered template
-  layout, skip URL/async/primitive engineering checks, push specialist UX/engineering
-  judgments onto non-frontend owners as text-only fake choices without visual
-  previews, or require parser growth in `scripts/` to maintain `DESIGN.md`.
+  layout, rely on static `y=0` screenshots that miss broken scrolling, skip
+  URL/state-model/primitive/harmony engineering checks, push specialist
+  UX/engineering judgments onto non-frontend owners as text-only fake choices
+  without visual previews, derive a project-wide style from AI-generated fake
+  comps or hand-mixed palettes, copy the owner's personal profile into the
+  repository, or require parser growth in `scripts/` to maintain `DESIGN.md`.
 
 - **Observed violation & resolution (2026-11-27, `SRC-040`)**:
   - *Observed*: Treating all of "Frontend Design" as requiring owner multiple-choice
@@ -120,3 +135,82 @@ supersedes: []
     trade-offs, and (2) specialist UX/interaction craft + engineering baselines
     executed directly by the agent and verified via visual screenshot inspection;
     retire `SRC-039` so ungrounded technical defaults never masquerade as owner mandates.
+
+- **Observed violation & resolution (2026-11-27, `SRC-041`)**:
+  - *Observed*: While helping the owner write down his aesthetic preferences,
+    the agent showed six rounds of rendered specimens built around one scene
+    (an alert dashboard) with palettes it mixed by hand. The owner rejected the
+    colors and styling, pointed out a dense left-side visualization next to a
+    right-side list holding only a few items, and noted that an earlier style
+    distilled from one scene had already failed to generalize. The contract had
+    no rule for where owner taste lives, how to show visual options to a
+    non-designer, or where colors come from.
+  - *Resolution (Accept with stronger description — applied in `frontend-and-visual-discipline.md` Sections 1–2, the `frontend-design-engineering` skill Steps 2–3, `templates/design-system*.md`, and the grill skill and guide)*:
+    The owner's personal preference profile stays outside the repository and
+    `DESIGN.md` records only project deviations from it; visual direction is
+    chosen from multi-scene specimens built on mature design systems with key
+    parameters labeled in plain words; colors come from official tokens and
+    published data-visualization palettes, and adjacent panels carry visual
+    weight proportional to their information. The owner approved these three
+    neutral rules; his personal taste stays in his private memory.
+
+- **Observed violation & resolution (2026-11-28, `SRC-042`)**:
+  - *Observed*: Attempting to follow `SRC-041`'s "multi-scene specimens" rule
+    by generating AI-built fake full-page mockups failed twice: an agent still
+    hand-mixed colors, missed broken `sticky` scroll behavior because it only
+    inspected a static `y=0` capture, and flattened a future-facing domain into
+    isolated color swatches without testing whole-screen color intensity,
+    gradients, honest translucency, motion physics, or full frontend posture
+    coverage. When the owner reviewed the resulting panoramic research, he
+    pointed out that universal best practices an LLM "knows in theory" are
+    silently skipped unless explicitly written down and triggered in the
+    discipline.
+  - *Resolution (Accept with stronger description — applied in `frontend-and-visual-discipline.md`, `.agents/skills/frontend-design-engineering/SKILL.md`, `templates/design-system*.md`, `docs/guides/grill.md`, `.agents/skills/grill/SKILL.md`, and `adoption-and-synchronization.md`)*:
+    Replace AI-generated fake full-page specimens with real-world cross-domain
+    benchmarks, atomic official-token calibration, and interactive validation;
+    explicitly codify all six missing neutral best-practice blocks (holistic
+    60–30–10 / `OKLab` harmony & honest materiality, application posture &
+    `W3C clreq` typography, feedback-first interruptible interaction physics &
+    zero dead areas, explicit finite-state modeling / rendering-layer bounds /
+    native Web Platform primitives / INP yielding, and mandatory live scroll +
+    interactive browser screenshot audits) while keeping personal taste outside
+    the repository.
+
+- **Observed violation & resolution (2026-11-28, `SRC-043`)**:
+  - *Observed*: The initial three-scene validation proof achieved calm visual
+    harmony by stripping away real information density (a 5-row toy workbench
+    and a 1-paragraph reading specimen without deep-reading marginalia or
+    mobile note ergonomics). The owner pointed out that true elegance hides
+    complexity inside calm simplicity without sacrificing holistic or
+    underlying observability, and asked for explicit deep-reading best
+    practices (such as Substack, Tufte CSS, and Gwern's sidenote research).
+  - *Resolution (Accept with stronger description — applied in `frontend-and-visual-discipline.md`, `.agents/skills/frontend-design-engineering/SKILL.md`, `templates/design-system*.md`, and `adoption-and-synchronization.md`)*:
+    Explicitly codify two additional neutral best-practice pillars: (1)
+    high-density calm observability (Tufte Micro/Macro Readings + Shneiderman
+    Overview/Zoom-Filter/Details-on-Demand, live exact denominators, and
+    Focus-plus-Context backdrops—rejecting low-information "empty minimalism"),
+    and (2) deep-reading architecture (unified reading sheet, non-blocking
+    wide-screen TOC, aligned collision-free bidirectionally highlighted
+    sidenotes, zero-jump inline transclusion, and mobile inline pop-in or
+    bottom-sheet degradation instead of bottom endnotes).
+
+- **Observed violation & resolution (2026-11-28, `SRC-044`)**:
+  - *Observed*: Hands-on testing of the dense observability and deep-reading
+    proofs exposed five real execution gaps missed by static screenshots:
+    (1) dynamic hover text in a wrapping flow bar shifted the chart down so
+    dots slid away from the cursor in an infinite hover loop; (2) an operations
+    dashboard inherited a narrative storytelling rail and a redundant
+    half-screen host-bar column whose visual space did not match its
+    information density; (3) hover glossary previews stayed open until the
+    reader hunted for an explicit `×` button; (4) half-screen desktop windows
+    (`~760px`) dumped right-margin sidenotes to the bottom of the section
+    instead of expanding inline beneath the exact paragraph; and (5) screenshot
+    testing passed a `#/deep-proof` hash URL while opening the bare standalone
+    HTML file fell back to an unrelated default route.
+  - *Resolution (Accept with stronger description — applied in `frontend-and-visual-discipline.md`, `.agents/skills/frontend-design-engineering/SKILL.md`, and `templates/design-system*.md`)*:
+    Add explicit universal guards for `0px` hover layout shift (`pointer-events: none`
+    floating tooltips and generous mark hit areas), proportional visual space
+    budgets matched to information density and operational role, pointer-leave
+    auto-dismissing reading previews (no `×` hunt), half-screen (`~760–920px`)
+    inline paragraph annotation reflow, and live pre-delivery audits opened on
+    the exact bare default URL users actually open.

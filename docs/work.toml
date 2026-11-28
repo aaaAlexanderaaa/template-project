@@ -173,3 +173,13 @@ specs = ["perspective.context-pack", "perspective.server", "ui.perspective-web"]
 decisions = ["ADR-010"]
 sources = ["SRC-038", "SRC-040"]
 selected_option = "Specialist UX & engineering defaults under ADR-010 / SRC-040 (retiring ungrounded SRC-039): master-detail inspector (>=1024px), newcomer-first Overview hierarchy, inline proportional bars, open wide-screen doc drawer, DESIGN.md, and full URL/async/WCAG/screenshot fixes"
+
+[[tasks]]
+id = "T-213"
+milestone = "M-DIS-02"
+title = "Codify complete neutral frontend best practices in contracts, skills, and templates: external preference profile + project deviations, real-world benchmarks + atomic/interactive alignment, holistic OKLab/area-intensity harmony & honest materiality, high-density calm observability (Micro/Macro + Shneiderman) with proportional space budgets, deep-reading ergonomics (sidenotes, pointer-leave transclusion, half-screen/mobile inline fallback), posture/clreq typography, zero-hover-shift feedback-first physics, state/rendering/platform baselines, and bare-URL live interactive browser audits"
+state = "ready_for_check"
+human_check = "pending"
+specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates"]
+decisions = ["ADR-010"]
+sources = ["SRC-041", "SRC-042", "SRC-043", "SRC-044"]
