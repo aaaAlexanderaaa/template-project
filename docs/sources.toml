@@ -727,3 +727,22 @@ OK 这个版本还可以，我们的进展现在怎么样了
 
 看过了，还行。先把已经有的信息整理进去吧，该进template-project的进template-project，该进memory的进memory
 '''
+
+[[sources]]
+id = "SRC-045"
+date = "2026-12-01"
+status = "active"
+context = "Four-turn exchange after observing real friction in an adopting knowledge repository under 2026.11.6: abstract information-organization rules alone did not prevent flat layouts or disconnected page jumps; complex knowledge/information structuring needs a higher-level, non-mechanical, systems-engineering-grounded skill (delegating specialist work to companion components while adapting form to the environment) that gives a fresh agent concrete target-state sense, a balance corridor between too shallow and over-engineered, and neutral best practices for exploded-view knowledge/data presentation without hardcoding personal layout preferences. Private project names, URLs, and access tokens are redacted in brackets for this public repository."
+quote = '''
+有一个项目，基于这套最新的纪律，在真正的实践的时候仍然遇到了一些难点，这让我觉得这些原则可能会有些一些困难。我的担心是，是否可能会因为原则太多或太抽象而导致具体实践的时候想不到，他们应该被融入到已有的东西中，或者可以是像deep-dive一样额外封装一个skill。
+
+所以复杂知识与信息体系的设计推演流程，我认为它可能不是那么机械性的流程。它会比 Deep Research 相对来说更 high level 一些，因为它同时涉及到了我们前面提到的视觉系统交互原语当中对信息的组织，也同时涉及到了结构和系统。
+我不得不额外强调我在最近学习系统工程所得到的一些思考。譬如钱学森的《论系统工程》，譬如 The Sciences of the Artificial，也就是人工科学。你会发现它们所表达的一个事情都是如何管理复杂性。要相信组织的能力。相信组织的能力，就是要把部分的职责划分出去，然后交给另外一个组件，然后我们相信它，相信它会做好。如果有问题，我们就改进它。然后这一整套组件的协作就是一个系统。这个系统是根据环境来表现和呈现环境所需要它成为的那个样子，而不是让这一套系统持续维持自己的样子，然后要求环境去适应它。
+所以我们的这一个 Template Project 生长到现在，它会把偏好摘离出去，把 best practice 抽象、封装成 SOP，把能力封装为 skill，然后自己维持一些原则。这样就可以在需要的时候，用对应的能力去适应相关的环境。
+我要求知识不是线性的，是网络的，是自适应的，是相互关联的。但同时要高屋建瓴，要全面、自顶向下，也同时要见微知著。保持谦逊，然后引导知识走向对应的权威。最关键的是要易理解。
+我们来压缩一个概念：我想做复杂知识的爆炸图。（[知识库项目与多视角数据研究参考站，链接与访问令牌已脱敏]）
+
+如果我们只是把它 一些经验封装成了一些新的所谓的原则或者做法，而没有一个 best practice ，没有一个方向性的描述，一个可供参考的东西。那就很容易变成又是一套新的务虚，而不够务实。但 Skill 是需要务实的。 Skill 的务实呢，不能变成像我的 User memory 里面的 preference 一样的，细致到某种布局。而是要跟他描述，当我们在 描述爆炸图的时候，我们在描述什么？如果你只是和一个陌生的 AI 去跟它讲，你要这样思考，它是没有一个 sense 的，它不知道做到什么样才算会令我满意。什么样的爆炸图才能叫爆炸图？什么样的 architecture 才能叫 architecture ？它是不是会 容易把事情做得过度复杂，然后导致未能够易理解。还是把事情做得太简单？以至于未能够以有效的形式展现结构和系统的复杂性。这里是需要非常需要一种平衡点的。你向一个新的陌生的，没有接触过这些思考，这些 trade off ，这些 back and forth和样例的 agent 去介绍，说我们想做一个复杂知识的爆炸图的时候，你要怎样向他去描述一个？目标状态呢？怎样去描述这个约束呢？不能把目的地设得太远。也不能设的太近，太远就永远做不到了。那样又不符合 token efficiency 和我们说的这个易理解。太近就完全没有达到那个理想目标。至于偏离约束，做成了别的样子，就更不要说了
+
+同意，但请保障语言平实。我看了一下看起来好像不冲突，你想一个名字吧
+'''

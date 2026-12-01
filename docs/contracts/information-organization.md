@@ -19,7 +19,10 @@ pyramid principle), and information foraging research (Pirolli & Card's
 
 Where each fact is stored is a separate question owned by the documentation
 map (`docs/README.md`): one fact has one authoritative file. This contract decides how that information is
-grouped, ordered, layered, named, and presented to the person reading it.
+grouped, ordered, layered, named, and presented to the person reading it. For
+large knowledge networks, multi-angle data explorations, or complex multi-scale
+information systems, pair this baseline contract with
+[.agents/skills/information-architecture/SKILL.md](../../.agents/skills/information-architecture/SKILL.md).
 
 <!-- required-reading: reader-task-first -->
 ## 1. Start From the Reader and the Task
@@ -41,11 +44,13 @@ grouped, ordered, layered, named, and presented to the person reading it.
 4. **Say what the reader can do next**: End task-oriented pages with the next
    step, the owning file, or the decision that is waiting, rather than a
    restatement.
-5. **State the reader baseline and keep maintenance out of reader navigation**:
-   State the starting assumptions for standalone pieces and explain specialized
-   terms inline; in multi-part works build on earlier parts instead of
-   repeating introductions; keep planning gaps and maintenance todos in their
-   authoritative source rather than displacing reader-facing navigation.
+5. **State the reader baseline and keep internal artifacts out of reader views**:
+   State starting assumptions for standalone pieces and explain specialized
+   terms inline without stacking unexplained jargon in one paragraph; in
+   multi-part works build on earlier parts instead of repeating introductions;
+   use shared real-world terms rather than invented internal codes, and keep
+   planning gaps, design change notes, and maintenance todos in their own
+   authoritative files rather than inside reader-facing pages or navigation.
 <!-- /required-reading: reader-task-first -->
 
 <!-- required-reading: organizing-schemes -->
@@ -76,10 +81,14 @@ grouped, ordered, layered, named, and presented to the person reading it.
 <!-- required-reading: layering-and-disclosure -->
 ## 3. Layer Detail and Keep Context Attached
 
-1. **Three layers**: A summary layer (what this is and its current state), a
-   working layer (what most readers need to act), and a detail or source layer
-   (full data, raw records, proofs, history). Show the summary and working
-   layers by default; open the detail layer on demand.
+1. **Three layers with real scale and adaptable pace**: A summary layer (what
+   this is, its real structure and scale, and its current state—never flattened
+   into equal empty boxes or dense jargon walls), a working layer (what most
+   readers need to act, with foldable prerequisite steps when readers arrive at
+   different starting levels), and a detail or source layer (full data, raw
+   records, proofs, history). Show the summary and working layers by default,
+   open the detail layer on demand, and point directly to primary external
+   authorities when reaching foundational topics outside the project's scope.
 2. **Detail keeps its context**: Whenever a reader opens a detail, show where
    it sits (breadcrumb or parent summary), why it matters, and how to get back.
    Never present a detail that assumes the reader already knows its
@@ -91,11 +100,13 @@ grouped, ordered, layered, named, and presented to the person reading it.
    content into several branches.
 4. **Link instead of repeating**: When the same fact is needed in several
    places, keep it in one place and link to it with a one-line summary.
-5. **Separate stable structure from volatile catalogs**: When a body of
-   knowledge combines durable principles or system structure with a growing
-   list of individual items, keep them in separate linked layers and state
-   inclusion and retirement criteria for the volatile layer so item growth does
-   not bury the backbone.
+5. **Separate stable structure from volatile catalogs and scale locally**: When
+   a body of knowledge combines durable principles or system structure with a
+   growing list of individual items, keep them in separate linked layers and
+   state inclusion and retirement criteria for the volatile layer so item growth
+   does not bury the backbone. As a collection grows to hundreds or thousands of
+   items, organize it so new items can be added using a lightweight index and
+   local neighborhood while separate checks enforce global consistency.
 <!-- /required-reading: layering-and-disclosure -->
 
 <!-- required-reading: form-follows-content -->

@@ -88,3 +88,17 @@ supersedes: []
     frontend design (`docs/design/DESIGN.md` + lightweight `surface-spec`) with
     a mandatory frontend engineering baseline and an optional self-contained
     `frontend-design-engineering` skill.
+
+- **Observed violation & resolution (2026-12-01, `SRC-045`)**:
+  - *Observed*: Even with `docs/contracts/information-organization.md` in place,
+    agents building a complex knowledge repository still defaulted to flat card
+    grids, jargon-dense summaries, invented internal numbering, developer notes
+    inside reader demos, unused visual channels, and disconnected page jumps,
+    because static contract checks alone gave no operational target state or
+    balance calibration for multi-scale systems.
+  - *Resolution (Accept with stronger description — applied in `ADR-011`)*: Keep
+    `information-organization.md` as the lean baseline for everyday docs,
+    screens, and knowledge pages, and pair it with a portable, self-contained
+    `information-architecture` skill defining five observable exploded-view
+    capabilities, a three-band calibration corridor, neutral visual-channel and
+    semantic-zoom rules, and explicit handoffs to companion skills.

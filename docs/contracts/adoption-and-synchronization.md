@@ -72,8 +72,9 @@ already-adopted repository:
    - **Replaced with the template's copy**: `scripts/check_docs.py`,
      `scripts/project.py`, `scripts/read_rules.py`, `scripts/rule_reading.py`,
      all of `scripts/projectlib/`, `docs/contracts/*.md`, `docs/guides/*.md`,
-     `.agents/skills/grill/`, `.agents/skills/onboard-discipline/`, and
-     `.agents/skills/frontend-design-engineering/`, plus the starter files
+     `.agents/skills/grill/`, `.agents/skills/onboard-discipline/`,
+     `.agents/skills/frontend-design-engineering/`, and
+     `.agents/skills/information-architecture/`, plus the starter files
      under `templates/`.
    - **Changed in `docs-policy.toml`**: only `discipline_version` (set to the
      template's), `identity = "template"` switched to `"product"`, and missing
@@ -98,6 +99,25 @@ already-adopted repository:
 ## 4. Release Notes for Upgrading Projects
 
 Newest first. Each entry lists only what an upgrading project should check.
+
+- **2026.11.7**
+  - Added the portable, self-contained
+    `.agents/skills/information-architecture/SKILL.md` skill (synced by
+    `init` / `--sync`) for structuring complex knowledge networks, multi-angle
+    data explorations, and large information systems. It defines five observable
+    target-state reader capabilities ("exploded view" clarity without mandating
+    one fixed layout), a three-band balance corridor (too shallow vs. balanced
+    target vs. over-engineered), practical visual-channel and discrete
+    semantic-zoom rules, 10x local-growth practices, three reference archetypes,
+    and six pre-delivery probes while delegating specialized research, frontend
+    engineering, prose editing, and review to their owning skills.
+  - Updated `docs/contracts/information-organization.md` (pure reader naming,
+    real scale in summary layers with foldable prerequisite steps and external
+    authority boundaries, local additions with global verification) and
+    `docs/contracts/frontend-and-visual-discipline.md` (orthogonal visual
+    channels and discrete semantic zoom). Compare your `AGENTS.md` against the
+    printed template to add the `information-architecture` skill trigger in the
+    information-organization row.
 
 - **2026.11.6**
   - `docs/contracts/frontend-and-visual-discipline.md` and the

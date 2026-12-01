@@ -55,6 +55,7 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                     ".agents/skills/grill/SKILL.md",
                     ".agents/skills/onboard-discipline/SKILL.md",
                     ".agents/skills/frontend-design-engineering/SKILL.md",
+                    ".agents/skills/information-architecture/SKILL.md",
                     "templates/adr.md",
                     "templates/domain-readme.md",
                     "templates/module-spec.md",
@@ -84,6 +85,11 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                 self.assertTrue("closed-loop" in agents_txt or "闭环" in agents_txt)
                 self.assertTrue("unapproved drafts" in agents_txt or "未批准设计" in agents_txt)
                 self.assertIn("charter.md", agents_txt)
+                self.assertIn("information-architecture/SKILL.md", agents_txt)
+                ia_skill_txt = (repo / ".agents" / "skills" / "information-architecture" / "SKILL.md").read_text(encoding="utf-8")
+                self.assertNotIn("template-project", ia_skill_txt)
+                self.assertNotIn("SRC-", ia_skill_txt)
+                self.assertNotIn("ADR-", ia_skill_txt)
                 self.assertIn("task-context", docs_readme_txt)
                 self.assertIn("```mermaid", arch_txt)
                 if lang == "zh":

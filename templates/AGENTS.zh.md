@@ -24,7 +24,7 @@
 | 系统与模块架构说明 | 必须写清五部分：定位与非目标、端到端运行/控制逻辑（`mermaid`）、清晰接口与禁止耦合、唯一状态真源与硬约束、模块入口与自动校验（见 `docs/contracts/architecture-and-modularity.md#decomposition-and-ownership`）。 |
 | 跨内存/数据库/API/DOM/URL/配置的共享状态 | 指定唯一权威真源，其余视图由真源计算得到（见 `docs/contracts/architecture-and-modularity.md#single-source-of-state`）。 |
 | 产品方向、交互流程或 UI 界面方案（`docs/design/`） | 做任何产品或界面工作前，先运行 `python3 scripts/read_rules.py prepare --concern frontend` 阅读规则（从零推导新界面或做前端走查时加载 `.agents/skills/frontend-design-engineering/SKILL.md`）。涉及产品定位、视觉气质与真实流程取舍时必须附渲染预览或真实截图并用人话讲清得失（未拍板前保持 `blocked`）；专业交互细节（沉淀于 `docs/design/DESIGN.md` 与单页面规格）及可测量的 WCAG 2.2 AA、URL 状态同步、成熟交互原语等工程底线由 Agent 直接承担并在交付前截屏肉眼审视。 |
-| 为读者组织信息（文档结构、导航、界面内容、知识或参考内容） | 组织文档、界面或知识内容前，先运行 `python3 scripts/read_rules.py prepare --concern information` 阅读规则。从读者的任务出发，结论先行。 |
+| 为读者组织信息（文档结构、导航、界面内容、知识或参考内容） | 组织文档、界面或知识内容前，先运行 `python3 scripts/read_rules.py prepare --concern information` 阅读规则（搭建复杂知识网络、多视角数据探索或大型信息体系时加载 `.agents/skills/information-architecture/SKILL.md`）。从读者的任务出发，结论先行。 |
 | 新增文件、源码或样式膨胀 | 新增或扩写文件前，先运行 `python3 scripts/read_rules.py prepare --concern architecture`（样式另加 `--concern css`）。规格 `owns` 认领的每个源码与样式文件开头写 `# Role:` 头注释；当文件超出 `docs-policy.toml` 的行数预算提醒值时按职责判断是否拆分，不靠压缩代码行凑数。 |
 | 影响项目方向的新要求、权衡决策或变更 | 先运行 `python3 scripts/read_rules.py prepare --concern governance --concern lineage`。专业工程判断由 Agent 直接承担；确需请示方向取舍时先交代现状并用人话讲清真实业务得失，不把技术细节包装成假选择题。把负责人原话写入 `docs/sources.toml`；支撑跨模块决策的原话只写进该 ADR 的 `sources` 并填好 `affects`，不要再抄进模块规格（`check_docs.py` 会报出重复）。 |
 | 任务执行、审查节奏或无人值守模式 | 先运行 `python3 scripts/read_rules.py prepare --concern verification`。完整交付并按领域阶段和 `[collaboration]` 模式做真实验证（`unattended` 不越出 `templates/charter.md`）；何时做 `/grill` 由负责人决定，agent 只提醒。 |

@@ -183,3 +183,14 @@ human_check = "pending"
 specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates"]
 decisions = ["ADR-010"]
 sources = ["SRC-041", "SRC-042", "SRC-043", "SRC-044"]
+
+[[tasks]]
+id = "T-214"
+milestone = "M-DIS-02"
+title = "Package portable information-architecture skill for exploded-view complex knowledge and data systems (target capabilities, balance corridor, visual-channel & semantic-zoom rules, 10x local scaling, and companion handoffs), align baseline contracts, and sync via init"
+state = "ready_for_check"
+human_check = "pending"
+specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "perspective.server"]
+decisions = ["ADR-011"]
+sources = ["SRC-045"]
+selected_option = "Keep information-organization.md lean as the everyday baseline and ship portable, self-contained .agents/skills/information-architecture/SKILL.md via init/--sync"
