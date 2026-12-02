@@ -1,107 +1,66 @@
 ---
 name: information-architecture
-description: Design clear, scalable structures and exploded-view layouts for complex knowledge bases, multi-angle data explorations, and large documentation systems—balancing whole-system overview with readable detail without falling into flat lists or visual clutter.
+description: Design clear, high-leverage, scalable structures for complex knowledge bases, multi-angle data explorations, and large documentation systems—checking outside leverage first, choosing prose, tables, or exploded-view layouts strictly by what is easiest to understand, and keeping all views tied to one shared model.
 ---
 
-# Information Architecture & Exploded-View Design
+# Information Architecture
 
-Use this skill when organizing a complex knowledge base, a multi-angle data exploration, a large documentation set, or an information-dense product where flat lists, generic card grids, or disconnected pages hide how the parts fit together. It is self-contained and works in any repository.
+Use this skill when structuring a complex knowledge base, a multi-angle data exploration, a large documentation set, or an information-dense product. It is self-contained and works in any repository.
 
-## 1. Role & Division of Work
+## 1. Prerequisite Gate: Positioning, Leverage & Depth
 
-This skill decides **how a complex body of information is structured, shown from different reader angles, laid out in space, paced for different starting levels, and kept workable as it grows**. Split responsibilities cleanly across specialized skills instead of packing every job into one place:
+Before designing layouts or schemas:
 
-- Need primary-source discovery, counter-arguments, or freshness checks? Hand that work to **research**.
-- Need color tokens, accessible interactive components, responsive layout engineering, or live browser audits? Hand that work to **frontend design and engineering** (plus any owner aesthetic preferences).
-- Need clear, natural prose editing for articles or UI copy? Hand that work to **writing and editing**.
-- Need an independent check for missing topics or blind spots? Hand that work to **independent review**.
+- **Confirm direction first**: If goal, boundary, differentiation, or whether an existing product already solves the need is still unsettled, run `problem-framing` first (and survey strong open-source, commercial, mainstream, and niche products before inventing from scratch).
+- **Borrow leverage instead of maintaining weaker copies**: Where mature public datasets, tools, or primary authorities already exist, sync or link them directly so supporting areas stay solid without hand-maintained low-grade duplicates.
+- **Check material depth before layout polish**: Do not tune presentation on sparse placeholders or thin one-line entries; build real coverage or connect real public data first.
 
-Adapt the structure to what the reader actually needs rather than forcing every subject into one fixed layout.
+## 2. Comprehension First & One Shared Model
 
----
+Easy understanding is the goal; visualization is only one tool. Pick the form from the reader's job:
 
-## 2. Target State: Five Things a Good "Exploded View" Lets a Reader Do
+- **Answering a concrete "why" question or guiding an argument** -> A plain **essay with inline references or footnotes** to underlying items usually reads more naturally than a flowchart.
+- **Comparing real numbers across many items** -> Sync public primary data into a **dense, sortable table or focused comparison chart** linked back to core concepts, rather than hand-typing a sparse partial table.
+- **Showing a large system's whole shape, relative sizes, nested parts, or multi-dimensional distribution** -> Use an **exploded-view layout or spatial map** (Section 3).
+- **Showing rules, procedures, or large manuals** -> Use a **single-source top map and task-based pages** rather than forcing a graph view.
 
-Think of a mechanical exploded drawing: put together, it shows the whole machine; pulled apart along a clear axis, it shows each sub-assembly, part, and connection without losing where each piece sits. A complex information system reaches this target state when a reader can do five concrete things, regardless of the specific layout:
+**Keep every view tied to one shared model**: Overview, questions, timeline, and comparison must project **the same underlying items** with consistent names, core visual markers, and two-way jump paths back to the main structure. If a chart looks like a standalone graphic from another website and cannot connect cleanly back to the shared items, wire it into the model or replace it with a link to a better external chart—never stack unrelated charts on one page.
 
-1. **Grasp the whole shape in 30 seconds**: Without clicking, a first-time reader sees the major areas, how big or dense each area really is, and how areas relate in space (such as foundation to application, theory to engineering, or upstream to downstream). Do not hide real size behind equal-sized empty boxes or small corner counts.
-2. **Open along a clear axis without losing your place**: Drilling into a region or pulling layers apart along a meaningful axis (hierarchy, prerequisite/cause, time, or role) shows how smaller parts make up larger ones and how cross-area links connect—while keeping the reader's position in the whole map visible.
-3. **Read any item clearly, at your own pace, with honest limits**: Opening an item gives plain explanation without stacking unexplained jargon in one paragraph. Readers with less background can open prerequisite steps; experienced readers can fold them and move straight to core points. At the edge of the system's scope, stop cleanly and link readers to primary external authorities instead of rewriting textbooks.
-4. **Switch angles on the same items, not jump to unrelated pages**: Changing perspective on the same underlying data (structure, questions, timeline, comparison) keeps item names, core visual markers, and any item the reader is tracking consistent, so it is obvious they are viewing the same set of things from another side.
-5. **Grow 10x without breaking layout or upkeep**: Growing from dozens to hundreds or thousands of items works through local additions, splitting heavy sections internally, and adapting detail to available space—without shuffling existing positions or forcing an author to read the entire set on every edit.
+## 3. When an Exploded View Fits: Target Capabilities & Balance
 
----
+Think of a mechanical exploded drawing: put together, it shows the whole machine; pulled apart along a clear axis, it shows parts and connections without losing where each piece belongs. When a spatial or multi-level view genuinely beats plain text, aim for five observable reader capabilities regardless of specific layout:
 
-## 3. Staying in Balance: Too Shallow vs. Just Right vs. Over-Engineered
+1. **Whole shape at a glance**: Without clicking, a first-time reader sees the major areas, their real size/density, and how they relate in space (never equal-sized empty boxes hiding real scale).
+2. **Open along a clear axis without losing place**: Drilling in or separating layers (by hierarchy, prerequisite/cause, time, or role) shows how parts fit and connect across areas while keeping overall position visible.
+3. **Readable leaf, adaptable pace, honest limits**: Every item explains plainly without stacking unexplained jargon; beginners can expand prerequisite steps while experienced readers fold them; out-of-scope foundations stop cleanly and link to primary external authorities.
+4. **Same items across angles**: Switching views keeps item identity, core markers, and any tracked focus intact.
+5. **Survives order-of-magnitude growth**: Growing from dozens to hundreds or thousands of items works via local additions, internal subdivision, and space-adaptive detail without reshuffling learned positions or reading the whole set on every edit.
 
-Use this table to keep designs out of the two common traps—doing too little to show structure, or overbuilding at the cost of readability and engineering effort:
+Stay between doing too little and overbuilding:
 
 | Area | Too shallow (misses the goal) | Balanced target (aim here) | Over-engineered (hurts clarity and cost) |
 |---|---|---|---|
-| **Zoom & opening levels** | Clicking jumps to a separate page; the reader guesses where they came from using text breadcrumbs | **2–4 clear, readable levels** (or separated layers) with smooth transition, neighboring context, or a small locator map | Free-flying 3D clouds or bouncing force-directed graphs where text blurs mid-zoom and readers lose orientation |
-| **Connections & links** | Relationships are left out, leaving a flat wiki or isolated folder tree | **Summary flow at overview, exact links on focus or local view**: show main direction or cross-area weight at top, reveal specific links when selecting or zooming while dimming the rest | Putting hundreds of crossing lines on the default overview, turning the view into tangled threads |
-| **Visual channels** | Boxes and text only; color repeats the same grouping already shown by position | **3–4 distinct, non-overlapping channels active per view** (e.g., position, area, hue, and lightness/fill each carrying one property) | 8–10 simultaneous encodings (colors, shapes, sizes, dashes, shadows, motion) that force readers to memorize a long legend |
-| **Density & learning steps** | Compressing complex topics into empty summary boxes, or packing ten unexplained terms into one short blurb | **Real size and key landmarks at overview; foldable prerequisite steps in depth** so beginners move step by step while experienced readers go straight to core detail | Rewriting whole foundational textbooks inside the tool, or cramming hundreds of full summaries onto the top screen |
-| **Engineering effort** | Static hand-made pages that break as soon as items change | **Lightweight data-driven views**: build one strong primary view plus 1–2 complementary angles generated from one source of truth | Building a custom 3D physics engine or heavy visual framework while the actual content remains hard to follow |
+| **Zoom & opening** | Separate page jumps; readers guess location from breadcrumbs | **Discrete, readable levels** (or separated layers) with smooth transitions, neighbor context, or a small locator | Free-flying 3D clouds or bouncing force graphs where text blurs and orientation breaks |
+| **Connections** | Relationships omitted, leaving an isolated tree or flat wiki | **Summary flow at overview, exact links on focus/local view**, dimming the rest | Dumping hundreds of crossing lines onto the default overview |
+| **Visual channels** | Boxes and text only; color repeats position | **A small set of distinct, non-overlapping channels per view** (position, area, hue, lightness/fill each carrying one property) | Crowding every mark with competing colors, shapes, sizes, dashes, shadows, and motion |
+| **Density & steps** | Empty summary boxes or jargon-packed blurbs | **Real scale and key landmarks at overview; foldable prerequisite steps in depth** | Rewriting whole textbooks inside the tool or printing full summaries at top |
+| **Engineering effort** | Static hand-made pages or hand-copied tables that go stale | **Lightweight data-driven views** derived from one truth (syncing public data by script where available) | Heavy custom 3D engines while the underlying content stays thin or unclear |
 
----
+## 4. Visual Channels, Semantic Zoom & Clean Scaling
 
-## 4. Practical Rules That Work Across Domains
+- **Visual channel pairing (Bertin / Munzner)**: Reserve **position** for the strongest stable axis with fixed order (growth changes size, not coordinates); use **containment/layers** for part-of grouping and **lines/arcs** for cross-group causal, prerequisite, or time links; map **ordered properties** (difficulty, completion, size) to ordered channels (lightness, empty-to-filled, area/length, progress rings) and **unordered categories** (role, kind, record type) to unordered channels (hue, shape), keeping hue orthogonal to position when possible.
+- **Discrete semantic zoom**: Adapt what a region shows as space grows rather than scaling the same text box—compact marks/density -> key landmark names -> readable sub-groups and item names -> ordered cards with summaries and foldable beginner steps.
+- **Scale locally, keep reader surfaces clean (Simon)**: Keep each visible level scannable and subdivide heavy branches internally; separate stable backbone from fast-changing catalogs (with inclusion/retirement rules); structure large sets so additions need only a lightweight index and local neighborhood while separate checks enforce global consistency; use only standard real-world names on reader views (zero internal codes like `R1`/`Step 0` or developer change notes).
 
-### 4.1 Match the Main Form to What the Material Actually Is
+## 5. Companion Handoffs, Reference Patterns & Pre-Delivery Checks
 
-Do not copy one kind of project's presentation onto a different kind of material:
-
-- **Large sets of uniform records** (logs, reviews, events, measurements where readers look for distributions, clusters, trends, and outliers) -> Re-project the same records across coordinate views and separate layers along an attribute axis, letting readers click through to raw records while pairing short guided notes with direct controls.
-- **Mixed concepts and causal knowledge networks** (technical fields or engineering domains where readers need principles, dependencies, trade-offs, and learning paths) -> Use a fixed-position spatial overview, discrete semantic zoom, on-demand local prerequisite or causal paths, and a calm reading panel with foldable beginner steps. Space carries the big picture; plain prose handles deep understanding.
-- **Rules, procedures, or large documentation sets** (specs, governance, handbooks where readers look up answers and boundaries) -> Use a single-source top map, task-based entrypoints, and layered reference pages rather than forcing a graph view.
-
-### 4.2 Visual Channel Rules (Bertin / Munzner)
-
-Give each active visual channel one clear job so signals help each other instead of competing:
-
-- **Position** is the strongest signal: assign it to the most meaningful stable axis and keep order fixed so new items change size rather than scrambling learned positions.
-- **Containment, nesting, and separated layers** show part-of grouping; **lines and arcs** show cross-group causes, prerequisites, or change over time.
-- **Ordered properties** (difficulty, completion, maturity, size) belong on ordered channels (lightness steps, empty-to-filled markers, area or length, progress rings) so readers read order immediately without checking a legend.
-- **Unordered categories** (role/discipline, item kind, record type) belong on unordered channels (hue, shape). Prefer mapping color to a cross-cutting category rather than repeating what position already separates.
-
-### 4.3 Discrete Semantic Zoom (Change Display With Available Space)
-
-Instead of shrinking or blowing up the same text box, switch what a region displays as it gets more room:
-
-1. **Tight space (overview)**: compact marks or density dots showing size, mix, and status at a glance.
-2. **Medium space**: key landmark names alongside the remaining compact marks.
-3. **Generous space (area level)**: sub-groups opened with readable item names and local links.
-4. **Full focus (topic level)**: ordered cards with short summaries, prerequisite order, and foldable beginner steps.
-
-### 4.4 Scaling Cleanly & Keeping Reader Views Clean
-
-- **Split heavy branches internally (Simon)**: Keep each level to roughly 5–9 direct groups. When a section grows heavy, split it inside rather than crowding the top layer.
-- **Separate stable backbone from fast-changing lists**: Keep lasting principles or system structure in one layer and fast-changing models, tools, or items in a linked list with clear inclusion and retirement rules.
-- **Add locally, check globally**: At hundreds or thousands of items, structure files so an author can add an item by reading only a short index and its immediate neighborhood, while automated or offline checks catch duplicates, cycles, missing links, and naming conflicts across the whole set.
-- **Reader-only labels and copy**: Use standard real-world names on every visible label. Keep internal codes (such as `R1` or `Step 0`), before/after change notes, and developer architecture remarks out of reader pages.
-
----
-
-## 5. Proven Reference Patterns (What to Borrow & Where Each Stops)
+Hand specialized work to **research** (landscape, product surveys, freshness), **frontend design and engineering** (tokens, accessible components, responsive builds, live browser audits), **writing and editing** (plain prose), and **independent review** (blind coverage/weak-copy checks). Start from **one real slice** (real counts, real links, one real reading path) before scaling out.
 
 | Reference pattern | What to borrow | Where it stops |
 |---|---|---|
-| **Exploded technical & anatomical drawings** | Put-together whole + pulling apart along a clear axis to show parts and how they connect | Does not fit material without stable parts or real connecting interfaces |
-| **Explorable explanations & multi-angle data stories** | Same items stay recognizable across angle changes + short narrative alongside live controls | Stop when motion or mark density starts getting in the way of reading |
-| **Micro/Macro zoomable maps (Tufte / Shneiderman)** | Overall shape emerges from real item density; zooming reveals progressively richer labels and records | Never squeeze dense prose into tiny overview cells or let positions jump when data changes |
+| **Exploded technical/anatomical drawings** | Whole + axis-aligned disassembly showing parts and joints | Needs stable parts and real connecting interfaces |
+| **Explorable explanations & multi-angle data stories** | Same items across angle shifts + quiet narrative beside live controls | Stop when motion or mark density hurts reading |
+| **Micro/Macro zoomable maps (Tufte / Shneiderman)** | Overall shape from real density; progressive labels on zoom | Never cram dense prose into tiny cells or jump coordinates |
+| **Annotated essays (Tufte sidenotes / Gwern)** | Continuous plain prose with inline definitions and linked item cards | Does not replace a spatial overview when whole-system shape is the main question |
 
----
-
-## 6. Work From One Real Slice & Check Before Delivery
-
-Do not design a large information system in text alone and code the entire thing in one shot. Start with **one real slice**—actual item counts, real cross-group links, and one deep concept chain—build a small working prototype, read and click through it, refine back and forth on real trade-offs, and scale out only after the structure holds up.
-
-Before calling a design or major revision ready, run six plain checks:
-
-1. **Position continuity**: When opening a layer or switching angles, can a reader immediately tell where they are inside the same system?
-2. **Channel discipline**: Are position, area, nesting, color, lightness, shape, and lines each carrying one distinct meaning (3–4 active per view), with no wasted duplicates?
-3. **Folded complexity vs. deleted content**: Does the screen look clean because detail is folded for on-demand opening, or because real volume and bridge steps were cut out?
-4. **Reader-first wording**: Is every visible label a standard real-world term? Did any paragraph stack unexplained specialized terms, internal numbers, or developer notes?
-5. **10x growth test**: If the item count grows 10x or a new major branch arrives, can it fit locally without breaking top-level layout or requiring full-set reads?
-6. **Honest authority limits**: Where the material hits basic prerequisites or outside specialties, does it stop cleanly and link readers to the best primary external sources?
+Before calling a design ready, check: (1) external leverage and prior art checked—no hand-maintained weak copies; (2) prose used where prose beats diagrams, and every view projects the same underlying items with two-way links; (3) spatial continuity holds across zoom and angle shifts; (4) active visual channels carry distinct signals without duplicates; (5) clean views come from folding detail, not deleting density or learning steps; (6) reader labels use real-world terms only; and (7) 10x growth works locally with honest links to primary external authorities at scope edges.

@@ -73,6 +73,7 @@ already-adopted repository:
      `scripts/project.py`, `scripts/read_rules.py`, `scripts/rule_reading.py`,
      all of `scripts/projectlib/`, `docs/contracts/*.md`, `docs/guides/*.md`,
      `.agents/skills/grill/`, `.agents/skills/onboard-discipline/`,
+     `.agents/skills/problem-framing/`,
      `.agents/skills/frontend-design-engineering/`, and
      `.agents/skills/information-architecture/`, plus the starter files
      under `templates/`.
@@ -99,6 +100,38 @@ already-adopted repository:
 ## 4. Release Notes for Upgrading Projects
 
 Newest first. Each entry lists only what an upgrading project should check.
+
+- **2026.11.8**
+  - Added outward-looking **prior-art, differentiation, and leverage** checks
+    across top-level governance (`AGENTS.md`, `templates/AGENTS*.md`,
+    `docs/contracts/collaboration-and-governance.md`), architecture positioning
+    (`docs/contracts/architecture-and-modularity.md`,
+    `templates/ARCHITECTURE*.md`), and holistic `/grill` reviews
+    (`docs/guides/grill.md`, `.agents/skills/grill/SKILL.md`): check whether an
+    existing product already solves the need (saving 100% of build cost when it
+    does), survey strong open-source/commercial/mainstream/niche products before
+    locking a new domain or major feature, reuse external tools/public
+    datasets/authorities instead of hand-maintaining weaker copies, and avoid
+    obvious weak spots in supporting areas.
+  - Added the portable, self-contained `.agents/skills/problem-framing/SKILL.md`
+    skill (synced by `init` / `--sync`) and pre-code requirement-translation
+    rules in `AGENTS.md` / `collaboration-and-governance.md`: turn broad, vague,
+    or negative requests into clear **goal, boundary, constraints, direction,
+    and a phased plan** before building; handle unclear or negative feedback
+    through bounded experience-guided coarse-to-fine exploration with explicit
+    generalizing summaries rather than random one-off tweaks; and separate
+    sequencing from real UX/architecture conflicts when the owner wants
+    everything.
+  - Revised `.agents/skills/information-architecture/SKILL.md` to lead with the
+    same self-contained outside prior-art and leverage gate (protecting blank
+    standalone repos too), put **comprehension first** (plain annotated essays
+    beat flowcharts for explanations; synced public data beats sparse manual
+    tables; exploded views only where spatial structure genuinely wins), require
+    **one shared model across all views** (no unrelated standalone charts), and
+    verify material depth before layout polish.
+  - Compare your `AGENTS.md` and `ARCHITECTURE.md` Section 1 against the
+    printed starter templates to merge the updated pre-code perspective wording
+    and differentiation/leverage slots.
 
 - **2026.11.7**
   - Added the portable, self-contained

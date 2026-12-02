@@ -746,3 +746,42 @@ quote = '''
 
 同意，但请保障语言平实。我看了一下看起来好像不冲突，你想一个名字吧
 '''
+
+[[sources]]
+id = "SRC-046"
+date = "2026-12-01"
+status = "active"
+context = "Owner field-test feedback right after shipping the information-architecture skill (ADR-011) in both an existing knowledge repo and a fresh empty repo: agents jumped into building flowcharts/unrelated charts/manual weak wheels instead of prioritizing plain comprehension, checking whether existing solutions already solve the need, surveying strong open-source/commercial/mainstream/niche products to reverse-engineer user needs and positioning, defining differentiation without weak spots, and using leverage (saving 100% of build cost when an existing product already solves the need)."
+quote = '''
+我用了一下这个 skill，然后发现它的效果没那么好。为什么呢？
+
+我们在讨论过程中有很多约束，是我反复强调的，或者说我只说过一次，就不需要再指出的。比如，如果这一套信息 在别处有更好的，就不要再自己维护，如果这个做法是在重复造轮子，那就不要造；要理解自己的差异性又同时不要创造短板……
+
+当然，我不知道这些方向性的思考或者把关性的决策应该是放在什么地方，它们设计到产品对自身的定位，对自己“做什么”与“不做什么”的思考，以及对杠杆的把握。
+
+是的 , "杠杆"也是一个很重要的因素，在template-project 中我认为自己也强调过很多次，要把握和利用杠杆。
+
+同意，但还有一个点补充：就是在理解需求的时候先判断需求——大部分需求可能早就有人提过，也早就有人解决或给出workaround，找到它们的方案会比我们从头思考 更具备杠杆
+
+和你描述的忘了易理解、自己先搓轮子、不做充分调研是一样的，只是更过分（因为它是从空项目初始化，连项目纪律也没有）
+
+从来不 找相关领域的比较好的产品直接 “打个样”，或者说“充分市场调研”，举个例子，我想做一个投资的roadmap，逻辑上应该先多次不同方向和角度的deep research 理解全景，然后需求调研看看别人对这个场景常见的需求，然后找找解决或回应那些需求的做得比较好的产品，接着找到几个不同的开源的、闭源的、小众的、大众的产品，再反向回来分析它们是如何思考和定义用户需求的，如何找自己的定位的，如何营造或思考自己的壁垒的，比如trading view 比如 dapanyuntu，比如趋势动物。再学习、借鉴和思考自己这个项目的定位。甚至，说难听点，如果市场调研找到了足够好的产品，那直接立省100%，不用造和抄了。
+'''
+
+[[sources]]
+id = "SRC-047"
+date = "2026-12-01"
+status = "active"
+context = "Owner follow-up adding explicit requirement translation before execution (turning vague requests into goal, boundary, constraints, direction, and phased actionable/open problems), choosing to package an on-demand problem-framing skill alongside lightweight top-level rules, raising how to handle owners who do not yet know what they want or say 'I want all of them', and articulating experience-guided coarse-to-fine exploration with generalizing summaries to counter models' bias toward premature convergence and endless random tweaks on negative feedback."
+quote = '''
+还有一个点：在做需求前，先理解需求，项目目前有理解需求的相关部分吗？比如说：当我说想要一个投资组合的roadmap的时候，我想要的是什么？你得把一个模糊的拆成多个分类多个阶段的可执行/待解决的问题 的时候，才能去实打实地干活。 或者，我们讲的简单一些，如何把一个需求翻译成 目标、边界、约束、方向
+
+方案 B：在方案 A 的基础上，再单独封装一个按需 Skill（如 problem-framing）
+我偏好这个，但还有一个问题：其实，有些时候用户自己也不知道自己想要什么？或者，当你抛出一个问题的时候，用户会说：我都想要。 怎么办
+
+你提到了一个很好的点，这同时会反向揭示了模型的一个偏好：它倾向于快速收敛而非有目的地充分探索。我举个例子：如果我现在是一个否定性需求，我说“这个配色不好”，现在的AI常见的做法是，换一个，换两个，让我做无穷无尽的选择，更有甚者直接不给我做选择题直接让我告诉我我想要什么，这只是逻辑上可能到达最优解，但可能的是因为我未能感觉到恰当的确定性而放弃或妥协或生气。正向的做法是：类似蒙特卡罗但是更克制，用“经验”（业界的相关good practice，比如配色方案或者那些优雅设计，甚至不局限于什么白皮书或者标准或best practice）来模拟整个解空间的方向，然后给我几个有限选择，比如不同的组件*场景下的不同配色方案，good or bad，然后用一个或一组更强的描述来概括我的选择，接下来继续蒙特卡罗，继续概括，直到筛选出我的几个或几组选择或方向。
+
+也不限于3-5组吧，这个完全取决于问题的复杂度。以及，我需要你再回顾一下整个会话，看看我们现在的方向对不对
+
+同意
+'''

@@ -7,10 +7,14 @@ stage: prototype
 
 # Architecture Overview
 
-## 1. Purpose, Core Promises & Out-of-Scope Boundaries
+## 1. Purpose, Differentiation, Leverage & Out-of-Scope Boundaries
 
 State directly who uses this system, what measurable outcome it delivers, and
-which responsibilities stay outside its boundary.
+which responsibilities stay outside its boundary:
+
+- **Differentiation**: What this system does meaningfully better than existing alternatives (and why it is worth building rather than using an existing tool directly).
+- **Reused external leverage**: Existing products, open-source libraries, public datasets, or authoritative references we reuse, sync, or link instead of rebuilding weaker copies (keeping supporting areas free of obvious weak spots).
+- **Explicit non-goals**: Work this system deliberately refuses to build or maintain.
 
 ### Health Constraints
 

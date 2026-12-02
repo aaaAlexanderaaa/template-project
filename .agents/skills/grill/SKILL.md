@@ -23,8 +23,10 @@ description: Challenge project direction, architecture, boundaries, UX, or Goodh
    - In holistic reviews, inspect judgments with open expectation violations
      first and consider removing or simplifying rules before proposing additions.
    - Audit whether the repo centers on real operational logic, state ownership,
-     hard constraints, forbidden couplings, downstream transfer fidelity, and
-     plain unfamiliar-reader comprehension.
+     hard constraints, forbidden couplings, downstream transfer fidelity,
+     high-leverage reuse (never hand-maintaining weaker copies of existing
+     products, public datasets, or external authorities, while avoiding obvious
+     weak spots in supporting areas), and plain unfamiliar-reader comprehension.
 4. When running Independent Review, spawn fresh subagent context(s) **withholding
    author rationales**, use an **open-ended holistic mandate** (never a narrow
    code checklist), cover holistic architecture/consistency/transfer plus

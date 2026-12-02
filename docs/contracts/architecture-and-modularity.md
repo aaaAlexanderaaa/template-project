@@ -14,12 +14,15 @@ inspect its structure and runtime behavior without reverse-engineering source
 files. Every system or module architecture description must answer five
 concrete parts:
 
-1. **Positioning, Promises & Non-Goals (`ARCHITECTURE.md`)**: Who the system
-   serves, what outcome it guarantees, and which work sits outside its boundary.
-   A stated promise also implies what the module does not promise: occasional
-   light help outside its core role must never turn it into a catch-all, and
-   most of a module's content and maintenance effort stays centered on its main
-   goal and promise.
+1. **Positioning, Differentiation, Leverage & Non-Goals (`ARCHITECTURE.md`)**:
+   Who the system serves, what outcome it guarantees, how it differs from strong
+   existing alternatives, which external tools, public datasets, or primary
+   authorities it reuses or links directly instead of maintaining weaker copies,
+   and which work sits outside its boundary (while ensuring supporting views do
+   not become glaring weak spots). A stated promise also implies what the module
+   does not promise: occasional light help outside its core role must never turn
+   it into a catch-all, and most of a module's content and maintenance effort
+   stays centered on its main goal and promise.
 2. **End-to-End Runtime / Control Logic & Failure Paths**: How requests, state
    transitions, or governance gates run from trigger to completion, including
    failure handling and closed feedback loops (expressed as `mermaid` flowcharts

@@ -194,3 +194,14 @@ specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "disc
 decisions = ["ADR-011"]
 sources = ["SRC-045"]
 selected_option = "Keep information-organization.md lean as the everyday baseline and ship portable, self-contained .agents/skills/information-architecture/SKILL.md via init/--sync"
+
+[[tasks]]
+id = "T-215"
+milestone = "M-DIS-02"
+title = "Add portable problem-framing skill (goal/boundary/constraints/direction translation, experience-guided coarse-to-fine exploration with generalizing summaries, and sequencing vs. conflict split), add prior-art/differentiation/leverage gates across top-level governance, ARCHITECTURE templates, and grill, and re-anchor information-architecture around prior art, leverage, comprehension first, and shared-model unity"
+state = "ready_for_check"
+human_check = "pending"
+specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "perspective.server"]
+decisions = ["ADR-012"]
+sources = ["SRC-046", "SRC-047"]
+selected_option = "Option B: add concise requirement-translation & prior-art/leverage gates in top-level governance/ARCHITECTURE/grill, ship portable self-contained problem-framing/SKILL.md via init/--sync, and re-anchor information-architecture/SKILL.md"

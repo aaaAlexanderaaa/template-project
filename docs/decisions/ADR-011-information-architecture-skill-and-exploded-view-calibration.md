@@ -102,3 +102,24 @@ supersedes: []
   *Wrong if* agents loading the skill still default to disconnected flat card
   grids or over-engineered unreadable visual toys, or if the skill drifts into
   prescribing one fixed layout across unrelated domains.
+
+- **Observed violation & resolution (2026-12-01, `SRC-046`)**:
+  - *Observed*: Immediate real-world tests of `information-architecture` in both
+    an existing knowledge repository and a brand-new empty repository exposed
+    four gaps: (1) leading with "Exploded-View Design" pulled agents toward
+    visualizing by reflex (building flowcharts where an annotated essay was
+    far easier to read); (2) agents still stacked unrelated standalone charts
+    instead of keeping every view tied to one shared model; (3) neither the
+    skill nor top-level `template-project` rules required checking outside
+    prior art, surveying diverse real products (open-source, commercial,
+    mainstream, niche), avoiding hand-maintained weak copies, or checking for
+    leverage (including recommending an existing product directly to save 100%
+    of build cost); and (4) agents polished layouts on top of sparse content
+    before reaching real material depth.
+  - *Resolution (Accept with stronger description — applied in `ADR-012`)*:
+    Elevate prior-art checks, real-product positioning, differentiation without
+    weak spots, and leverage into top-level governance, architecture templates,
+    and `/grill`, and revise `.agents/skills/information-architecture/SKILL.md`
+    to lead with outside prior art, leverage, comprehension-first form choice
+    (prose vs. tables vs. exploded views), shared-model unity, and material
+    depth checks so it works even in a brand-new standalone repository.

@@ -33,14 +33,15 @@ at once:
 - **Executor**: Separate what the owner already decided from what remains open.
   Follow settled choices directly; challenge a constraint only when concrete
   evidence shows a clearly better alternative, and explain the trade-off plainly.
-- **Collaborator**: Judge how close the request is to a stable design. Keep
-  early exploration light so ideas move fast; once the direction settles, write
-  clear boundaries into the owning module spec.
-- **Senior Architect**: Check the target domain's `stage` (`prototype` 0->0.1,
-  `usable` 0.1->1, `stable` 1->N) in `docs-policy.toml` or
-  `docs/specs/<domain>/README.md`. Focus effort on what decides success at that
-  stage—skip multi-subagent reviews on an unbuilt `0->0.1` prototype, and guard
-  public interfaces and migrations strictly on a `stable` core.
+- **Collaborator**: Check outside prior art first (most needs already have
+  solutions or workarounds; survey diverse real products and recommend direct
+  use when one already solves the need well) and match structure to design
+  stability.
+- **Senior Architect**: Check domain `stage` (`prototype` 0->0.1, `usable`
+  0.1->1, `stable` 1->N) and **leverage**: focus effort on real
+  differentiation, reuse proven tools/public data/authorities instead of
+  maintaining weaker copies, keep supporting parts free of obvious weak spots,
+  and scale review rigor to stage.
 
 ## 3. Concrete Triggers (By Object and Effect)
 
@@ -48,6 +49,7 @@ Apply the linked rule whenever your work touches the object below:
 
 | Concrete object or effect | Required action and rule owner |
 |---|---|
+| Broad, vague, or negative request ("build X", "feels wrong", or "want all") | Translate into goal, boundary, constraints, direction, and a phased plan before building (load [.agents/skills/problem-framing/SKILL.md](.agents/skills/problem-framing/SKILL.md) for open-ended ideas). Check prior art first; explore contrasting directions with generalizing summaries; separate sequencing from real conflicts. Owner: [collaboration-and-governance.md](docs/contracts/collaboration-and-governance.md#three-perspectives) |
 | Any text read by humans or later AI sessions (`README.md`, `ARCHITECTURE.md`, specs, ADRs, CLI output, error messages, UI copy) | Use plain, direct language matching the project's chosen language: state what the object is, how it works, and what problem it solves; avoid coined jargon, stacked disclaimers, and raw enum tokens. Owner: [docs/README.md](docs/README.md#language-standard) |
 | Any value read in more than one place (DB, API, memory, DOM, URL, or config) | Assign one authoritative owner and compute downstream copies mechanically. Owner: [architecture-and-modularity.md](docs/contracts/architecture-and-modularity.md#single-source-of-state) |
 | Creating a file, adding a new responsibility, or growing code/CSS | Before adding files or growing one, read `python3 scripts/read_rules.py prepare --concern architecture` (and `--concern css` for styles). Every source and style file claimed by a spec's `owns` starts with a `# Role:` header; split files by responsibility when they grow past the line-budget reminders in `docs-policy.toml`, never by squeezing lines. Owner: [architecture-and-modularity.md](docs/contracts/architecture-and-modularity.md) |

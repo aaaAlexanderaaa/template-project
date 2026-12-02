@@ -54,6 +54,7 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                     "docs/guides/grill.md",
                     ".agents/skills/grill/SKILL.md",
                     ".agents/skills/onboard-discipline/SKILL.md",
+                    ".agents/skills/problem-framing/SKILL.md",
                     ".agents/skills/frontend-design-engineering/SKILL.md",
                     ".agents/skills/information-architecture/SKILL.md",
                     "templates/adr.md",
@@ -85,11 +86,20 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                 self.assertTrue("closed-loop" in agents_txt or "闭环" in agents_txt)
                 self.assertTrue("unapproved drafts" in agents_txt or "未批准设计" in agents_txt)
                 self.assertIn("charter.md", agents_txt)
+                self.assertIn("problem-framing/SKILL.md", agents_txt)
                 self.assertIn("information-architecture/SKILL.md", agents_txt)
+                pf_skill_txt = (repo / ".agents" / "skills" / "problem-framing" / "SKILL.md").read_text(encoding="utf-8")
+                self.assertNotIn("template-project", pf_skill_txt)
+                self.assertNotIn("SRC-", pf_skill_txt)
+                self.assertNotIn("ADR-", pf_skill_txt)
+                self.assertIn("Explore Broadly Before Converging", pf_skill_txt)
                 ia_skill_txt = (repo / ".agents" / "skills" / "information-architecture" / "SKILL.md").read_text(encoding="utf-8")
                 self.assertNotIn("template-project", ia_skill_txt)
                 self.assertNotIn("SRC-", ia_skill_txt)
                 self.assertNotIn("ADR-", ia_skill_txt)
+                self.assertIn("Prerequisite Gate: Positioning, Leverage & Depth", ia_skill_txt)
+                self.assertIn("Comprehension First & One Shared Model", ia_skill_txt)
+                self.assertTrue("Differentiation" in arch_txt or "自身差异性" in arch_txt)
                 self.assertIn("task-context", docs_readme_txt)
                 self.assertIn("```mermaid", arch_txt)
                 if lang == "zh":

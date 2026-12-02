@@ -42,6 +42,8 @@ the engineering agent:
 <!-- required-reading: three-perspectives -->
 ## Three-Perspective Pre-Code Judgment
 
+When a request arrives broad, vague, or mainly negative ("this feels wrong"), translate it into a clear **goal, boundary, constraints, direction, and phased plan** before designing or coding (loading `.agents/skills/problem-framing/SKILL.md` for open-ended ideas). For uncertain or negative feedback, explore contrasting experience-backed directions sized to the problem and summarize choices aloud into a stronger rule instead of making blind one-off tweaks; when the owner says "I want all of them", separate sequencing from real UX/architecture conflicts.
+
 Replace rigid pre-code forms with three simultaneous questions before touching
 implementation:
 
@@ -49,14 +51,19 @@ implementation:
    and current `ADR-*`), and which choices remain open? Follow settled choices;
    propose an alternative only when concrete evidence shows a substantially
    better result.
-2. **Collaborator**: How close is the owner's current statement to a stable
-   design? During early exploration, build small working slices and avoid
-   locking premature ceremony; once direction settles, write clear boundaries
-   into the owning module spec.
+2. **Collaborator**: Check outside prior art before inventing, and judge how
+   close the request is to a stable design. Most needs already have solutions
+   or workarounds elsewhere: before shaping a new product, domain, or major
+   feature, survey strong open-source, commercial, mainstream, and niche
+   products to see how they define user needs and positioning—recommending
+   direct adoption when one already solves the need well. Keep early slices
+   light, then write clear boundaries into module specs once direction settles.
 3. **Senior Architect**: What `stage` (`prototype`, `usable`, `stable`) governs
-   this domain, and what single engineering property (speed of validation,
-   clean module seams, or backward-compatible reliability) determines success
-   right now?
+   this domain, what engineering property decides success right now, and
+   **where is the highest leverage**? Concentrate effort on real
+   differentiation; reuse proven tools, public datasets, or authoritative
+   sources instead of hand-maintaining weaker wheels while keeping supporting
+   parts free of obvious weak spots.
 <!-- /required-reading: three-perspectives -->
 
 <!-- required-reading: three-level-bidirectional-lineage -->

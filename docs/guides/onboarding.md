@@ -57,7 +57,7 @@ Learn the engineering discipline from /path/to/template-project:
    `docs/README.md`, `architecture-rules.toml`, `sources.toml`, `work.toml`) plus
    `<template>/docs-policy.toml` rather than `template-project`'s root docs,
    along with `docs/contracts/`, `docs/guides/`,
-   `.agents/skills/{grill,onboard-discipline,frontend-design-engineering,information-architecture}/`
+   `.agents/skills/{grill,onboard-discipline,problem-framing,frontend-design-engineering,information-architecture}/`
    (copying any optional add-on skills under `<template>/.agents/skills/` only
    as needed), `templates/`, and `scripts/`, leaving Day-0 task `specs = []` (in `observed` stage,
    `check_docs.py` reports unresolved task `specs` as advisories rather than

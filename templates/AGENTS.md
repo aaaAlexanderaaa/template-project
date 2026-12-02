@@ -28,18 +28,20 @@ intact as the codebase grows.
 1. **Executor**: Separate settled requirements (`docs/sources.toml`, current
    specs) from open product choices. Follow settled facts; challenge an
    assumption only with concrete evidence.
-2. **Collaborator**: Match structure to design stability. Keep early `0->0.1`
-   exploration lightweight; once behavior settles, write explicit boundaries and
-   trade-offs into the owning spec.
-3. **Senior Architect**: Inspect the domain `stage` (`docs/specs/<domain>/README.md`, default in `docs-policy.toml`). When a
-   non-architect owner gives an informal brief, proactively propose clear
-   runtime logic, single-owner state, error paths, and forbidden couplings in
-   `ARCHITECTURE.md` and specs instead of leaving boundaries vague.
+2. **Collaborator**: Check outside prior art first (survey diverse real
+   products and recommend using an existing tool directly if it already solves
+   the need well), and match structure to design stability.
+3. **Senior Architect**: Inspect domain `stage` (`docs/specs/<domain>/README.md`,
+   default in `docs-policy.toml`) and **leverage**: focus on real
+   differentiation, reuse external tools/public data/authorities instead of
+   maintaining weaker copies, keep supporting parts free of weak spots, and
+   proactively write clear runtime boundaries when given an informal brief.
 
 ## 3. Required Triggers by Object or Effect
 
 | Object or situation | Required action |
 |---|---|
+| Broad, vague, or negative request ("build X", "feels wrong", or "want all") | Translate into goal, boundary, constraints, direction, and a phased plan first (load `.agents/skills/problem-framing/SKILL.md` for open-ended ideas); check prior art, explore contrasting directions with generalizing summaries, and separate sequencing from conflicts (`docs/contracts/collaboration-and-governance.md#three-perspectives`). |
 | Human- or AI-readable text (`README.md`, `ARCHITECTURE.md`, specs, CLI, errors, UI) | State plainly what the object is, how it works, and what problem it solves; avoid coined jargon, conflicting numbering, and stacked disclaimers (`docs/README.md#language-standard`). |
 | Architecture or module description | Cover positioning/non-goals, end-to-end runtime/control flow (`mermaid`), bounded interfaces and forbidden couplings, single-owner state and hard constraints, and entrypoints/checks (`docs/contracts/architecture-and-modularity.md#decomposition-and-ownership`). |
 | Shared value across memory, DB, API, DOM, URL, or config | Assign one authoritative owner and compute derived views mechanically (`docs/contracts/architecture-and-modularity.md#single-source-of-state`). |

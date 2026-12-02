@@ -44,7 +44,13 @@ consider removing or simplifying rules before proposing additions:
    another repo (`project.py init` or `read_rules.py onboard`), do starter
    files preserve core engineering discipline completely without polluting the
    target repo with `template-project`'s internal subsystems?
-5. **Cross-document consistency & proportional ceremony**: Do root agreements,
+5. **Prior art, leverage & differentiation**: Are we rebuilding or
+   hand-maintaining a weaker copy of something already solved better elsewhere
+   (an existing product, public dataset, or authoritative explainer)? Did the
+   team survey real open-source, commercial, mainstream, and niche products
+   before locking direction, focus effort on real differentiation, and avoid
+   leaving obvious weak spots in supporting areas?
+6. **Cross-document consistency & proportional ceremony**: Do root agreements,
    contracts, guides, skills, templates, and scripts agree on definitions and
    authority boundaries without busywork?
 
