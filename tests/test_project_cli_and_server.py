@@ -92,7 +92,7 @@ class ProjectCliAndServerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp)
             proc = subprocess.run(
-                [sys.executable, str(SCRIPTS_DIR / "project.py"), "--root", str(target), "init", "--name", "Demo Service"],
+                [sys.executable, str(SCRIPTS_DIR / "project.py"), "--root", str(target), "init", "--name", "Demo Service", "--full", "--self-contained"],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -190,7 +190,7 @@ class ProjectCliAndServerTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as zh_tmp:
                 zh_dir = Path(zh_tmp)
                 zh_init = subprocess.run(
-                    [sys.executable, str(SCRIPTS_DIR / "project.py"), "init", "--target", str(zh_dir), "--name", "中文服务", "--lang", "zh"],
+                    [sys.executable, str(SCRIPTS_DIR / "project.py"), "init", "--target", str(zh_dir), "--name", "中文服务", "--lang", "zh", "--full", "--self-contained"],
                     capture_output=True,
                     text=True,
                     check=True,
@@ -216,7 +216,7 @@ class ProjectCliAndServerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             subprocess.run(
-                [sys.executable, str(SCRIPTS_DIR / "project.py"), "--root", str(root), "init", "--name", "Web Perspective Repo"],
+                [sys.executable, str(SCRIPTS_DIR / "project.py"), "--root", str(root), "init", "--name", "Web Perspective Repo", "--full"],
                 check=True,
                 capture_output=True,
             )
@@ -358,7 +358,7 @@ class ProjectCliAndServerTests(unittest.TestCase):
             (repo1 / "scripts" / "deploy.py").write_text("# Role: Deploy helper.\ndef deploy(): return 0\n", encoding="utf-8")
             (repo1 / "manage.py").write_text("# Role: Management runner.\ndef run(): return 0\n", encoding="utf-8")
             res1 = subprocess.run(
-                [sys.executable, str(SCRIPTS_DIR / "project.py"), "init", "--target", str(repo1), "--name", "后端服务", "--lang", "zh", "--stage", "usable"],
+                [sys.executable, str(SCRIPTS_DIR / "project.py"), "init", "--target", str(repo1), "--name", "后端服务", "--lang", "zh", "--stage", "usable", "--full", "--self-contained"],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(res1.returncode, 0, res1.stdout + res1.stderr)
@@ -471,6 +471,143 @@ class ProjectCliAndServerTests(unittest.TestCase):
             self.assertFalse((nospec / "docs" / "specs" / "example").exists())
             self.assertFalse((nospec / "src" / "example").exists())
             self.assertFalse((nospec / "tests" / "test_smoke.py").exists())
+            self.assertFalse((nospec / "scripts" / "projectlib").exists())
+
+    def test_minimal_default_init_growth_pruning_and_external_tools(self) -> None:
+        # 1. Default init (EN & ZH): minimal files only, zero vendored scripts/contracts/skills, external --root checks pass
+        for lang, name in (("en", "Tiny Tool"), ("zh", "小工具")):
+            with tempfile.TemporaryDirectory() as tmp:
+                repo = Path(tmp)
+                res = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(repo), "--name", name, "--lang", lang],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+                self.assertTrue((repo / "AGENTS.md").is_file())
+                self.assertTrue((repo / "docs-policy.toml").is_file())
+                self.assertTrue((repo / "README.md").is_file())
+                for absent in ("scripts", "docs", "templates", ".agents", "ARCHITECTURE.md", "architecture-rules.toml", "src", "tests"):
+                    self.assertFalse((repo / absent).exists(), f"Default minimal init must not create {absent}")
+                policy_txt = (repo / "docs-policy.toml").read_text(encoding="utf-8")
+                self.assertNotIn("[adoption]", policy_txt)
+                self.assertIn(f'language = "{lang}"', policy_txt)
+
+                # Root single-file script is auto-detected by external --root status/check
+                (repo / "tool.py").write_text("def run():\n    return 1\n", encoding="utf-8")
+                chk = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "check_docs.py"), "--root", str(repo), "--strict"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
+                st = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "--root", str(repo), "status", "--json"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                st_data = json.loads(st.stdout)
+                self.assertEqual(st_data["project"]["name"], name)
+                self.assertGreaterEqual(st_data["project"]["total_loc"], 2)
+
+                # 2. Grow cleanly into --full (upgrades unmodified minimal AGENTS & policy, keeps scripts external)
+                grow = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(repo), "--name", name, "--lang", lang, "--stage", "usable", "--full"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(grow.returncode, 0, grow.stdout + grow.stderr)
+                self.assertTrue((repo / "ARCHITECTURE.md").is_file())
+                self.assertTrue((repo / "docs" / "sources.toml").is_file())
+                self.assertFalse((repo / "scripts").exists())
+                agents_full = (repo / "AGENTS.md").read_text(encoding="utf-8")
+                self.assertIn("docs/sources.toml", agents_full)
+
+                # Add a module spec -> ownership & Role header enforcement activates automatically
+                (repo / "docs" / "specs" / "core").mkdir(parents=True, exist_ok=True)
+                (repo / "docs" / "specs" / "core" / "tool.md").write_text(
+                    '---\nid: core.tool\ndomain: core\nstage: usable\nowns: ["tool.py"]\npromise: Runs cleanly.\n---\n# 核心工具\n\n运行说明。\n',
+                    encoding="utf-8",
+                )
+                (repo / "docs-policy.toml").write_text(
+                    (repo / "docs-policy.toml").read_text(encoding="utf-8").replace('stage = "observed"', 'stage = "adopted"'),
+                    encoding="utf-8",
+                )
+                chk_missing_role = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "check_docs.py"), "--root", str(repo)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(chk_missing_role.returncode, 0)
+                self.assertIn("missing_role_header", chk_missing_role.stdout)
+
+                # 3. Simplify back: remove docs/specs and [adoption] -> external --root check passes again cleanly
+                shutil.rmtree(repo / "docs" / "specs")
+                simplified_pol = re.sub(r"(?ms)^\[adoption\].*?(?=^\[|\Z)", "", (repo / "docs-policy.toml").read_text(encoding="utf-8"))
+                (repo / "docs-policy.toml").write_text(simplified_pol, encoding="utf-8")
+                chk_back = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "check_docs.py"), "--root", str(repo)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(chk_back.returncode, 0, chk_back.stdout + chk_back.stderr)
+
+        # 4. Un-vendoring a self-contained repo + --sync does not re-inject scripts; non-UI repo skips frontend assets; --skills opt-in works
+        with tempfile.TemporaryDirectory() as tmp2:
+            cli_repo = Path(tmp2)
+            (cli_repo / "app").mkdir()
+            (cli_repo / "app" / "main.py").write_text("# Role: CLI entrypoint.\nprint(1)\n", encoding="utf-8")
+            sc = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(cli_repo), "--name", "Headless CLI", "--full", "--self-contained"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(sc.returncode, 0, sc.stdout + sc.stderr)
+            self.assertTrue((cli_repo / "scripts" / "projectlib").is_dir())
+            self.assertTrue((cli_repo / ".agents" / "skills" / "grill" / "SKILL.md").is_file())
+            self.assertFalse((cli_repo / ".agents" / "skills" / "frontend-design-engineering" / "SKILL.md").exists())
+            self.assertFalse((cli_repo / "templates" / "design-system.md").exists())
+            self.assertFalse((cli_repo / "templates" / "surface-spec.md").exists())
+
+            # Remove vendored scripts/contracts to switch back to external --root tooling; --sync respects the pruning
+            shutil.rmtree(cli_repo / "scripts")
+            shutil.rmtree(cli_repo / "docs" / "contracts")
+            (cli_repo / "docs-policy.toml").write_text(
+                re.sub(r'discipline_version\s*=\s*"[^"]+"', 'discipline_version = "2026.11.1"', (cli_repo / "docs-policy.toml").read_text(encoding="utf-8")),
+                encoding="utf-8",
+            )
+            res_sync = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(cli_repo), "--sync"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_sync.returncode, 0, res_sync.stdout + res_sync.stderr)
+            self.assertIn("external --root tools", res_sync.stdout)
+            self.assertIn("release-notes.md", res_sync.stdout)
+            self.assertFalse((cli_repo / "scripts").exists())
+            self.assertFalse((cli_repo / "docs" / "contracts").exists())
+
+        with tempfile.TemporaryDirectory() as tmp3:
+            opt_repo = Path(tmp3)
+            res_sk = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(opt_repo), "--name", "Skill Pick", "--skills", "grill,deep-research"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_sk.returncode, 0, res_sk.stdout + res_sk.stderr)
+            self.assertTrue((opt_repo / ".agents" / "skills" / "grill" / "SKILL.md").is_file())
+            self.assertTrue((opt_repo / ".agents" / "skills" / "deep-research" / "SKILL.md").is_file())
+            self.assertFalse((opt_repo / ".agents" / "skills" / "frontend-design-engineering").exists())
+            self.assertFalse((opt_repo / "scripts").exists())
 
 
 if __name__ == "__main__":

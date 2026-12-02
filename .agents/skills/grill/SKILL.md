@@ -21,7 +21,10 @@ description: Challenge project direction, architecture, boundaries, UX, or Goodh
      for owner approval—while owning single-answer specialist UX and engineering
      judgments directly rather than turning them into fake quizzes.
    - In holistic reviews, inspect judgments with open expectation violations
-     first and consider removing or simplifying rules before proposing additions.
+     first, consider removing or simplifying rules before proposing additions,
+     and flag superseded early trade-offs, retired quotes, obsolete specs, or
+     unused governance files that should leave active paths (with full history
+     preserved in `git`).
    - Audit whether the repo centers on real operational logic, state ownership,
      hard constraints, forbidden couplings, downstream transfer fidelity,
      high-leverage reuse (never hand-maintaining weaker copies of existing

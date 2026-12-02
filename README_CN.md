@@ -24,13 +24,18 @@
 ### 1. 基于本模板新建产品仓库
 
 ```bash
+# 默认精简起步（只落 AGENTS.md + 极简 docs-policy.toml，脚本外置通过 --root 调用）：
 python3 scripts/project.py init --target /path/to/new-repo --name "我的项目" --lang zh
+# 需要多模块完整骨架加 --full；仅在独立 CI 需要仓内脚本时加 --self-contained：
+python3 scripts/project.py init --target /path/to/new-repo --name "我的项目" --lang zh --full --self-contained
 ```
 
 ### 2. 为现有仓库接入或升级工程纪律
 
 ```bash
 python3 scripts/read_rules.py onboard --target /path/to/existing-repo
+# 无需往目标仓复制脚本，直接从外部校验：
+python3 scripts/check_docs.py --root /path/to/existing-repo
 # 已接入的仓库升级到新版本：
 python3 scripts/project.py init --target /path/to/existing-repo --sync
 ```

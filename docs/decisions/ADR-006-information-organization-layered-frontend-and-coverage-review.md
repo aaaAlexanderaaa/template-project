@@ -4,7 +4,6 @@ kind: decision
 status: current
 title: "Add an information-organization contract, layer frontend rules from principles to references, and extend independent review for coverage and currency"
 sources:
-  - SRC-022
   - SRC-024
   - SRC-025
 affects:

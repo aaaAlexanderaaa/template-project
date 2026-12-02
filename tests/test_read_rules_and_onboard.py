@@ -88,6 +88,17 @@ class ReadRulesAndOnboardTests(unittest.TestCase):
                 info_exist["required_reading_before_judgment"],
             )
 
+        # 2b. Compact small repo without UI recommends minimal start with lean required reading
+        with tempfile.TemporaryDirectory() as small_dir:
+            sp = Path(small_dir)
+            (sp / "cli.py").write_text("print('hi')\n", encoding="utf-8")
+            res_small = self._run_cli("onboard", "--target", small_dir, "--json")
+            self.assertEqual(res_small.returncode, 0, res_small.stderr)
+            info_small = json.loads(res_small.stdout)
+            self.assertIn("minimal start", info_small["recommended_adoption_path"])
+            self.assertEqual(len(info_small["required_reading_before_judgment"]), 3)
+            self.assertFalse(info_small["has_local_scripts"])
+
         # 3. Already-adopted repo on an older discipline_version
         with tempfile.TemporaryDirectory() as old_adopted_dir:
             p = Path(old_adopted_dir)
@@ -122,7 +133,7 @@ class ReadRulesAndOnboardTests(unittest.TestCase):
                 encoding="utf-8",
             )
             init_proc = subprocess.run(
-                [sys.executable, str(ROOT / "scripts" / "project.py"), "init", "--target", str(repo), "--name", "Existing Billing", "--lang", "en", "--stage", "usable"],
+                [sys.executable, str(ROOT / "scripts" / "project.py"), "init", "--target", str(repo), "--name", "Existing Billing", "--lang", "en", "--stage", "usable", "--full", "--self-contained"],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,

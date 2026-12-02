@@ -20,8 +20,8 @@ intact as the codebase grows.
 4. **Stage- and mode-matched verification**: Run real end-to-end checks scaled to
    the target domain `stage` (`prototype` 0->0.1, `usable` 0.1->1, `stable` 1->N)
    and `[collaboration]` mode (`interactive` vs `unattended` bounded by `templates/charter.md`).
-5. **Lineage sync**: Keep `docs/sources.toml`, `docs/decisions/`, `docs/design/`,
-   `docs/specs/`, and `docs/work.toml` synchronized when scope or design changes.
+5. **Lineage sync & active-doc hygiene**: Keep `docs/sources.toml`, `docs/decisions/`, `docs/design/`,
+   `docs/specs/`, and `docs/work.toml` synchronized when scope or design changes, and clear superseded early trade-offs or obsolete specs out of active paths (leaving full history to `git`).
 
 ## 2. Three-Perspective Check & Proactive Engineering Before Coding
 
@@ -52,7 +52,7 @@ intact as the codebase grows.
 | Substantive owner quote, trade-off, or direction change | Read `python3 scripts/read_rules.py prepare --concern governance --concern lineage`. Own specialist engineering judgments directly; when escalating a genuine direction trade-off, show current context and plain business/product trade-offs rather than fake technical multiple-choice. Record the owner's exact words in `docs/sources.toml`; a quote behind a cross-module decision goes only into that ADR's `sources` with `affects`, never copied into module specs (`check_docs.py` reports copies). |
 | Task execution, review cadence, or unattended mode | Read `python3 scripts/read_rules.py prepare --concern verification`. Finish authorized tasks with real verification scaled to the domain `stage` and `[collaboration]` mode (`unattended` stays inside `templates/charter.md`); the owner decides when to run `/grill`, and agents only remind. |
 | Independent review or verification | Load `.agents/skills/grill/SKILL.md` and read `python3 scripts/read_rules.py prepare --concern review`. Reviewers work in a fresh context without the author's explanations and report findings; the owner decides status. |
-| Discipline onboarding or version sync | Read `python3 scripts/read_rules.py prepare --concern onboarding`. Upgrade with `python3 <template>/scripts/project.py init --target . --sync`, then apply the release notes for newer versions in `docs/contracts/adoption-and-synchronization.md`. Project-owned files stay intact. |
+| Discipline onboarding or version sync | Read `python3 scripts/read_rules.py prepare --concern onboarding` (or pass `--root .` from `<template>/scripts/` when scripts stay external). Upgrade with `python3 <template>/scripts/project.py init --target . --sync`, then apply newer entries in `docs/guides/release-notes.md`. Project-owned files stay intact. |
 
 ## 4. Direct Prohibitions Against Corner-Cutting
 
@@ -67,6 +67,8 @@ intact as the codebase grows.
   end-to-end unless blocked on a real product decision.
 
 ## 5. Single-Source Commands & Identity Guard
+
+When `scripts/` is kept external (default), run the same commands from `<template-project>/scripts/... --root .`:
 
 - Inspect file/module context before editing: `python3 scripts/project.py context <path-or-id>`
 - Inspect roadmap, directory layout, and blockers: `python3 scripts/project.py status` (`python3 scripts/project.py serve` shows the same information as a local web page)

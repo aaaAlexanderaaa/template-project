@@ -1,8 +1,9 @@
 ---
 id: ADR-005
 kind: decision
-status: current
-title: "Adopt five-standard calm-platter Frontend Design Specification and rebuild Perspective Web UI"
+status: superseded
+superseded_by: ADR-010
+title: "Adopt five-standard calm-platter Frontend Design Specification and rebuild Perspective Web UI (superseded by ADR-010)"
 sources:
   - SRC-019
   - SRC-020

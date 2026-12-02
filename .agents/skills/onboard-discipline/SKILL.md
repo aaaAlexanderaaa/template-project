@@ -6,15 +6,22 @@ description: Inventory a new or existing repository, compare its facts against t
 # Onboard Discipline Skill
 
 1. Run `python3 scripts/read_rules.py onboard --target <target-path>` to inspect
-   existing instructions, Git state, directory layout, LOC, oversized files, and
-   `discipline_version`.
-2. Read `AGENTS.md`, `docs/README.md`, [docs/contracts/adoption-and-synchronization.md](../../../docs/contracts/adoption-and-synchronization.md),
-   and [docs/guides/onboarding.md](../../../docs/guides/onboarding.md) plus any
-   domain contract triggered by the target repository's files.
-3. Classify every contract rule against concrete target facts (*covered*,
-   *adopt*, or *not applicable with concrete fact*), and select the appropriate
-   path (`Path A` new prototype, `Path B` existing codebase starting at
-   `stage = "observed"`, or `Path C` incremental version sync).
+   existing instructions, Git state, directory layout, LOC, UI/CSS files,
+   oversized files, vendored scripts, and `discipline_version`.
+2. Read the required contracts listed by `onboard` (always `AGENTS.md`,
+   `docs/README.md`, [adoption-and-synchronization.md](../../../docs/contracts/adoption-and-synchronization.md),
+   and [onboarding.md](../../../docs/guides/onboarding.md), plus any domain
+   contract triggered by the target repository's real complexity or files).
+3. Classify applicable practices against concrete target facts (*covered*,
+   *adopt*, or *not applicable with concrete fact*), and choose the matching
+   footprint:
+   - Default minimal start (`project.py init`: minimal `AGENTS.md` +
+     `docs-policy.toml`, keeping `scripts/` external via `--root`);
+   - Multi-module docs (`--full`, starting at `stage = "observed"` on existing
+     codebases);
+   - Standalone CI vendoring (`--self-contained`, plus `--skills` if needed); or
+   - Incremental sync (`--sync`, respecting external vs. vendored scripts and
+     applying [release-notes.md](../../../docs/guides/release-notes.md)).
 4. Persist settled applicability decisions to disk in the target repository
-   (asking first before copying governance scripts into a non-empty repo or
-   enabling blocking CI gates).
+   (asking first before vendoring scripts, enabling blocking CI gates, or
+   editing product code).

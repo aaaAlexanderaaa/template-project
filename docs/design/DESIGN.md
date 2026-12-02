@@ -6,11 +6,11 @@ authority: normative
 
 # `template-project` — Local Web Overview Design System (`DESIGN.md`)
 
-This file owns the visual direction, spatial interaction model, device ergonomics, and semantic tokens for `template-project`'s local Project Overview workbench (`scripts/projectlib/web/`), grounded in owner direction `SRC-022`, `SRC-038`, and `SRC-040` (`ADR-005`, `ADR-010`). Downstream repositories adopting `template-project` establish their own `docs/design/DESIGN.md` from `templates/design-system.md` rather than inheriting this product-specific system as a global rule.
+This file owns the visual direction, spatial interaction model, device ergonomics, and semantic tokens for `template-project`'s local Project Overview workbench (`scripts/projectlib/web/`), grounded in owner direction `SRC-038` and `SRC-040` (`ADR-010`, superseding `ADR-005`). Downstream repositories adopting `template-project` establish their own `docs/design/DESIGN.md` from `templates/design-system.md` rather than inheriting this product-specific system as a global rule.
 
 ## 1. Approval Status, Audience & Device Context
 
-- **Approval status & sources**: `approved` — overall 4-view desktop workbench direction approved by the owner in `SRC-022` (`ADR-005`); specialist UX & frontend engineering refinements (master-detail inspection, newcomer-first overview hierarchy, inline proportional encodings, URL-synced state, and WCAG/viewport/screenshot verification) applied directly by the agent under `ADR-010` and `SRC-040` (subject to owner visual review of rendered screenshots).
+- **Approval status & sources**: `approved` — overall 4-view desktop workbench direction initially built under `ADR-005` (now superseded) and made domain-neutral with specialist UX & frontend engineering refinements (master-detail inspection, newcomer-first overview hierarchy, inline proportional encodings, URL-synced state, and WCAG/viewport/screenshot verification) applied directly by the agent under `ADR-010`, `SRC-038`, and `SRC-040` (subject to owner visual review of rendered screenshots).
 - **Primary users & usage cadence**:
   1. **Unfamiliar visitors** opening the repository overview to grasp within 30 seconds what the system does, how its runtime/governance loop works, and how domains and folders divide responsibility.
   2. **Project owners & reviewers** scanning module health, stepping through tasks and verbatim lineage (`SRC-*` -> `ADR-*` -> modules -> tasks), reading full specs with contextual notes, and approving or resolving blockers.

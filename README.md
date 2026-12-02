@@ -24,15 +24,20 @@ Task state is kept only in [docs/work.toml](docs/work.toml), so this README does
 ### Start a new project from this template
 
 ```bash
+# Default minimal start (AGENTS.md + minimal docs-policy.toml; scripts stay external via --root):
 python3 scripts/project.py init --target /path/to/new-repo --name "My Product" --lang en
 # Or initialize with Chinese starter docs:
 python3 scripts/project.py init --target /path/to/new-repo --name "我的项目" --lang zh
+# Add --full for multi-module docs, and --self-contained only if standalone CI needs vendored scripts:
+python3 scripts/project.py init --target /path/to/new-repo --name "My Product" --full --self-contained
 ```
 
 ### Adopt or upgrade engineering discipline in an existing repository
 
 ```bash
 python3 scripts/read_rules.py onboard --target /path/to/existing-repo
+# Run checks from template-project without copying scripts into the target repo:
+python3 scripts/check_docs.py --root /path/to/existing-repo
 # Upgrade a repository that already uses the discipline:
 python3 scripts/project.py init --target /path/to/existing-repo --sync
 ```

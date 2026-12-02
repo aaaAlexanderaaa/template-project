@@ -8,7 +8,7 @@
 2. **统一用语与唯一真源**：每个核心概念只用一个名字，每项状态值、阈值或对外承诺只保留一个唯一权威源文件。
 3. **先用平实直接的中文、写清边界与拆分样式**：本项目的文档、规格、决策记录、产品自身命令行输出与报错文案（遵循 `docs/README.md#language-standard`）直接说明对象是什么、怎么工作、解决什么问题（模板配套的 `scripts/*.py` 仓库检查工具提供中文状态概览与开发者诊断提示）；模块规格 `owns` 认领的每个源码与样式文件开头都写 `# Role:` 职责头注释；样式按底层变量与组件目录隔离。
 4. **按成熟度与协作模式分级的真实验收**：根据域阶段（`prototype` 0->0.1、`usable` 0.1->1、`stable` 1->N）及 `docs-policy.toml` 中的 `[collaboration]` 模式（`interactive` 交互或受 `templates/charter.md` 约束的 `unattended` 无人值守）执行端到端验证。
-5. **需求—决策—任务同步**：需求或方向变化时同步更新 `docs/sources.toml`、`docs/decisions/`、`docs/design/`、`docs/specs/` 与 `docs/work.toml`。
+5. **需求—决策—任务同步与活跃文档清理**：需求或方向变化时同步更新 `docs/sources.toml`、`docs/decisions/`、`docs/design/`、`docs/specs/` 与 `docs/work.toml`；已经被新方案取代的早期取舍和废弃规格及时清出活跃目录，历史细节留给 `git`。
 
 ## 2. 写代码前的三视角判断与主动补全
 
@@ -31,7 +31,7 @@
 | 影响项目方向的新要求、权衡决策或变更 | 先运行 `python3 scripts/read_rules.py prepare --concern governance --concern lineage`。专业工程判断由 Agent 直接承担；确需请示方向取舍时先交代现状并用人话讲清真实业务得失，不把技术细节包装成假选择题。把负责人原话写入 `docs/sources.toml`；支撑跨模块决策的原话只写进该 ADR 的 `sources` 并填好 `affects`，不要再抄进模块规格（`check_docs.py` 会报出重复）。 |
 | 任务执行、审查节奏或无人值守模式 | 先运行 `python3 scripts/read_rules.py prepare --concern verification`。完整交付并按领域阶段和 `[collaboration]` 模式做真实验证（`unattended` 不越出 `templates/charter.md`）；何时做 `/grill` 由负责人决定，agent 只提醒。 |
 | 独立评审与整体验收 | 加载 `.agents/skills/grill/SKILL.md`，并运行 `python3 scripts/read_rules.py prepare --concern review`。评审方在没看过作者解释的全新上下文中工作，只报告发现，状态由负责人决定。 |
-| 纪律接入或版本同步升级 | 先运行 `python3 scripts/read_rules.py prepare --concern onboarding`。升级用 `python3 <模板路径>/scripts/project.py init --target . --sync`，再按 `docs/contracts/adoption-and-synchronization.md` 里比当前版本新的升级说明处理。本仓库自有文件保持不动。 |
+| 纪律接入或版本同步升级 | 先运行 `python3 scripts/read_rules.py prepare --concern onboarding`（脚本外置时从 `<模板路径>/scripts/` 传 `--root .`）。升级用 `python3 <模板路径>/scripts/project.py init --target . --sync`，再按 `docs/guides/release-notes.md` 里比当前版本新的升级说明处理。本仓库自有文件保持不动。 |
 
 ## 4. 防偷懒与防失真红线
 
@@ -41,6 +41,8 @@
 - **已授权任务一次交付到位**：完整完成实现、集成与校验，不半途甩出待办清单让负责人收尾。
 
 ## 5. 常用导航、身份确认与校验命令
+
+如果本仓库未内置 `scripts/`（默认外置模式），直接从 `<模板路径>/scripts/... --root .` 运行以下同类命令：
 
 - 修改不熟悉文件前加载上下文：`python3 scripts/project.py context <路径或编号>`
 - 查看项目状态、目录分工与阻塞项：`python3 scripts/project.py status`（`python3 scripts/project.py serve` 以本地网页显示同样的信息）

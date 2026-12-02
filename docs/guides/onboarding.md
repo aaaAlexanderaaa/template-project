@@ -15,69 +15,84 @@ the current `discipline_version` declared in `docs-policy.toml`.
 ```text
 Learn the engineering discipline from /path/to/template-project:
 1. Run `python3 /path/to/template-project/scripts/read_rules.py onboard --target .`
-   to inventory this repository's current layout, LOC, instructions, and git state.
-2. Read `AGENTS.md`, `docs/README.md`, and the contracts in `docs/contracts/`
-   before judging what applies here.
+   to inventory this repository's current layout, LOC, UI files, instructions, and git state.
+2. Read the required contracts listed by the command (keeping reading proportional
+   to the repository's actual structure and surfaces).
 3. Compare each practice against this repository's concrete facts and current
    maturity stage (`prototype`, `usable`, or `stable`), and check any supplied
    personal user-memory onboarding file (keeping private paths out of git).
-4. Write settled applicability updates to disk (or present options first before
-   copying scripts, enabling blocking CI gates, or editing product code).
+4. Start light with only the files that serve real work today (minimal `AGENTS.md`
+   + `docs-policy.toml`, keeping scripts external via `--root`), asking first
+   before vendoring scripts (`--self-contained`), enabling blocking CI gates,
+   or editing product code.
 ```
 
 ## 2. Three Adoption Paths
 
-### Path A — Brand-New Project (`0 → 0.1` Prototype)
+### Path A — Brand-New Project (Minimal Start by Default)
 
 1. Ensure Git is initialized in your new repository directory.
-2. From `template-project`, run `python3 scripts/project.py init --target /path/to/new-repo --name "<Project Name>" --stage prototype --lang en`
-   (or `--lang zh`, or edit `docs-policy.toml` to set `identity = "product"` and `default_stage = "prototype"`).
-3. Fill `ARCHITECTURE.md` with the system one-liner and an initial end-to-end
-   `mermaid` flow, record the owner's initial verbatim request as `SRC-001` in
-   `docs/sources.toml`, and create `docs/work.toml` with the first milestone.
-4. Keep ceremony light: skip multi-agent reviews while validating `0 → 0.1`.
+2. From `template-project`, run:
+   ```bash
+   python3 scripts/project.py init --target /path/to/new-repo --name "<Project Name>" --stage prototype --lang en
+   # Or Chinese starter docs:
+   python3 scripts/project.py init --target /path/to/new-repo --name "<项目名称>" --stage prototype --lang zh
+   ```
+   This writes only `AGENTS.md`, a minimal `docs-policy.toml`, and a short
+   `README.md`—no vendored `scripts/`, no empty `docs/specs/`, and no unused
+   skills. Run checks anytime from `template-project` with `--root`:
+   ```bash
+   python3 /path/to/template-project/scripts/check_docs.py --root /path/to/new-repo
+   python3 /path/to/template-project/scripts/project.py status --root /path/to/new-repo
+   ```
+3. When the project grows multiple coupled modules or cross-session decision
+   history, expand cleanly with `--full` (and add `--self-contained` only if the
+   repository needs vendored scripts for standalone CI):
+   ```bash
+   python3 scripts/project.py init --target /path/to/repo --full --lang zh
+   # Standalone CI with vendored scripts, contracts, templates, and matching skills:
+   python3 scripts/project.py init --target /path/to/repo --full --self-contained --lang zh
+   ```
 
-### Path B — Existing Codebase (Including 100k+ LOC Multi-Subsystem Repos)
+### Path B — Existing Codebase (Small Scripts to 100k+ LOC Multi-Subsystem Repos)
 
 1. Verify `git status` is clean (or commit baseline files before adding
    governance files).
-2. Before copying any governance files, run `python3 <template>/scripts/read_rules.py onboard --target .`
-   and read the listed required contracts to inspect Day-0 directory LOC,
-   oversized monolith files, and catch-all buckets on your actual codebase.
-3. Run `python3 <template>/scripts/project.py init --target . --name "<Project Name>" --lang en`
-   (or `--lang zh`) from `<template>`. On existing codebases, `init`
-   automatically sets `[adoption] stage = "observed"` and populates
-   `source_roots` from detected non-tooling directories or root source files
-   (edit `docs-policy.toml` only if you need to add extra custom roots); it
-   also sanitizes cloned template checkouts by removing template-only domains,
-   ADRs, and example stubs while copying clean `templates/` starters,
-   `scripts/projectlib/`, and the web overview assets (`web/`). If
-   copying manually instead, copy the starter entry files from
-   `<template>/templates/` (`AGENTS.md`, `ARCHITECTURE.md`, `docs-readme.md` ->
-   `docs/README.md`, `architecture-rules.toml`, `sources.toml`, `work.toml`) plus
-   `<template>/docs-policy.toml` rather than `template-project`'s root docs,
-   along with `docs/contracts/`, `docs/guides/`,
-   `.agents/skills/{grill,onboard-discipline,problem-framing,deep-research,frontend-design-engineering,information-architecture}/`
-   (copying any optional add-on skills under `<template>/.agents/skills/` only
-   as needed), `templates/`, and `scripts/`, leaving Day-0 task `specs = []` (in `observed` stage,
-   `check_docs.py` reports unresolved task `specs` as advisories rather than
-   failing). Then run `python3 scripts/project.py status` to view synthesized
-   codebase modules and blocker status.
-4. Group directories into bounded domains (`docs/specs/<domain>/README.md` +
-   `docs/specs/<domain>/<module>.md`), confirm domain stages and promises with
-   the owner, and tighten `[adoption] stage` to `"adopted"` once ownership globs
-   cover active source roots.
+2. Run `python3 <template>/scripts/read_rules.py onboard --target .` and read
+   the listed required contracts to inspect Day-0 directory LOC, oversized
+   files, UI presence, and catch-all buckets.
+3. Choose the matching initialization footprint:
+   - **Compact or single-module codebase**: Run
+     `python3 <template>/scripts/project.py init --target . --name "<Project Name>" --lang zh`
+     to add only `AGENTS.md` and minimal `docs-policy.toml` (with detected
+     `source_roots`), keeping `scripts/` external via `--root`.
+   - **Multi-directory or complex codebase**: Run
+     `python3 <template>/scripts/project.py init --target . --name "<Project Name>" --full --lang zh`
+     (adding `--self-contained` only when standalone CI needs local scripts).
+     `--full` sets `[adoption] stage = "observed"` and populates detected
+     `source_roots` while leaving Day-0 task `specs = []`. Run
+     `python3 <template>/scripts/project.py status --root .` to inspect modules,
+     group directories into bounded domains under `docs/specs/`, and tighten
+     `[adoption] stage` to `"adopted"` once ownership globs cover active roots.
+   - **Cloned or copied `template-project` checkout**: Running `project.py init`
+     automatically sanitizes internal template domains, ADRs, and example stubs
+     while keeping self-contained tools clean.
+   - **Simplifying later**: If a codebase is refactored into a simpler shape,
+     remove obsolete specs, superseded early trade-offs, or vendored `scripts/`
+     directly; external `--root` checks and `--sync` adapt cleanly without
+     re-injecting deleted scripts.
 
 ### Path C — Upgrading an Older `template-project` Checkout
 
 1. Run `python3 <template>/scripts/read_rules.py onboard --target <repo>` to see
-   the `discipline_version` delta.
+   the `discipline_version` delta and whether scripts are external or vendored.
 2. Run `python3 <template>/scripts/project.py init --target <repo> --sync`.
-   What it replaces, changes, preserves, and prints is defined once in
+   What it refreshes, preserves, and prints is defined once in
    [adoption-and-synchronization.md](../contracts/adoption-and-synchronization.md#3-incremental-discipline_version-upgrades).
-3. Merge new trigger rows from the template `AGENTS` file whose path the
-   command prints, fix any hardcoded `discipline_version` lines it lists, and
-   apply the release notes for every newer version.
-4. If the repository still has the old long-form document templates (the
-   single-file layout with twelve fixed sections that this discipline replaced
-   with thin module specs), move them to `archive/` instead of deleting them.
+   (Pass `--self-contained` with `--sync` only if you want to add or refresh
+   vendored scripts into an external-tool repo.)
+3. Merge new or rewritten rules from the printed starter `AGENTS` file, fix any
+   hardcoded `discipline_version` lines it lists, and apply relevant entries in
+   [release-notes.md](release-notes.md).
+4. If the repository still has legacy v1 long-form document templates, move them
+   to `archive/` instead of keeping them in active paths.

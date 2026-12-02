@@ -50,9 +50,12 @@ consider removing or simplifying rules before proposing additions:
    team survey real open-source, commercial, mainstream, and niche products
    before locking direction, focus effort on real differentiation, and avoid
    leaving obvious weak spots in supporting areas?
-6. **Cross-document consistency & proportional ceremony**: Do root agreements,
+6. **Cross-document consistency, active-workspace hygiene & proportional ceremony**: Do root agreements,
    contracts, guides, skills, templates, and scripts agree on definitions and
-   authority boundaries without busywork?
+   authority boundaries without busywork? Have superseded early trade-offs,
+   retired quotes, obsolete specs, or unused vendored governance files been
+   cleared out of active paths (leaving full history to `git`) so they stop
+   cluttering everyday sessions?
 
 ## 3. Open-Ended Blind-to-Rationale Review Protocol
 

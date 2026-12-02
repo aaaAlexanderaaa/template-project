@@ -416,7 +416,7 @@ class ChromeGeometryTests(unittest.TestCase):
 
             # Live-mode fetch verification (socketpair HTTP API + button non-shift + toast)
             live_repo = tmp_path / "live_repo"
-            subprocess.run([sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(live_repo), "--name", "Live Repo", "--lang", "en"], check=True, capture_output=True)
+            subprocess.run([sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(live_repo), "--name", "Live Repo", "--lang", "en", "--full"], check=True, capture_output=True)
             for cmd in (["git", "init"], ["git", "config", "user.email", "t@e.com"], ["git", "config", "user.name", "T"], ["git", "add", "."], ["git", "commit", "-m", "init"]):
                 subprocess.run(cmd, cwd=live_repo, check=True, capture_output=True)
             (live_repo / "README.md").write_text("# Live Repo\nModified.\n", encoding="utf-8")

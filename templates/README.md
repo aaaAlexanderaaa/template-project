@@ -1,11 +1,14 @@
 # Starter Templates (Minimal Single-Source Files)
 
 This directory contains minimal starter skeletons transferred into new or
-adopting repositories via `python3 scripts/project.py init --target <dir>`.
+adopting repositories via `python3 scripts/project.py init --target <dir>`
+(minimal start by default; add `--full` for multi-module docs and
+`--self-contained` to vendor scripts, contracts, guides, and templates).
 They preserve core engineering rules, five-part architecture sections, owner
 UI approval gates, and open closed-loop independent review protocols:
 
-- [AGENTS.md](AGENTS.md) / [AGENTS.zh.md](AGENTS.zh.md) — Bilingual working agreement for downstream projects (plain language, proactive architecture design, approval boundaries, open closed-loop review).
+- [AGENTS.minimal.md](AGENTS.minimal.md) / [AGENTS.minimal.zh.md](AGENTS.minimal.zh.md) — Default lightweight working agreement for minimal-start repositories keeping scripts external via `--root`.
+- [AGENTS.md](AGENTS.md) / [AGENTS.zh.md](AGENTS.zh.md) — Bilingual working agreement for multi-module `--full` repositories (plain language, proactive architecture design, approval boundaries, open closed-loop review).
 - [docs-readme.md](docs-readme.md) / [docs-readme.zh.md](docs-readme.zh.md) — Starter `docs/README.md` with authoritative map and language standard.
 - [ARCHITECTURE.md](ARCHITECTURE.md) / [ARCHITECTURE.zh.md](ARCHITECTURE.zh.md) — Bilingual five-part system overview (positioning, runtime `mermaid` flow, forbidden couplings, state/constraints, verification).
 - [adr.md](adr.md) / [adr.zh.md](adr.zh.md) — Cross-module architectural decision (`docs/decisions/ADR-NNN-slug.md`).

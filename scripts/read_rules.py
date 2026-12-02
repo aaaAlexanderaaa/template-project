@@ -137,27 +137,51 @@ def inspect_external_target(template_root: Path, target: Path) -> dict[str, Any]
                 if lc > limit:
                     oversized.append({"path": rel, "lines": lc, "budget": limit})
 
+    has_local_scripts = (target / "scripts" / "projectlib").is_dir()
+    top_code_dirs = [d for d in top_dirs if d != "(root)"]
+    has_multi_module_structure = len(top_code_dirs) >= 2 or bool(oversized) or bool(catchall_dirs) or total_loc >= 1500
+    has_doc_heavy_tree = (target / "docs").is_dir() or total_files >= 25
+
     if total_files == 0:
-        recommended_path = "Path A — Empty directory: initialize git and bootstrap `prototype` (0->0.1) skeleton."
-    elif target_version:
         recommended_path = (
-            f"Path C — Version sync: target has discipline_version={target_version}, template has {tpl_version}."
+            "Path A — Empty directory: initialize git and start light with `project.py init` "
+            "(minimal AGENTS.md + docs-policy.toml, external --root checks); add `--full` for multi-module docs "
+            "or `--self-contained` only when standalone CI needs local scripts."
+        )
+    elif target_version:
+        tool_mode = "self-contained scripts" if has_local_scripts else "external --root tools"
+        recommended_path = (
+            f"Path C — Version sync: target has discipline_version={target_version} ({tool_mode}), "
+            f"template has {tpl_version}."
+        )
+    elif not has_multi_module_structure:
+        recommended_path = (
+            "Path B (minimal start) — Compact existing codebase: preserve existing files, ensure clean git commit, "
+            "and start with `project.py init` (minimal AGENTS.md + docs-policy.toml, external --root checks); "
+            "add ARCHITECTURE.md / docs/specs/ later when coupling or cross-session memory requires them."
         )
     else:
         recommended_path = (
-            "Path B — Existing codebase: preserve existing files, ensure clean git commit first, "
-            "and start `[adoption].stage = 'observed'`."
+            "Path B (full structure) — Existing multi-directory or larger codebase: preserve existing files, "
+            "ensure clean git commit first, and run `project.py init --full` (starts at `[adoption].stage = 'observed'`, "
+            "scripts stay external via --root; add `--self-contained` only if standalone CI is needed)."
         )
 
     contract_rel_paths = [
         "AGENTS.md",
         "docs/README.md#language-standard",
-        "docs/contracts/collaboration-and-governance.md",
-        "docs/contracts/architecture-and-modularity.md",
-        "docs/contracts/delivery-and-verification.md",
-        "docs/contracts/information-organization.md",
         "docs/contracts/adoption-and-synchronization.md",
     ]
+    if has_multi_module_structure or target_version:
+        contract_rel_paths.extend(
+            [
+                "docs/contracts/collaboration-and-governance.md",
+                "docs/contracts/architecture-and-modularity.md",
+                "docs/contracts/delivery-and-verification.md",
+            ]
+        )
+    if has_doc_heavy_tree or target_version:
+        contract_rel_paths.append("docs/contracts/information-organization.md")
     if has_ui_files:
         contract_rel_paths.append("docs/contracts/frontend-and-visual-discipline.md")
     required_contracts: list[str] = []
@@ -176,6 +200,7 @@ def inspect_external_target(template_root: Path, target: Path) -> dict[str, Any]
         "is_git_repo": git_ok,
         "uncommitted_entries": dirty_count,
         "existing_entrypoints": existing_entrypoints,
+        "has_local_scripts": has_local_scripts,
         "total_files": total_files,
         "code_and_style_loc": total_loc,
         "has_ui_or_style_files": has_ui_files,

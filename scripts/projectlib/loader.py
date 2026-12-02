@@ -14,7 +14,7 @@ from typing import Any
 from .doc_inventory import index_repository_docs_and_dirs
 from .frontmatter import as_str_tuple, extract_markdown_structure, parse_frontmatter
 from .git_telemetry import collect_git_telemetry
-from .import_scanner import discover_governed_files, scan_files_and_imports
+from .import_scanner import SOURCE_EXTS, STYLE_EXTS, discover_governed_files, scan_files_and_imports
 from .model import (
     DecisionRecord,
     DomainSpec,
@@ -440,6 +440,12 @@ def load_project_graph(root: Path) -> ProjectGraph:
         if (root / "scripts" / "projectlib").is_dir():
             skip_dirs.add("scripts")
         auto_roots = [d.name for d in sorted(root.iterdir()) if d.is_dir() and not d.name.startswith(".") and d.name not in skip_dirs]
+        root_code = [
+            f.name
+            for f in sorted(root.iterdir())
+            if f.is_file() and not f.name.startswith(".") and f.suffix.lower() in (SOURCE_EXTS | STYLE_EXTS)
+        ]
+        auto_roots.extend(root_code)
         if auto_roots:
             source_roots = auto_roots
     max_src = int(budgets_cfg.get("max_source_lines", 500))

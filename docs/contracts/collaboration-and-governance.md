@@ -148,8 +148,18 @@ tell it. So the discipline corrects itself through its documents:
 - **Numbers remind; only facts fail the build.** A check fails the build only
   when a script can decide right or wrong. A number that stands in for a
   judgment (a line count meaning "too big") only reminds.
+- **Active workspace hygiene vs. `git` history**: Active documents (`AGENTS.md`,
+  `ARCHITECTURE.md`, `docs/sources.toml`, `docs/decisions/`, `docs/specs/`,
+  `docs/work.toml`) keep only boundaries, decisions, quotes, and expectations
+  that **still govern the repository today**. When an earlier trade-off, quote,
+  or spec is superseded by a later architecture change or simplification, retire
+  or remove it from active context (recording `status = "retired"` / `status:
+  superseded` or removing dead rules) and let `git` history preserve the full
+  historical text so obsolete trade-offs do not clutter daily sessions.
 - **In a holistic review**, judgments with open violations come first, and
-  removing something is the first option considered. Subtraction means
+  removing something is the first option considered—including retiring superseded
+  early trade-offs and pruning governance files that no longer match the
+  project's real complexity. Subtraction means
   rethinking how to achieve the goal cleanly without piling up debt, never
   abandoning the goal; before reworking a side task or review finding, verify
   that it still serves the main goal or drop it.

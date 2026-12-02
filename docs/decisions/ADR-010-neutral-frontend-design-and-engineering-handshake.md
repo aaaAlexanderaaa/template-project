@@ -17,7 +17,8 @@ affects:
   - perspective.server
   - ui.perspective-web
   - exemplar.shared
-supersedes: []
+supersedes:
+  - ADR-005
 ---
 
 # ADR-010: Domain-Neutral Frontend Design & Engineering Handshake (`DESIGN.md` + Engineering Baseline + Skill)

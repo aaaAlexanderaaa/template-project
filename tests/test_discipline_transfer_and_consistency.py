@@ -29,13 +29,22 @@ TEMPLATE_INTERNAL_DOMAINS = {"discipline", "graph-engine", "perspective-ui", "re
 
 
 class DisciplineTransferAndConsistencyTests(unittest.TestCase):
-    def _init_repo(self, target: Path, name: str, lang: str, stage: str = "prototype") -> None:
-        proc = subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(target), "--name", name, "--lang", lang, "--stage", stage],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+    def _init_repo(
+        self,
+        target: Path,
+        name: str,
+        lang: str,
+        stage: str = "prototype",
+        *,
+        full: bool = True,
+        self_contained: bool = True,
+    ) -> None:
+        cmd = [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(target), "--name", name, "--lang", lang, "--stage", stage]
+        if full:
+            cmd.append("--full")
+        if self_contained:
+            cmd.append("--self-contained")
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_init_en_and_zh_transfer_core_rules_without_leaking_template_domains(self) -> None:
@@ -52,6 +61,7 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                     "docs/contracts/architecture-and-modularity.md",
                     "docs/contracts/delivery-and-verification.md",
                     "docs/guides/grill.md",
+                    "docs/guides/release-notes.md",
                     ".agents/skills/grill/SKILL.md",
                     ".agents/skills/onboard-discipline/SKILL.md",
                     ".agents/skills/problem-framing/SKILL.md",
@@ -256,9 +266,15 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         t204 = graph.tasks["T-204"]
         self.assertEqual(t204.state, "ready_for_check")
         self.assertEqual(t204.human_check, "pending")
-        self.assertIn("SRC-022", t204.selected_option)
+        self.assertIn("ADR-010", t204.selected_option)
         self.assertIn("SRC-022", graph.sources)
+        self.assertEqual(graph.sources["SRC-022"].status, "retired")
         self.assertIn("ADR-005", graph.decisions)
+        self.assertEqual(graph.decisions["ADR-005"].status, "superseded")
+        self.assertEqual(graph.decisions["ADR-005"].superseded_by, "ADR-010")
+        self.assertIn("ADR-014", graph.decisions)
+        self.assertTrue((ROOT / "docs" / "guides" / "release-notes.md").is_file())
+        self.assertLess(len((ROOT / "docs" / "contracts" / "adoption-and-synchronization.md").read_text(encoding="utf-8").splitlines()), 160)
 
         repo = RuleRepository(ROOT)
         verification_targets = set(repo.CONCERN_MAP["verification"]) | set(repo.CONCERN_MAP["review"])
@@ -342,7 +358,7 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         design_txt = (ROOT / "docs" / "design" / "perspective-web.md").read_text(encoding="utf-8")
         self.assertIn("Never treat unapproved drafts as owner sign-off", agents_txt)
         self.assertIn("approved", design_txt)
-        self.assertIn("SRC-022", design_txt)
+        self.assertIn("ADR-010", design_txt)
         self.assertIn("Option A:", design_txt)
         self.assertIn("Option B:", design_txt)
         self.assertIn("Option C:", design_txt)
@@ -575,7 +591,7 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         )
         self.assertEqual(ctx_t204.returncode, 0, ctx_t204.stderr)
         self.assertIn("ui.perspective-web", ctx_t204.stdout)
-        self.assertIn("Selected Option: SRC-022", ctx_t204.stdout)
+        self.assertIn("Selected Option: Initial 4-view perspective-web direction", ctx_t204.stdout)
         self.assertIn("docs/design/frontend-design-options.html", ctx_t204.stdout)
 
         ctx_html = subprocess.run(
@@ -592,6 +608,24 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         dir_map = {d.path: d for d in dir_entries}
         self.assertIn("docs/evaluations/behavioral-scenarios-2026-11.md", dir_map["docs/evaluations"].doc_paths)
         self.assertNotIn("docs/evaluations/behavioral-scenarios-2026-11.md", dir_map["docs"].doc_paths)
+
+        # Default minimal init preserves core discipline principles without vendoring scripts or leaking template domains
+        for lang, name in (("en", "Light Note"), ("zh", "轻量工具")):
+            with tempfile.TemporaryDirectory() as min_tmp:
+                mrepo = Path(min_tmp)
+                self._init_repo(mrepo, name, lang, full=False, self_contained=False)
+                ag_txt = (mrepo / "AGENTS.md").read_text(encoding="utf-8")
+                self.assertTrue("prior art" in ag_txt.lower() or "外部已有方案" in ag_txt)
+                self.assertTrue("git" in ag_txt.lower() and "--root" in ag_txt)
+                self.assertFalse((mrepo / "scripts").exists())
+                self.assertFalse((mrepo / "docs").exists())
+                ext_chk = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "check_docs.py"), "--root", str(mrepo), "--strict"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(ext_chk.returncode, 0, ext_chk.stdout + ext_chk.stderr)
 
 
 if __name__ == "__main__":

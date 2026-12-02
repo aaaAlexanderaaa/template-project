@@ -301,7 +301,7 @@ console.log("SVG_OK:" + outputs.length);
         from projectlib.context_pack import build_context_pack
         t204_pack = build_context_pack(graph, "T-204")
         t204_src_ids = [s["id"] for s in t204_pack["verbatim_sources"]]
-        self.assertEqual(t204_src_ids[:2], ["SRC-021", "SRC-022"])
+        self.assertEqual(t204_src_ids[:2], ["SRC-021", "SRC-014"])
         self.assertEqual(payload["project"]["web_default_lang"], "zh")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -366,8 +366,8 @@ if (!rmEntry || rmEntry.title.includes("`") || rmEntry.summary.includes("请查�
 const t204Ms = data.domains.flatMap((d) => d.now_milestones || []).find((m) => (m.tasks || []).some((t) => t.id === "T-204"));
 const t204Obj = t204Ms?.tasks.find((t) => t.id === "T-204");
 const t204Pack = taskPackFromGraph(data, data.domains.find((d) => d.id === "perspective-ui"), t204Ms, t204Obj);
-if (t204Pack.verbatim_sources[0]?.id !== "SRC-021" || t204Pack.verbatim_sources[1]?.id !== "SRC-022") {{
-  throw new Error("Expected taskPackFromGraph T-204 SRC-021/SRC-022 first");
+if (t204Pack.verbatim_sources[0]?.id !== "SRC-021" || t204Pack.verbatim_sources[1]?.id !== "SRC-014") {{
+  throw new Error("Expected taskPackFromGraph T-204 SRC-021/SRC-014 first");
 }}
 
 for (const rid of allRuleIds) {{
@@ -415,7 +415,7 @@ for (const lang of ["zh", "en"]) {{
     if (!out.statusLeft.includes("/")) throw new Error("Missing statusLeft ratio in boundaries:" + bm);
   }}
   for (const rm of ["tasks", "trace", "diff"]) {{
-    const ek = rm === "tasks" ? "rm-tk::T-204" : (rm === "trace" ? "rm-tr::SRC-022" : "");
+    const ek = rm === "tasks" ? "rm-tk::T-204" : (rm === "trace" ? "rm-tr::SRC-040" : "");
     const out = renderRoadmapView(data, {{ ...baseState, lang, roadmapSubMode: rm, expandedKey: ek }});
     checkOut("roadmap:" + rm + ":" + lang, out, lang);
     if (!out.statusLeft.includes("/")) throw new Error("Missing statusLeft ratio in roadmap:" + rm);

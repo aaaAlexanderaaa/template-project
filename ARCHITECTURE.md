@@ -51,7 +51,7 @@ flowchart LR
 |---|---|---|
 | Verbatim owner requirements & critiques | [docs/sources.toml](docs/sources.toml) (`SRC-*`) | Specs, ADRs, `work.toml` links |
 | Non-negotiable engineering rules | [AGENTS.md](AGENTS.md) & [docs/contracts/](docs/contracts/README.md) | `templates/AGENTS*.md`, `scripts/read_rules.py` |
-| Approved & pending UI designs | `docs/design/` ([DESIGN.md](docs/design/DESIGN.md) & [perspective-web.md](docs/design/perspective-web.md)) & [ADR-005](docs/decisions/ADR-005-calm-platter-frontend-specification-and-perspective-web.md) / [ADR-010](docs/decisions/ADR-010-neutral-frontend-design-and-engineering-handshake.md) | `scripts/projectlib/web/`; prior unapproved drafts never unlock code |
+| Approved & pending UI designs | `docs/design/` ([DESIGN.md](docs/design/DESIGN.md) & [perspective-web.md](docs/design/perspective-web.md)) & [ADR-010](docs/decisions/ADR-010-neutral-frontend-design-and-engineering-handshake.md) (superseding [ADR-005](docs/decisions/ADR-005-calm-platter-frontend-specification-and-perspective-web.md)) | `scripts/projectlib/web/`; prior unapproved drafts never unlock code |
 | Architectural decisions & rationales | [docs/decisions/](docs/decisions/ADR-004-discipline-first-architecture-and-open-closed-loop-review.md) (`ADR-*`) | Module specs & review baselines |
 | Module bounds (`owns`, `promise`, `depends_on`) | [docs/specs/discipline/README.md](docs/specs/discipline/README.md) & sibling domains (`docs/specs/*/`) | Validator, import checks, onboarding |
 | Milestones, tasks & review baseline | [docs/work.toml](docs/work.toml) & [docs-policy.toml](docs-policy.toml) (`review_anchor_sha` updated on clean `mark-reviewed`, dirty-worktree state in `tmp/project-state.json`) | `project.py status`, CLI progress summary |
@@ -60,7 +60,7 @@ flowchart LR
 
 | Constraint or Forbidden Coupling | Rule Summary | Where Enforced |
 |---|---|---|
-| **No assumed UI approval** | Never treat inherited web code or unapproved sketches in `docs/design/` as owner sign-off (the web overview was rebuilt only after the owner approved its design in `SRC-022` / `ADR-005`). | [frontend-and-visual-discipline.md](docs/contracts/frontend-and-visual-discipline.md), [delivery-and-verification.md](docs/contracts/delivery-and-verification.md) |
+| **No assumed UI approval** | Never treat inherited web code or unapproved sketches in `docs/design/` as owner sign-off (the web overview was rebuilt only after explicit owner approval, now governed neutrally by `ADR-010`). | [frontend-and-visual-discipline.md](docs/contracts/frontend-and-visual-discipline.md), [delivery-and-verification.md](docs/contracts/delivery-and-verification.md) |
 | **No template domain leakage** | `scripts/projectlib/doc_inventory.py`, `templates/`, and `project.py init` must never stamp `graph-engine`, `perspective-ui`, or `reference-app` into downstream repos. | [adoption-and-synchronization.md](docs/contracts/adoption-and-synchronization.md), [tests/test_discipline_transfer_and_consistency.py](tests/test_discipline_transfer_and_consistency.py) |
 | **Open, closed-loop review with author explanations withheld** | Independent reviewers receive only owner sources and repository files (with author explanations removed), evaluate architecture and consistency openly, and re-verify fixes directly. | [delivery-and-verification.md](docs/contracts/delivery-and-verification.md#independent-review-definition), [grill.md](docs/guides/grill.md) |
 | **Architecture beyond static `import` boxes** | Static module import graphs never substitute for runtime control flow, state ownership, forbidden couplings, and failure handling. | [architecture-and-modularity.md](docs/contracts/architecture-and-modularity.md#decomposition-and-ownership) |
@@ -75,12 +75,13 @@ Each domain's stage (`prototype`, `usable`, `stable`) is kept only in its `docs/
 | **1. Primary Product** | `discipline` | Owns entry agreements, contracts, `/grill` & independent review protocols, plain-language rules, skills, and starter templates transferred to downstream projects. Spec: [docs/specs/discipline/README.md](docs/specs/discipline/README.md) |
 | **2. Live Example** | `reference-app` | Minimal working checkout/CLI exemplar proving how a real product module applies `owns`, single-source state, sequence flows, and plain copy. Spec: [docs/specs/reference-app/README.md](docs/specs/reference-app/README.md) |
 | **3. Subordinate Checker** | `graph-engine` | Bounded helper (`check_docs.py`, `read_rules.py`, `project.py` CLI) verifying universal structural facts (links, IDs, single-source version, path ownership, basic imports) without host domain assumptions or framework-specific parsers. Spec & internal layer diagram: [docs/specs/graph-engine/README.md](docs/specs/graph-engine/README.md) |
-| **4. Optional Web Overview** | `perspective-ui` | Local HTTP API & 4-view web overview (`project.py serve`) built for this repository under `SRC-022` and `ADR-005` / `ADR-010` ([DESIGN.md](docs/design/DESIGN.md), [perspective-web.md](docs/design/perspective-web.md)). Spec: [docs/specs/perspective-ui/README.md](docs/specs/perspective-ui/README.md) |
+| **4. Optional Web Overview** | `perspective-ui` | Local HTTP API & 4-view web overview (`project.py serve`) built for this repository under `ADR-010` (superseding `ADR-005`; [DESIGN.md](docs/design/DESIGN.md), [perspective-web.md](docs/design/perspective-web.md)). Spec: [docs/specs/perspective-ui/README.md](docs/specs/perspective-ui/README.md) |
 
 ## 5. Downstream Transfer Path (`init` & `onboard`)
 
 ```mermaid
 flowchart LR
-  Core["template-project Core (AGENTS + Contracts + Guides + Skills + Templates + Generic Scripts)"] -->|project.py init| NewRepo["New Repository (Clean Architecture + Starter Module Spec)"]
-  Core -->|read_rules.py onboard| ExistingRepo["Existing Repository (Gap Inventory + Tailored Adoption Plan)"]
+  Core["template-project Core (AGENTS + Contracts + Guides + Skills + Templates + External --root Scripts)"] -->|project.py init (minimal default)| SmallRepo["Product Repo: Minimal AGENTS.md + docs-policy.toml (External --root Checks)"]
+  Core -->|project.py init --full [--self-contained]| ComplexRepo["Multi-Module Repo: Full Docs Graph (+ Optional Vendored Scripts for CI)"]
+  Core -->|read_rules.py onboard| ExistingRepo["Existing Repository (Fact Inventory + Proportional Adoption Path)"]
 ```

@@ -120,15 +120,30 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("mark-reviewed", help="Record current HEAD as the latest holistic review / Grill anchor.")
 
-    p_init = sub.add_parser("init", help="Initialize a product repository with AGENTS.md, specs, and ledgers.")
+    p_init = sub.add_parser("init", help="Initialize or sync a product repository (minimal + external tools by default).")
     p_init.add_argument("--target", type=Path, default=None)
     p_init.add_argument("--name", default="New Project")
     p_init.add_argument("--stage", choices=("prototype", "usable", "stable"), default="prototype")
     p_init.add_argument("--lang", choices=("en", "zh"), default="en")
     p_init.add_argument(
+        "--full",
+        action="store_true",
+        help="Scaffold full multi-module docs (ARCHITECTURE.md, docs/sources.toml, docs/work.toml, specs starter).",
+    )
+    p_init.add_argument(
+        "--self-contained",
+        action="store_true",
+        help="Copy scripts/, docs/contracts/, docs/guides/, templates/, and matching skills into the target repo for standalone CI.",
+    )
+    p_init.add_argument(
+        "--skills",
+        default=None,
+        help="Optional skill copy override: none, auto, all, or comma-separated skill names.",
+    )
+    p_init.add_argument(
         "--sync",
         action="store_true",
-        help="Refresh transferable contracts, guides, skills, templates, and scripts in an adopted repository.",
+        help="Refresh discipline_version (and vendored scripts/contracts/skills if present or --self-contained is set).",
     )
 
     args = parser.parse_args(argv)
@@ -178,7 +193,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "init":
         template_root = Path(__file__).resolve().parents[1]
-        return run_init_command(template_root, args.target or root, args.name, args.stage, args.lang, sync=args.sync)
+        return run_init_command(
+            template_root,
+            args.target or root,
+            args.name,
+            args.stage,
+            args.lang,
+            sync=args.sync,
+            full=args.full,
+            self_contained=args.self_contained,
+            skills=args.skills,
+        )
     return 0
 
 
