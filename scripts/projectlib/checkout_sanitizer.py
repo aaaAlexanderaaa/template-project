@@ -12,7 +12,7 @@ from pathlib import Path
 TEMPLATE_INTERNAL_DOMAINS = ("discipline", "graph-engine", "perspective-ui", "reference-app")
 # Decision IDs that belong to template-project itself; extend when the template adds an ADR
 # (tests/test_discipline_transfer_and_consistency.py checks this list against docs/decisions/).
-TEMPLATE_INTERNAL_ADRS = ("ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005", "ADR-006", "ADR-007", "ADR-008", "ADR-009", "ADR-010", "ADR-011", "ADR-012")
+TEMPLATE_INTERNAL_ADRS = ("ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005", "ADR-006", "ADR-007", "ADR-008", "ADR-009", "ADR-010", "ADR-011", "ADR-012", "ADR-013")
 TEMPLATE_INTERNAL_TESTS = (
     "test_discipline_transfer_and_consistency.py",
     "test_project_cli_and_server.py",
@@ -82,7 +82,7 @@ def sanitize_copied_checkout(target: Path) -> None:
         src_readme.unlink(missing_ok=True)
         if (target / "src").is_dir() and not any((target / "src").iterdir()):
             (target / "src").rmdir()
-    for addon_skill in ("clean-chatgpt-flavor", "deep-research", "plain-chinese-writing"):
+    for addon_skill in ("clean-chatgpt-flavor", "plain-chinese-writing"):
         sk_dir = target / ".agents" / "skills" / addon_skill
         if sk_dir.is_dir():
             shutil.rmtree(sk_dir)

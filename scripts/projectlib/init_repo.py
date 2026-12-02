@@ -378,7 +378,7 @@ def run_init_command(
                 for fp in src_dir.glob("*.md"):
                     if sync or overwrite_starters or not (dst_dir / fp.name).exists():
                         shutil.copy2(fp, dst_dir / fp.name)
-        for skill_name in ("grill", "onboard-discipline", "problem-framing", "frontend-design-engineering", "information-architecture"):
+        for skill_name in ("grill", "onboard-discipline", "problem-framing", "deep-research", "frontend-design-engineering", "information-architecture"):
             sk_src, sk_dst = template_root / ".agents" / "skills" / skill_name / "SKILL.md", target / ".agents" / "skills" / skill_name / "SKILL.md"
             if sk_src.is_file() and (sync or overwrite_starters or not sk_dst.exists()):
                 sk_dst.parent.mkdir(parents=True, exist_ok=True)

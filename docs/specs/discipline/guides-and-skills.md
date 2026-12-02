@@ -21,7 +21,7 @@ sources:
 
 ## 1. Purpose, Narrow Interface & Non-Goals
 
-- **Public interface**: Procedural playbooks (`docs/guides/{onboarding,grill,research-and-access}.md`), core portable skills (`.agents/skills/{grill,onboard-discipline,problem-framing,frontend-design-engineering,information-architecture}/SKILL.md`) transferred on `init` / `onboard`, and optional standalone self-contained add-on skills (`.agents/skills/clean-chatgpt-flavor/SKILL.md`, `.agents/skills/deep-research/SKILL.md`, `.agents/skills/plain-chinese-writing/SKILL.md`) invoked on demand or copied independently without expanding default context.
+- **Public interface**: Procedural playbooks (`docs/guides/{onboarding,grill,research-and-access}.md`), core portable skills (`.agents/skills/{grill,onboard-discipline,problem-framing,deep-research,frontend-design-engineering,information-architecture}/SKILL.md`) transferred on `init` / `onboard`, and optional standalone self-contained add-on skills (`.agents/skills/clean-chatgpt-flavor/SKILL.md`, `.agents/skills/plain-chinese-writing/SKILL.md`) invoked on demand or copied independently without expanding default context.
 - **Out of scope**: Setting standalone policy rules outside `AGENTS.md` / `docs/contracts/` or modifying product code without target-repo confirmation during external onboarding.
 
 ## 2. Operational Procedure & Escalation Flow

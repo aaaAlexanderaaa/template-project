@@ -785,3 +785,19 @@ quote = '''
 
 同意
 '''
+
+[[sources]]
+id = "SRC-048"
+date = "2026-12-02"
+status = "active"
+context = "Multi-turn exchange across the owner's companion external source-catalog repository and knowledge-base project (private repository names redacted in brackets for this public template) defining the three-layer boundary between template-project, a shared personal external source catalog, and downstream product projects: (1) treat reusable sources as craft (not only websites/databases, but also communities, practitioners/podcasts, query playbooks, public agent skills, and two-weight triage); (2) add searching public Agent Skills (`SKILL.md`) to see how others fetch domain data; (3) reuse already verified high-value sources from past projects before rediscovering them (respecting and compounding past work); (4) keep domain-specific vertical sources with the adopting project that owns them, graduate general source-discovery, reuse-first, and access-fallback craft into template-project so every downstream project is self-contained, and keep personal/shared cross-project catalogs separate."
+quote = '''
+检索方法、关键字、技巧； 人、博客、播客这些不算吗？不要局限，凡是一种能够提高信息获取的效率、质量或打破信息壁垒的东西都能叫信息源，本质上它们都是 “术”
+
+额外补充一个信息源获取方式、搜索方式：搜索相关 skill，看看别人怎么获取xxx 相关的信息
+
+归属 1（垂直源归谁养）：为[知识项目]英语这类具体模块挖出来的一整套垂直一手源，你倾向归[知识项目]自己维护（方向 1 / 3）
+你希望把通用找源与破壁术合流进 template-project 让下游项目自包含（方向 1）
+
+我觉得漏了一个关键方法或视角：对任何项目而言，它发现的有效信息源是可以复用的，比如我今天要做一个AI知识图谱，我发现了一些好的网站里面已经有了高质量的信息或信息源，那我就没有必要再去找一次，可以先把这些高价值信息/信息源的价值给用上。 或者说，我认为，它的一种思考是：注重积累，尊重过去的工作和成果（如果它们有价值的话）
+'''

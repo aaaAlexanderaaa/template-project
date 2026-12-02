@@ -55,6 +55,7 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                     ".agents/skills/grill/SKILL.md",
                     ".agents/skills/onboard-discipline/SKILL.md",
                     ".agents/skills/problem-framing/SKILL.md",
+                    ".agents/skills/deep-research/SKILL.md",
                     ".agents/skills/frontend-design-engineering/SKILL.md",
                     ".agents/skills/information-architecture/SKILL.md",
                     "templates/adr.md",
@@ -87,12 +88,22 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                 self.assertTrue("unapproved drafts" in agents_txt or "未批准设计" in agents_txt)
                 self.assertIn("charter.md", agents_txt)
                 self.assertIn("problem-framing/SKILL.md", agents_txt)
+                self.assertIn("deep-research/SKILL.md", agents_txt)
                 self.assertIn("information-architecture/SKILL.md", agents_txt)
                 pf_skill_txt = (repo / ".agents" / "skills" / "problem-framing" / "SKILL.md").read_text(encoding="utf-8")
                 self.assertNotIn("template-project", pf_skill_txt)
                 self.assertNotIn("SRC-", pf_skill_txt)
                 self.assertNotIn("ADR-", pf_skill_txt)
                 self.assertIn("Explore Broadly Before Converging", pf_skill_txt)
+                dr_skill_txt = (repo / ".agents" / "skills" / "deep-research" / "SKILL.md").read_text(encoding="utf-8")
+                self.assertNotIn("template-project", dr_skill_txt)
+                self.assertNotIn("SRC-", dr_skill_txt)
+                self.assertNotIn("ADR-", dr_skill_txt)
+                self.assertNotIn("source-mining", dr_skill_txt)
+                self.assertNotIn("alluneed", dr_skill_txt)
+                self.assertIn("Reuse Before Rediscover", dr_skill_txt)
+                self.assertIn("Public Agent Skills", dr_skill_txt)
+                self.assertIn("Two-Weight Source Triage", dr_skill_txt)
                 ia_skill_txt = (repo / ".agents" / "skills" / "information-architecture" / "SKILL.md").read_text(encoding="utf-8")
                 self.assertNotIn("template-project", ia_skill_txt)
                 self.assertNotIn("SRC-", ia_skill_txt)

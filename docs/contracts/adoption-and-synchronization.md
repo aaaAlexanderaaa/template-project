@@ -73,7 +73,7 @@ already-adopted repository:
      `scripts/project.py`, `scripts/read_rules.py`, `scripts/rule_reading.py`,
      all of `scripts/projectlib/`, `docs/contracts/*.md`, `docs/guides/*.md`,
      `.agents/skills/grill/`, `.agents/skills/onboard-discipline/`,
-     `.agents/skills/problem-framing/`,
+     `.agents/skills/problem-framing/`, `.agents/skills/deep-research/`,
      `.agents/skills/frontend-design-engineering/`, and
      `.agents/skills/information-architecture/`, plus the starter files
      under `templates/`.
@@ -100,6 +100,28 @@ already-adopted repository:
 ## 4. Release Notes for Upgrading Projects
 
 Newest first. Each entry lists only what an upgrading project should check.
+
+- **2026.11.9**
+  - Graduated `.agents/skills/deep-research/SKILL.md` into the core portable
+    skills synced automatically by `project.py init` and `--sync`, and aligned
+    `docs/guides/research-and-access.md` alongside it so every downstream
+    project is self-contained for domain investigation and source discovery.
+  - Added four reusable source-discovery practices inside `deep-research` and
+    `research-and-access.md`: **Reuse Before Rediscover** (check existing
+    project ledgers, any shared workspace source catalog, and mature external
+    compilations before fresh searches), **Four-Line Discovery** (formal
+    authorities, living practitioner communities and podcast show notes,
+    reverse-looking up public `SKILL.md` repositories without executing
+    unaudited scripts, and colloquial/native-language friction terms plus three
+    cross-domain entry angles), **Two-Weight Source Triage & Official-API
+    Access Fallbacks** (separate discovery weight from settlement weight, handle
+    mixed/derived wrappers by layer, switch to official public REST APIs or
+    `/llms.txt` on JS shells or `403`s without bypassing auth/paywall/bot
+    controls), and **Mental-Model Delivery + Tiered Source Persistence**
+    (project-local vertical sources stay in the project's ledger; durable
+    cross-project hubs promote back to a shared catalog when present).
+  - Compare your `AGENTS.md` against the printed starter template to add the
+    `deep-research` trigger row.
 
 - **2026.11.8**
   - Added outward-looking **prior-art, differentiation, and leverage** checks

@@ -205,3 +205,14 @@ specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "disc
 decisions = ["ADR-012"]
 sources = ["SRC-046", "SRC-047"]
 selected_option = "Option B: add concise requirement-translation & prior-art/leverage gates in top-level governance/ARCHITECTURE/grill, ship portable self-contained problem-framing/SKILL.md via init/--sync, and re-anchor information-architecture/SKILL.md"
+
+[[tasks]]
+id = "T-216"
+milestone = "M-DIS-02"
+title = "Graduate general source-discovery craft (reuse-before-rediscover, four-line discovery including public SKILL.md reverse-lookup, two-weight source triage, official-API access fallbacks, and tiered source persistence) into the portable deep-research skill synced by init/--sync"
+state = "ready_for_check"
+human_check = "pending"
+specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "perspective.server"]
+decisions = ["ADR-013"]
+sources = ["SRC-048"]
+selected_option = "Three-layer ownership (Direction 1 + reuse-first): graduate general source-discovery & access-fallback craft into portable deep-research synced via init/--sync, keep vertical domain sources in each adopting project's own ledger, and keep shared cross-project catalogs separate"

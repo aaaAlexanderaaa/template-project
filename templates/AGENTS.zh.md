@@ -21,6 +21,7 @@
 | 涉及对象或场景 | 必须执行的动作 |
 |---|---|
 | 宽泛、模糊或否定性需求（如“做一个 XX”“感觉不对”或“我都想要”） | 动手前先翻译为目标、边界、约束、方向与分阶段清单（从零起步或高度模糊时加载 `.agents/skills/problem-framing/SKILL.md`）；先查外部先例，用对比样例加概括收敛，分清先后顺序与真实冲突（见 `docs/contracts/collaboration-and-governance.md#three-perspectives`）。 |
+| 调研陌生领域、补齐知识库内容或核查争议事实 | 加载 `.agents/skills/deep-research/SKILL.md` 与 `docs/guides/research-and-access.md`。先复用本项目或工作区已验证的既有来源再增量拓荒；沿权威库、活人社区、公开 `SKILL.md` 仓库与本土口语摩擦四线发现，遇 JS 壳或 `403` 优先切官方公开 API（绝不绕过门禁），定案只认一手原件，收尾按复用半径分级沉淀新来源。 |
 | 任何人类或 AI 可读文本（文档、产品命令行与报错、界面文案） | 直接讲清对象是什么、怎么运行、解决什么问题；不造黑话、不混用冲突编号、不堆砌免责套话（见 `docs/README.md#language-standard`）。 |
 | 系统与模块架构说明 | 必须写清五部分：定位与非目标、端到端运行/控制逻辑（`mermaid`）、清晰接口与禁止耦合、唯一状态真源与硬约束、模块入口与自动校验（见 `docs/contracts/architecture-and-modularity.md#decomposition-and-ownership`）。 |
 | 跨内存/数据库/API/DOM/URL/配置的共享状态 | 指定唯一权威真源，其余视图由真源计算得到（见 `docs/contracts/architecture-and-modularity.md#single-source-of-state`）。 |
