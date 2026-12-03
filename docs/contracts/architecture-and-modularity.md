@@ -69,6 +69,10 @@ Whenever a piece of state or configuration is read in more than one place:
   `common/`, or `misc/` gets a reminder. Name shared packages after the
   capability they own (for example, `money/`, `markdown_frontmatter/`,
   `git_telemetry/`).
+- **Extract shared UI or framework primitives from real reuse**: Promote
+  cross-module components or shared frameworks only once at least two real
+  consumers need them; during reviews, remove zero-consumer abstraction shells
+  rather than carrying unused scaffolding.
 - Follow a clear layered module layout (illustrated in `template-project`'s `examples/reference-app/`: `domain/` → `shared/` → `features/<feature>/index.*` → `app/`).
 <!-- /required-reading: anti-monolith -->
 

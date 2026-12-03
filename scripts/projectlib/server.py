@@ -54,6 +54,7 @@ def mark_review_anchor(root: Path) -> dict[str, Any]:
     sha = get_head_sha(root)
     wt_digest = get_working_tree_digest(root)
     policy_path = root / "docs-policy.toml"
+    policy_updated = False
     if not wt_digest and sha and policy_path.is_file():
         raw = policy_path.read_text(encoding="utf-8")
         if re.search(r"^\s*review_anchor_sha\s*=", raw, flags=re.MULTILINE):
@@ -70,7 +71,9 @@ def mark_review_anchor(root: Path) -> dict[str, Any]:
             updated = raw.rstrip() + f'\n\n[collaboration]\nreview_anchor_sha = "{sha}"\n'
         if updated != raw:
             policy_path.write_text(updated, encoding="utf-8")
-    return save_runtime_state(root, {"last_review_sha": sha, "last_review_wt_digest": wt_digest})
+        policy_updated = True
+    saved = save_runtime_state(root, {"last_review_sha": sha, "last_review_wt_digest": wt_digest})
+    return {**saved, "policy_updated": policy_updated, "working_tree_dirty": bool(wt_digest)}
 
 
 def run_configured_tests(root: Path) -> dict[str, Any]:

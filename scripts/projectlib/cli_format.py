@@ -137,16 +137,20 @@ def print_status(payload: dict[str, Any], lang: str = "en") -> None:
             else:
                 print(f"  • {de['path']} ({lbl}) — {de['file_count']} files, {de['doc_count']} docs: {sm}")
 
+    latest_rev = rev.get("latest_review_doc") or {}
+    latest_date = str(latest_rev.get("date") or "").strip()
     if is_zh:
+        note_sfx = f"（最近审查记录：{latest_date}）" if latest_date else ""
         tail = " -> 建议触发 `/grill` 质询或独立评审" if rev["grill_suggested"] else " (处于正常评审节奏内)"
         print(
-            f"\n[评审累计] 距上次评审基线已累计 +{rev['commits_since_review']} 次提交，涉及 {len(rev['modules_since_review'])} 个模块{tail}"
+            f"\n[评审累计] 距上次评审基线已累计 +{rev['commits_since_review']} 次提交，涉及 {len(rev['modules_since_review'])} 个模块{note_sfx}{tail}"
         )
     else:
+        note_sfx = f" (latest review note: {latest_date})" if latest_date else ""
         tail = " -> SUGGEST `/grill` or holistic check" if rev["grill_suggested"] else " (within cadence)"
         print(
             f"\n[Review Accumulation] +{rev['commits_since_review']} commits across "
-            f"{len(rev['modules_since_review'])} module(s) since last review anchor{tail}"
+            f"{len(rev['modules_since_review'])} module(s) since last review anchor{note_sfx}{tail}"
         )
 
 

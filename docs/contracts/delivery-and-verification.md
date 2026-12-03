@@ -41,6 +41,17 @@ Before claiming a task is ready:
    a task to `ready_for_check` (or `done` for purely internal refactors); user-
    facing outcomes record human confirmation (`human_check = "approved"`)
    separately rather than conflating green unit tests with user satisfaction.
+4. **High-Concurrency Fan-Out Baseline (Drift-Containment Floor)**: Before
+   fanning out parallel subagents for bulk generation or multi-module edits:
+   run one single-slice probe first to verify templates and checks; enforce
+   exclusive file boundaries per worker (or separate `git worktree` branches
+   when code, content, and governance change in parallel) while keeping shared
+   indexes and full-repo compilation centralized; pair bulk generation with
+   deterministic structural guards; and follow with an independent fresh-context
+   blind review. Treat this protocol as a **floor that limits decay and blind
+   spots, not a gold standard**—passing mechanical checks and blind review
+   helps raise consistency, while real domain judgment and prose quality still
+   require focused editing and human review.
 <!-- /required-reading: bidirectional-verification -->
 
 <!-- required-reading: environment-aware-review -->

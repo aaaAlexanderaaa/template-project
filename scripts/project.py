@@ -197,7 +197,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "mark-reviewed":
         st = mark_review_anchor(root)
-        print(f"Marked review anchor at {st.get('last_review_sha')}")
+        sha = st.get("last_review_sha")
+        if st.get("working_tree_dirty"):
+            print(
+                f"Marked temporary review anchor at {sha} in tmp/project-state.json only "
+                "(working tree has uncommitted changes; docs-policy.toml was not updated — "
+                "commit and re-run mark-reviewed on a clean tree to persist)."
+            )
+        elif st.get("policy_updated"):
+            print(f"Marked review anchor at {sha} (updated docs-policy.toml)")
+        else:
+            print(f"Marked review anchor at {sha}")
         return 0
     if args.cmd == "init":
         return run_init_command(

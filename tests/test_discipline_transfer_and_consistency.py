@@ -531,16 +531,45 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
             self.assertNotIn("unclaimed_or_docs", dom_names)
             self.assertGreaterEqual(diff_wt["total_files"], 3)
 
+            # Dirty tree mark-reviewed must report temporary-state-only warning and not mutate docs-policy.toml
+            dirty_mr = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "mark-reviewed", "--root", str(repo)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(dirty_mr.returncode, 0, dirty_mr.stderr)
+            self.assertIn("tmp/project-state.json only", dirty_mr.stdout)
+            self.assertNotIn("review_anchor_sha =", (repo / "docs-policy.toml").read_text(encoding="utf-8"))
+
             (repo / "notes-untracked.txt").unlink()
             (repo / "newdir" / "sub.py").unlink()
             (repo / "newdir").rmdir()
-            subprocess.run(["git", "add", "src/example/__init__.py"], cwd=repo, check=True, capture_output=True)
+            ev_dir = repo / "docs" / "evidence"
+            ev_dir.mkdir(parents=True, exist_ok=True)
+            (ev_dir / "2026-12-02-independent-review.md").write_text("# Review\n", encoding="utf-8")
+            subprocess.run(["git", "add", "src/example/__init__.py", "docs/evidence/2026-12-02-independent-review.md"], cwd=repo, check=True, capture_output=True)
             subprocess.run(["git", "commit", "-m", "clean-commit"], cwd=repo, check=True, capture_output=True)
-            mark_review_anchor(repo)
+            clean_mr = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "mark-reviewed", "--root", str(repo)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(clean_mr.returncode, 0, clean_mr.stderr)
+            self.assertIn("updated docs-policy.toml", clean_mr.stdout)
             policy_txt = (repo / "docs-policy.toml").read_text(encoding="utf-8")
             self.assertIn("review_anchor_sha =", policy_txt)
             g2 = load_project_graph(repo)
             self.assertEqual(g2.git_summary["modules_since_review"], [])
+            st_out = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "status", "--root", str(repo)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(st_out.returncode, 0, st_out.stderr)
+            self.assertIn("2026-12-02", st_out.stdout)
 
     def test_host_task_context_design_and_adr_trace_scoping(self) -> None:
         graph = load_project_graph(ROOT)

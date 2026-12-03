@@ -106,8 +106,12 @@ After fixing findings from an independent review:
    originally reported defects are genuinely solved or merely masked.
 2. **Fresh reviewer check**: When structure or docs changed substantially, run an
    unprimed fresh reviewer session to catch new blind spots.
-3. **Advance anchor only after acceptance**: Run `python3 scripts/project.py mark-reviewed`
-   only after findings are resolved and confirmed by the owner.
+3. **Advance anchor promptly after acceptance**: Run `python3 scripts/project.py mark-reviewed`
+   on a clean working tree once findings are resolved and the owner confirms
+   acceptance or moving forward, so `review_anchor_sha` in `docs-policy.toml`
+   stays accurate instead of raising stale accumulation warnings (running
+   `mark-reviewed` on a dirty working tree records only temporary state in
+   `tmp/project-state.json`).
 
 <!-- required-reading: behavioral-discipline-evaluation-scenarios -->
 ## 5. Behavioral Discipline Evaluation Scenarios

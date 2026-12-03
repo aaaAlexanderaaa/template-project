@@ -38,7 +38,7 @@ Frontend work separates context-driven **design** from mandatory **engineering**
    - *Density scaling*: share one token family across `compact`, `regular`, and `spacious` views, keeping shadows on floating overlays rather than data cells.
 2. **Hierarchy, typography & resting signifiers**:
    - Establish one clear primary focal point per view with deliberate size, weight, and spacing contrast between conclusions/blockers and secondary metadata.
-   - Apply mixed CJK-Latin typesetting (`W3C clreq`), `text-wrap: balance` on headings, `text-wrap: pretty` on prose, and `font-variant-numeric: tabular-nums` on numeric columns.
+   - Apply mixed CJK-Latin typesetting (`W3C clreq`), `text-wrap: balance` on Latin headings (avoid it on CJK headings where balancing splits 2–4 character words awkwardly; rely on natural wrapping and measured width instead), `text-wrap: pretty` on prose, and `font-variant-numeric: tabular-nums` on numeric columns.
    - Make clickable rows, editable fields, disclosures, and links look operable at rest without hover guesswork.
 3. **Spatial consistency**:
    - Keep recurring navigation and primary controls in stable order and coordinates; disable unavailable actions in place rather than hiding or reshuffling them, and never rely only on hidden shortcuts.
@@ -67,7 +67,7 @@ Frontend work separates context-driven **design** from mandatory **engineering**
 
 - **URL reflects view state**: Sync tabs, filters, search, sort, pagination, and active selection to URL parameters or hash routes so reload, shared links, and Back/Forward work reliably.
 - **Explicit state modeling & state matrix**: Use explicit finite states or discriminated unions instead of overlapping booleans (`isLoading && isError`). Handle `loading` (keep stale data visible during refresh; delay transient spinners `~150–300ms`), `empty` (plain cause + direct recovery button), `partial`, `error`, `offline`, `stale`, and `success`.
-- **Concurrency & mutations**: Cancel or ignore stale async responses, lock in-flight submit buttons, state exact impact before irreversible actions, and prefer undo when reversible.
+- **Concurrency, lazy chunks & mutations**: Cancel or ignore stale async responses, lock in-flight submit buttons, state exact impact before irreversible actions, and prefer undo when reversible. For lazy-loaded modules or content chunks, render an explicit error and manual retry state instead of re-triggering failed imports inside render loops, and decouple persisted-state validation from lazy bodies via a lightweight initial manifest so cold reloads never drop saved progress. Record explicit clear/downgrade tombstones when syncing mutable state across tabs or backends so deleted or reset entries do not resurrect on merge.
 
 ### 3.3 Semantic Markup, Platform Primitives, Rendering Layer & Forms
 
@@ -78,7 +78,7 @@ Frontend work separates context-driven **design** from mandatory **engineering**
 ### 3.4 Resilient Styling, Viewport Units & Interaction Physics
 
 - **Three-layer CSS & themes**: Follow [architecture-and-modularity.md](architecture-and-modularity.md#css-modularity) (`tokens.css` -> `layout.css` -> component styles) with semantic theme tokens (dark-mode elevation via lighter surface steps).
-- **Content-out sizing & viewport shells**: Let controls expand with longer translations and zoom (`@container` collapse instead of narrow fixed pixel widths); use `dvh` and `safe-area-inset` on full-height shells.
+- **Content-out sizing & viewport shells**: Let controls expand with longer translations and zoom (`@container` collapse instead of narrow fixed pixel widths); use `dvh` and `safe-area-inset` on full-height shells. For wide timelines or dense comparison matrices, prefer local horizontal container scrolling with sticky row/lane headers over crushing a 2D view into a cramped single-screen stack.
 - **Performance, zero hover shift & purposeful motion**: Meet Core Web Vitals (`CLS < 0.1`, `INP < 200ms`, `LCP < 2.5s`), yield long client tasks (`scheduler.yield()` / Web Workers), and reserve space for media, bold active labels, and scrollbars (`scrollbar-gutter: stable`). Never render dynamic hover readouts inside wrapping flow chrome above charts/tables—use `pointer-events: none` floating tooltips or fixed-height slots with generous hit zones so hover causes `0px` layout shift. Give immediate visual feedback before commit, keep transitions interruptible, keep daily controls instant, limit purposeful `transform`/`opacity` transitions to `<= 200–300ms` (`ease-out` or spring), and honor `prefers-reduced-motion`.
 <!-- /required-reading: frontend-engineering-baseline -->
 
@@ -105,7 +105,7 @@ Verify every created or modified frontend surface in a real browser before hando
 1. **First-30-second clarity & 10x repeat action**: Purpose and main anomaly/action read immediately; repeating the core action 10 times causes zero row jumps or lost scroll position.
 2. **Data clarity & signifiers**: Proportions and trends read visually alongside exact numbers; interactive controls look operable at rest; system facts, AI specs, and human quotes stay distinct.
 3. **Measured accessibility**: Text contrast `>= 4.5:1` (large text, borders, focus rings, chart marks `>= 3:1`); full keyboard flow (`Tab`, `Enter`/`Space`, `Escape` focus return) with visible `:focus-visible`.
-4. **URL & async integrity**: Reload, shared URL, and Back/Forward restore exact view/filter/selection state; `loading`, `empty`, `error`, and `stale` states behave cleanly under rapid input.
+4. **URL, reload & async integrity**: Verify against a fresh port or clean cache context (avoiding stale in-memory tabs masking regressions); confirm cold reload, shared URL, Back/Forward query-parameter cleanup, reset/tombstone sync, and `loading`/`empty`/`error`/`stale` states behave cleanly under rapid input.
 5. **Bare-URL multi-viewport scroll & interaction audit**: Open the **exact bare default URL or file path** users open (not only test query/hash URLs) across mobile (`360–390px`), half-screen desktop (`760–800px`), standard (`1280–1440px`), and wide (`1920px+`) widths plus `200%` zoom, checking `prefers-reduced-motion` and `0px` hover shift.
 6. **Live scroll & eye-checked screenshots**: Scroll top, middle, and bottom and exercise real hover, hover-leave auto-dismiss, clicks, tabs, filters, drawers, sticky regions, and half-screen note reflow; inspect real screenshots by eye (and attach them when reporting UI work) to catch hover oscillation, stuck popovers, section-bottom note dumps, clipped labels, vertical 1-character CJK wrapping, or raw markup tokens.
 <!-- /required-reading: pre-delivery-ui-self-check -->

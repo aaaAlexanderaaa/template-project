@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 from typing import Any
 
 from .context_pack import build_context_pack, build_lineage_trace, collect_task_design_docs, select_primary_task_spec
@@ -12,6 +13,29 @@ from .git_telemetry import compare_git_refs, match_path_to_module
 from .import_scanner import STYLE_EXTS
 from .model import ProjectGraph, derive_module_source_ids
 from .validator import validate_project_graph
+
+_REVIEW_DOC_DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
+_REVIEW_DOC_SKIP_PREFIXES = ("docs/archive/", "docs/guides/", "docs/contracts/", "templates/")
+
+
+def _latest_review_doc(repo_docs: list[Any]) -> dict[str, str] | None:
+    best: tuple[str, str] | None = None
+    for doc in repo_docs:
+        rel = str(getattr(doc, "path", "") or "")
+        if not rel.startswith("docs/") or not rel.endswith(".md"):
+            continue
+        if rel.startswith(_REVIEW_DOC_SKIP_PREFIXES):
+            continue
+        name_l = Path(rel).name.lower()
+        if "review" not in name_l and "grill" not in name_l:
+            continue
+        m = _REVIEW_DOC_DATE_RE.search(name_l)
+        if not m:
+            continue
+        cand = (m.group(1), rel)
+        if best is None or cand > best:
+            best = cand
+    return {"date": best[0], "path": best[1]} if best else None
 
 
 def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") -> dict[str, Any]:
@@ -406,6 +430,7 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
             "modules_since_review": nudges["modules_since_review"],
             "grill_suggested": nudges["grill_suggested"],
             "last_review_sha": effective_anchor,
+            "latest_review_doc": _latest_review_doc(graph.repo_docs),
         },
         "test_run": graph.runtime_state.get("last_test_run", {}),
         "blocked_inbox": blocked_inbox,

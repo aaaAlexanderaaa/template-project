@@ -45,4 +45,6 @@ description: Challenge project direction, architecture, boundaries, UX, or Goodh
    after owner confirmation.
 5. Report evidence-backed findings plainly (using `templates/independent-review.md`
    when recording durable reviews), and run `python3 scripts/project.py mark-reviewed`
-   (or `--root .`) only after owner acceptance.
+   (or `--root .`) on a clean working tree once findings are resolved and the
+   owner confirms acceptance or moving forward, so `docs-policy.toml` updates
+   cleanly instead of drifting behind completed reviews.

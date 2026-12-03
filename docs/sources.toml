@@ -635,3 +635,19 @@ quote = '''
 - 把 adoption-and-synchronization.md 里近 200 行历史版本升级日志拆到独立升级日志文档，让契约本身变短；
 - 把已被 ADR-010 替代的 ADR-005 标为 superseded，并把已迁出到个人记忆的 200 行 SRC-022（docs/sources.toml）退出活跃状态，原文留给 git 历史。
 '''
+
+[[sources]]
+id = "SRC-050"
+date = "2026-12-02"
+status = "active"
+context = "Owner approval of five field-tested Pareto refinements distilled back from a downstream adopting repository (CJK text-wrap: balance fix, high-concurrency fan-out baseline calibrated honestly as a quality-helping floor rather than a gold standard, three live-browser frontend safeguards, >=2-consumer shared-primitive extraction rule, and dirty-worktree mark-reviewed clarity plus latest review date in status). Bullet lines are the agent-drafted proposals selected verbatim by the owner; the calibration sentence and closing acceptance are the owner's own words."
+quote = '''
+- 属于直接的预期违背：将条文修正为“拉丁标题适用 text-wrap: balance，中文/CJK 标题慎用，优先靠合理容器宽度与自然断行避免劈词”。
+- 不塞进常驻 AGENTS.md，在 delivery-and-verification.md 增加精简段落（或独立按需小技能），给出高并发批量生成/重构时的探针、文件/worktree 隔离、机械防漂移守卫与扩后盲审规范。
+这条我补充一下，你现在的内容质量也算不上太好，只能说勉强可接受，我只是同意这种做法有助于提高质量，但不认为它会是金标准
+- 补进 frontend-and-visual-discipline.md §3.2 / §3.4 / §5 与 frontend-design-engineering/SKILL.md（各只需 1–2 句精炼要点，不膨胀体积）。
+- 在 architecture-and-modularity.md 补一条正面约束：跨模块共享组件/框架以真实多处消费为前提（至少两处真实调用再抽离），评审中发现的零消费者抽象壳优先删除。
+- 在 grill.md / grill/SKILL.md 明确“独立审查整改并获负责人确认继续推进后，同步推进 mark-reviewed”；同时让 project.py mark-reviewed 在工作区脏时明确提示“仅写入临时态、未更新 docs-policy.toml”，并在 status 提示行附带最近一份审查记录日期。
+
+这些我都同意，都是小而有效的改动，在逻辑上是帕累托优化
+'''

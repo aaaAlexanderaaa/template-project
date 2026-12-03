@@ -202,3 +202,13 @@ specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "disc
 decisions = ["ADR-014"]
 sources = ["SRC-049"]
 selected_option = "Minimal-default init + external --root tools (--full / headless --self-contained / --with-web); split release notes; retire ADR-005/SRC-022; apply grill fixes + subtractions A1, B, C, D"
+
+[[tasks]]
+id = "T-218"
+milestone = "M-DIS-02"
+title = "Apply five field-tested Pareto refinements (2026.11.11): limit text-wrap: balance to Latin headings, add live-browser lazy-chunk/tombstone/local-scroll safeguards, add fan-out drift-containment baseline, enforce real-reuse abstraction boundary, and surface dirty-worktree mark-reviewed warnings plus latest review record dates in status"
+state = "ready_for_check"
+human_check = "pending"
+specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "perspective.context-pack", "perspective.server"]
+decisions = []
+sources = ["SRC-050"]
