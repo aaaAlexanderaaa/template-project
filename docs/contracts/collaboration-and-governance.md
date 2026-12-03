@@ -114,7 +114,7 @@ Both directions stay mechanically queryable via `python3 scripts/project.py trac
 - Verify unfamiliar APIs, standards, and external claims against primary
   sources rather than reconstructing from memory; expand through concrete
   practitioners and check counter-arguments on contested questions (see
-  [research-and-access.md](../guides/research-and-access.md)).
+  `docs/guides/research-and-access.md`).
 - When a tool or integration is unavailable (for example, an offline bridge or
   sandbox restriction), switch to a capability-preserving fallback with
   comparable evidence quality or report the exact remaining boundary plainly.

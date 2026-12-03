@@ -1,6 +1,6 @@
 // Role: Context Pack card builders, preserved form drafts, full file disclosure, doc sidenotes, and subsystem scale digest.
 // Out of scope: Page layout routing (app.js), topbar views (views.js), and SVG graph layout (charts.js/diagrams.js).
-// Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-016, SRC-019, SRC-022, SRC-040
+// Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-016, SRC-019, SRC-040
 
 import { escHtml, fmtInline, stripTicks, truncMiddle, fmtNum, renderPropBar, t, trStage, trTaskState, trHumanCheck, trCategory, trDecisionStatus } from "./i18n.js";
 import { slugifyHeading, renderMarkdownToHtml, stripCommentsOutsideCode } from "./markdown.js";
@@ -163,8 +163,8 @@ function _findTokenSec(markdown, token) {
 export function renderDocContentAndSidenotes(doc, data, lang) {
   if (!doc) return { proseHtml: "", sidenotes: [], headings: [] };
   const isMd = String(doc.path || "").toLowerCase().endsWith(".md");
-  const mod = doc.owner_module ? data?.capsules?.[doc.owner_module]?.module : null;
-  const pack = doc.owner_module ? data?.capsules?.[doc.owner_module] : null;
+  const mod = doc.owner_module ? data?.context_packs?.[doc.owner_module]?.module : null;
+  const pack = doc.owner_module ? data?.context_packs?.[doc.owner_module] : null;
   const headings = isMd ? extractMarkdownHeadings(doc.body_markdown || "") : [];
   const findSec = (re) => (headings.find((h) => re.test(h.text)) || headings[1] || headings[0])?.id || "";
   const sidenotes = [];
@@ -245,38 +245,10 @@ export function renderDocContentAndSidenotes(doc, data, lang) {
   return { proseHtml, sidenotes, headings };
 }
 
-/* Compatibility panel writers preserved for standalone helper harnesses */
-export function openDrawer(kicker, title, htmlBody) {
-  const kEl = document.getElementById("drawer-kicker"), tEl = document.getElementById("drawer-title"), bEl = document.getElementById("drawer-body");
-  if (kEl) kEl.textContent = kicker || "";
-  if (tEl) tEl.textContent = title || "";
-  if (bEl) bEl.innerHTML = htmlBody || "";
-}
-export function closeDrawer() { document.getElementById("drawer-root")?.classList.add("hidden"); }
-export function renderDocReader(doc, lang) { if (doc) openDrawer(trCategory(lang, doc.category), doc.title || doc.path, `<div>${escHtml(doc.path)}</div>${renderDocContentAndSidenotes(doc, null, lang).proseHtml}`); }
-export function renderDirectoryDrawer(dir, docsMap, lang) {
-  if (!dir) return;
-  const label = lang === "zh" ? (dir.label_zh || dir.path) : (dir.label_en || dir.path);
-  const items = (dir.doc_paths || []).map((p) => `<button type="button" class="btn-quiet" data-jump-doc="${escHtml(p)}">${escHtml(docsMap?.get(p)?.title || p)}</button>`).join("");
-  openDrawer(dir.path, label, `<div>${escHtml(lang === "zh" ? dir.summary_zh : dir.summary_en)}</div><div>${items}</div>`);
-}
-export function renderModuleDetail(modId, graph, lang) {
-  const cap = graph?.capsules?.[modId];
-  if (cap?.found) openDrawer(`${cap.domain?.name || ""} / ${modId}`, cap.module?.title || modId, buildContextPackHtml(cap, graph, lang, false));
-}
-export function renderMilestoneDetail(ms, domainName, lang) {
-  if (ms) openDrawer(domainName || "", `${ms.id} · ${ms.name || ""}`, (ms.tasks || []).map((tk) => `<div><strong>${escHtml(tk.id)}</strong> · ${escHtml(tk.title)} (${escHtml(trTaskState(lang, tk.state))})</div>`).join(""));
-}
-export function renderTraceDetail(traceId, graph, lang) {
-  const tr = (graph?.provenance_nodes || []).find((n) => n.id === traceId)?.trace;
-  if (tr?.found) openDrawer(tr.anchor_type === "source" ? "SRC" : "ADR", `${tr.id}${tr.title ? ` · ${tr.title}` : ""}`, `${tr.quote ? `<div class="quote-box">${escHtml(tr.quote)}</div>` : ""}<div>${(tr.modules || []).map((m) => `<span>${escHtml(m.id)}</span>`).join(" ")}</div>`);
-}
-export function renderBlockedModal(item, lang) { if (item) openDrawer(item.task_id, item.blocker_question || item.title, `<div class="quote-box">${escHtml(item.source_quote || "")}</div>`); }
-
 export function taskPackFromGraph(graph, dom, ms, tk) {
   const specs = tk.specs || [];
-  const firstModId = specs.find((s) => s.startsWith("ui.") && graph.capsules?.[s]) || specs.find((s) => graph.capsules?.[s]) || "";
-  const base = firstModId ? graph.capsules[firstModId] : null;
+  const firstModId = specs.find((s) => s.startsWith("ui.") && graph.context_packs?.[s]) || specs.find((s) => graph.context_packs?.[s]) || "";
+  const base = firstModId ? graph.context_packs[firstModId] : null;
   const provMap = new Map((graph.provenance_nodes || []).map((n) => [n.id, n.trace]));
   const pivotMap = new Map((graph.timeline?.pivots || []).map((p) => [p.id, p]));
   const srcIds = (tk.sources || []).filter(Boolean);
@@ -427,7 +399,7 @@ export function buildDocDrawerResultsHtml(graph, uiState) {
 }
 
 export function inboxPackFromGraph(graph, item, blocked) {
-  const base = item.module_id ? graph.capsules?.[item.module_id] : null;
+  const base = item.module_id ? graph.context_packs?.[item.module_id] : null;
   return {
     target: item.task_id,
     domain: { id: item.domain_id, name: item.domain_name },

@@ -372,7 +372,8 @@ class ProjectCliAndServerTests(unittest.TestCase):
             self.assertIn("unclaimed_source", strict1.stdout)
             st1 = subprocess.run([sys.executable, "-B", str(repo1 / "scripts" / "project.py"), "status", "--json"], cwd=repo1, capture_output=True, text=True, check=True)
             st1_data = json.loads(st1.stdout)
-            file_paths = {f["path"] for cap in st1_data.get("capsules", {}).values() for f in cap.get("telemetry", {}).get("files", [])}
+            self.assertNotIn("capsules", st1_data)
+            file_paths = {f["path"] for cap in st1_data.get("context_packs", {}).values() for f in cap.get("telemetry", {}).get("files", [])}
             self.assertIn("backend/app.vue", file_paths)
             self.assertIn("scripts/deploy.py", file_paths)
             self.assertIn("manage.py", file_paths)
@@ -468,6 +469,7 @@ class ProjectCliAndServerTests(unittest.TestCase):
             self.assertIn("usable", sync_empty.stdout)
             self.assertNotIn("New Project", sync_empty.stdout)
             self.assertNotIn("preserved existing docs/README.md", sync_empty.stdout)
+            self.assertFalse((nospec / "docs" / "README.md").exists())
             self.assertFalse((nospec / "docs" / "specs" / "example").exists())
             self.assertFalse((nospec / "src" / "example").exists())
             self.assertFalse((nospec / "tests" / "test_smoke.py").exists())
@@ -494,7 +496,7 @@ class ProjectCliAndServerTests(unittest.TestCase):
                 self.assertNotIn("[adoption]", policy_txt)
                 self.assertIn(f'language = "{lang}"', policy_txt)
 
-                # Root single-file script is auto-detected by external --root status/check
+                # Root single-file script is auto-detected by external --root status/check (with --root before or after subcommand)
                 (repo / "tool.py").write_text("def run():\n    return 1\n", encoding="utf-8")
                 chk = subprocess.run(
                     [sys.executable, "-B", str(SCRIPTS_DIR / "check_docs.py"), "--root", str(repo), "--strict"],
@@ -503,19 +505,23 @@ class ProjectCliAndServerTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
-                st = subprocess.run(
-                    [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "--root", str(repo), "status", "--json"],
-                    capture_output=True,
-                    text=True,
-                    check=True,
-                )
-                st_data = json.loads(st.stdout)
-                self.assertEqual(st_data["project"]["name"], name)
-                self.assertGreaterEqual(st_data["project"]["total_loc"], 2)
+                for st_args in (
+                    ("--root", str(repo), "status", "--json"),
+                    ("status", "--root", str(repo), "--json"),
+                ):
+                    st = subprocess.run(
+                        [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), *st_args],
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    )
+                    st_data = json.loads(st.stdout)
+                    self.assertEqual(st_data["project"]["name"], name)
+                    self.assertGreaterEqual(st_data["project"]["total_loc"], 2)
 
-                # 2. Grow cleanly into --full (upgrades unmodified minimal AGENTS & policy, keeps scripts external)
+                # 2. Grow cleanly into --full WITHOUT re-passing --name/--lang/--stage: preserves existing metadata & upgrades unmodified AGENTS.md
                 grow = subprocess.run(
-                    [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(repo), "--name", name, "--lang", lang, "--stage", "usable", "--full"],
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(repo), "--full"],
                     capture_output=True,
                     text=True,
                     check=False,
@@ -524,8 +530,22 @@ class ProjectCliAndServerTests(unittest.TestCase):
                 self.assertTrue((repo / "ARCHITECTURE.md").is_file())
                 self.assertTrue((repo / "docs" / "sources.toml").is_file())
                 self.assertFalse((repo / "scripts").exists())
+                arch_full = (repo / "ARCHITECTURE.md").read_text(encoding="utf-8")
+                self.assertIn(name, arch_full)
+                pol_full = (repo / "docs-policy.toml").read_text(encoding="utf-8")
+                self.assertIn(f'language = "{lang}"', pol_full)
                 agents_full = (repo / "AGENTS.md").read_text(encoding="utf-8")
                 self.assertIn("docs/sources.toml", agents_full)
+                if lang == "zh":
+                    self.assertIn("系统架构总览", arch_full)
+                    self.assertIn("平实直接的中文", agents_full)
+                chk_grown = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "check_docs.py"), "--root", str(repo)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(chk_grown.returncode, 0, chk_grown.stdout + chk_grown.stderr)
 
                 # Add a module spec -> ownership & Role header enforcement activates automatically
                 (repo / "docs" / "specs" / "core").mkdir(parents=True, exist_ok=True)
@@ -546,6 +566,20 @@ class ProjectCliAndServerTests(unittest.TestCase):
                 self.assertNotEqual(chk_missing_role.returncode, 0)
                 self.assertIn("missing_role_header", chk_missing_role.stdout)
 
+                # Ready-for-sign-off tasks show up in terminal `project.py status`
+                (repo / "docs" / "work.toml").write_text(
+                    (repo / "docs" / "work.toml").read_text(encoding="utf-8").replace('state = "active"', 'state = "ready_for_check"'),
+                    encoding="utf-8",
+                )
+                st_text = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "status", "--root", str(repo)],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertIn("T-01", st_text.stdout)
+                self.assertTrue("READY FOR OWNER SIGN-OFF" in st_text.stdout or "等待负责人验收" in st_text.stdout, st_text.stdout)
+
                 # 3. Simplify back: remove docs/specs and [adoption] -> external --root check passes again cleanly
                 shutil.rmtree(repo / "docs" / "specs")
                 simplified_pol = re.sub(r"(?ms)^\[adoption\].*?(?=^\[|\Z)", "", (repo / "docs-policy.toml").read_text(encoding="utf-8"))
@@ -558,7 +592,7 @@ class ProjectCliAndServerTests(unittest.TestCase):
                 )
                 self.assertEqual(chk_back.returncode, 0, chk_back.stdout + chk_back.stderr)
 
-        # 4. Un-vendoring a self-contained repo + --sync does not re-inject scripts; non-UI repo skips frontend assets; --skills opt-in works
+        # 4. Un-vendoring a self-contained repo + --sync does not re-inject scripts; non-UI repo skips frontend assets and web UI by default; --skills opt-in & --sync refresh works
         with tempfile.TemporaryDirectory() as tmp2:
             cli_repo = Path(tmp2)
             (cli_repo / "app").mkdir()
@@ -571,12 +605,13 @@ class ProjectCliAndServerTests(unittest.TestCase):
             )
             self.assertEqual(sc.returncode, 0, sc.stdout + sc.stderr)
             self.assertTrue((cli_repo / "scripts" / "projectlib").is_dir())
+            self.assertFalse((cli_repo / "scripts" / "projectlib" / "web").exists())
             self.assertTrue((cli_repo / ".agents" / "skills" / "grill" / "SKILL.md").is_file())
             self.assertFalse((cli_repo / ".agents" / "skills" / "frontend-design-engineering" / "SKILL.md").exists())
             self.assertFalse((cli_repo / "templates" / "design-system.md").exists())
             self.assertFalse((cli_repo / "templates" / "surface-spec.md").exists())
 
-            # Remove vendored scripts/contracts to switch back to external --root tooling; --sync respects the pruning
+            # Remove vendored scripts/contracts to switch back to external --root tooling; --sync respects the pruning and stays clean under check_docs
             shutil.rmtree(cli_repo / "scripts")
             shutil.rmtree(cli_repo / "docs" / "contracts")
             (cli_repo / "docs-policy.toml").write_text(
@@ -594,6 +629,13 @@ class ProjectCliAndServerTests(unittest.TestCase):
             self.assertIn("release-notes.md", res_sync.stdout)
             self.assertFalse((cli_repo / "scripts").exists())
             self.assertFalse((cli_repo / "docs" / "contracts").exists())
+            chk_pruned = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "check_docs.py"), "--root", str(cli_repo)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(chk_pruned.returncode, 0, chk_pruned.stdout + chk_pruned.stderr)
 
         with tempfile.TemporaryDirectory() as tmp3:
             opt_repo = Path(tmp3)
@@ -608,6 +650,197 @@ class ProjectCliAndServerTests(unittest.TestCase):
             self.assertTrue((opt_repo / ".agents" / "skills" / "deep-research" / "SKILL.md").is_file())
             self.assertFalse((opt_repo / ".agents" / "skills" / "frontend-design-engineering").exists())
             self.assertFalse((opt_repo / "scripts").exists())
+            # Customize AGENTS.md -> growing with --full preserves it and prints merge hint
+            (opt_repo / "AGENTS.md").write_text("# Custom Minimal Rules\nKeep my local rule.\n", encoding="utf-8")
+            grow_custom = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(opt_repo), "--full"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(grow_custom.returncode, 0, grow_custom.stdout + grow_custom.stderr)
+            self.assertIn("Keep my local rule.", (opt_repo / "AGENTS.md").read_text(encoding="utf-8"))
+            self.assertIn("preserved existing AGENTS.md", grow_custom.stdout)
+            # --sync refreshes already-installed skills without copying scripts or adding unselected skills
+            (opt_repo / ".agents" / "skills" / "grill" / "SKILL.md").write_text("# Stale grill skill\n", encoding="utf-8")
+            sync_sk = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(opt_repo), "--sync"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(sync_sk.returncode, 0, sync_sk.stdout + sync_sk.stderr)
+            self.assertNotIn("Stale grill skill", (opt_repo / ".agents" / "skills" / "grill" / "SKILL.md").read_text(encoding="utf-8"))
+            self.assertFalse((opt_repo / "scripts").exists())
+            self.assertFalse((opt_repo / ".agents" / "skills" / "frontend-design-engineering").exists())
+
+        # 5. --sync protects product-owned templates/ and docs/guides/, never creates missing docs/sources/work/README,
+        # never re-injects deleted files or opted-out skills in headless --self-contained repos, and growth preserves custom policy + name + review_anchor_sha.
+        with tempfile.TemporaryDirectory() as tmp4:
+            web_app = Path(tmp4)
+            subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(web_app), "--name", "Flask App"],
+                check=True,
+                capture_output=True,
+            )
+            (web_app / "templates").mkdir()
+            (web_app / "templates" / "index.html").write_text("<h1>Hello</h1>\n", encoding="utf-8")
+            (web_app / "docs" / "guides").mkdir(parents=True)
+            (web_app / "docs" / "guides" / "README.md").write_text("# My Product Guides\n", encoding="utf-8")
+            (web_app / "docs" / "guides" / "deploy.md").write_text("# Deploy Guide\n", encoding="utf-8")
+            (web_app / "ARCHITECTURE.md").write_text("---\nid: system.root\nname: Flask App\nstage: prototype\n---\n# Architecture\n", encoding="utf-8")
+            sync_web = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(web_app), "--sync"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(sync_web.returncode, 0, sync_web.stdout + sync_web.stderr)
+            self.assertFalse((web_app / "templates" / "adr.md").exists(), "Product templates/ must not receive governance templates on --sync")
+            self.assertEqual((web_app / "docs" / "guides" / "README.md").read_text(encoding="utf-8"), "# My Product Guides\n")
+            self.assertFalse((web_app / "docs" / "guides" / "grill.md").exists())
+            self.assertFalse((web_app / "docs" / "README.md").exists(), "--sync must never create missing docs/README.md")
+            self.assertFalse((web_app / "docs" / "sources.toml").exists(), "--sync must never create missing docs/sources.toml")
+            self.assertFalse((web_app / "docs" / "work.toml").exists(), "--sync must never create missing docs/work.toml")
+            chk_web = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "check_docs.py"), "--root", str(web_app), "--strict"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(chk_web.returncode, 0, chk_web.stdout + chk_web.stderr)
+
+        with tempfile.TemporaryDirectory() as tmp5:
+            ci_repo = Path(tmp5)
+            subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(ci_repo), "--name", "CI Core", "--full", "--self-contained", "--skills", "none"],
+                check=True,
+                capture_output=True,
+            )
+            # 1. Simulate upgrading a 2026.11.9 self-contained repo (has docs/guides/README.md + onboarding.md, missing new release-notes.md):
+            # --sync must deliver release-notes.md so check_docs --strict stays clean with zero broken links.
+            (ci_repo / "docs" / "guides" / "release-notes.md").unlink()
+            # 2. Prune docs/contracts/README.md + one contract and one template while keeping scripts/ for CI;
+            # --sync must NOT re-inject deleted standalone contracts, templates, or core skills.
+            (ci_repo / "docs" / "contracts" / "README.md").unlink()
+            (ci_repo / "docs" / "contracts" / "frontend-and-visual-discipline.md").unlink()
+            (ci_repo / "templates" / "charter.md").unlink()
+            sync_ci = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(ci_repo), "--sync"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(sync_ci.returncode, 0, sync_ci.stdout + sync_ci.stderr)
+            self.assertTrue((ci_repo / "docs" / "guides" / "release-notes.md").is_file())
+            self.assertFalse((ci_repo / "docs" / "contracts" / "frontend-and-visual-discipline.md").exists())
+            self.assertFalse((ci_repo / "templates" / "charter.md").exists())
+            self.assertFalse((ci_repo / ".agents" / "skills").exists())
+            chk_ci = subprocess.run(
+                [sys.executable, "-B", str(ci_repo / "scripts" / "check_docs.py"), "--strict"],
+                cwd=ci_repo,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(chk_ci.returncode, 0, chk_ci.stdout + chk_ci.stderr)
+
+            # Adding --self-contained to an already --full repo without --name preserves project name (including fallback from ARCHITECTURE.md)
+            pol_no_name = re.sub(r'^\s*name\s*=.*\r?\n?', "", (ci_repo / "docs-policy.toml").read_text(encoding="utf-8"), flags=re.MULTILINE)
+            (ci_repo / "docs-policy.toml").write_text(pol_no_name, encoding="utf-8")
+            add_sc = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(ci_repo), "--self-contained"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(add_sc.returncode, 0, add_sc.stdout + add_sc.stderr)
+            self.assertIn("name=CI Core", add_sc.stdout)
+            self.assertNotIn("New Project", add_sc.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp6:
+            cust_repo = Path(tmp6)
+            subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(cust_repo), "--name", "Custom Policy", "--lang", "en"],
+                check=True,
+                capture_output=True,
+            )
+            # Add custom budgets, commands, doc_roots, and review_anchor_sha before growing to --full
+            pol_p = cust_repo / "docs-policy.toml"
+            pol_p.write_text(
+                pol_p.read_text(encoding="utf-8")
+                + '\n[collaboration]\nmode = "unattended"\nreview_anchor_sha = "deadbeef"\n\n[layout]\nsource_roots = ["src"]\ndoc_roots = ["notes"]\n\n[budgets]\nmax_source_lines = 400\n\n[commands]\ntest = "pytest"\n',
+                encoding="utf-8",
+            )
+            grow_cust = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(cust_repo), "--full"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(grow_cust.returncode, 0, grow_cust.stdout + grow_cust.stderr)
+            import tomllib
+            grown_cfg = tomllib.loads(pol_p.read_text(encoding="utf-8"))
+            self.assertEqual(grown_cfg["project"]["name"], "Custom Policy")
+            self.assertEqual(grown_cfg["collaboration"]["mode"], "unattended")
+            self.assertEqual(grown_cfg["collaboration"]["review_anchor_sha"], "deadbeef")
+            self.assertEqual(grown_cfg["layout"]["doc_roots"], ["notes"])
+            self.assertEqual(grown_cfg["budgets"]["max_source_lines"], 400)
+            self.assertEqual(grown_cfg["commands"]["test"], "pytest")
+            self.assertIn("adoption", grown_cfg)
+            self.assertIn("severity", grown_cfg)
+            # Incremental --skills call without --sync must NOT clobber review_anchor_sha
+            add_sk = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(cust_repo), "--skills", "grill"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(add_sk.returncode, 0, add_sk.stdout + add_sk.stderr)
+            self.assertEqual(tomllib.loads(pol_p.read_text(encoding="utf-8"))["collaboration"]["review_anchor_sha"], "deadbeef")
+            # --sync must never alter [adoption].stage even if code exists without docs/specs
+            (cust_repo / "src").mkdir(exist_ok=True)
+            (cust_repo / "src" / "a.py").write_text("# Role: A.\n", encoding="utf-8")
+            shutil.rmtree(cust_repo / "docs" / "specs")
+            pol_p.write_text(pol_p.read_text(encoding="utf-8").replace('stage = "observed"', 'stage = "adopted"'), encoding="utf-8")
+            sync_stage = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(cust_repo), "--sync"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(sync_stage.returncode, 0, sync_stage.stdout + sync_stage.stderr)
+            self.assertEqual(tomllib.loads(pol_p.read_text(encoding="utf-8"))["adoption"]["stage"], "adopted")
+
+        # 6. Minimal -> --full on a repo with NO git commits must strip template-project's review_anchor_sha;
+        # incremental --skills on an unnamed repo must not stamp name = "New Project".
+        with tempfile.TemporaryDirectory() as tmp7:
+            nogit = Path(tmp7)
+            subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(nogit), "--name", "NoGit App"],
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(nogit), "--full"],
+                check=True,
+                capture_output=True,
+            )
+            nogit_pol = (nogit / "docs-policy.toml").read_text(encoding="utf-8")
+            self.assertNotIn("review_anchor_sha", nogit_pol, "Template review_anchor_sha leaked into git-less repo")
+
+            # Remove name from policy and ARCHITECTURE.md frontmatter -> incremental --skills must not stamp "New Project"
+            (nogit / "docs-policy.toml").write_text(
+                re.sub(r'^\s*name\s*=.*\r?\n?', "", nogit_pol, flags=re.MULTILINE),
+                encoding="utf-8",
+            )
+            (nogit / "ARCHITECTURE.md").write_text("# Unnamed Repo\nPlain overview.\n", encoding="utf-8")
+            subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(nogit), "--skills", "grill"],
+                check=True,
+                capture_output=True,
+            )
+            self.assertNotIn("New Project", (nogit / "docs-policy.toml").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -43,15 +43,19 @@ Learn the engineering discipline from /path/to/template-project:
    skills. Run checks anytime from `template-project` with `--root`:
    ```bash
    python3 /path/to/template-project/scripts/check_docs.py --root /path/to/new-repo
-   python3 /path/to/template-project/scripts/project.py status --root /path/to/new-repo
+   python3 /path/to/template-project/scripts/project.py --root /path/to/new-repo status
+   python3 /path/to/template-project/scripts/read_rules.py --root /path/to/new-repo prepare --concern architecture
    ```
 3. When the project grows multiple coupled modules or cross-session decision
-   history, expand cleanly with `--full` (and add `--self-contained` only if the
-   repository needs vendored scripts for standalone CI):
+   history, expand cleanly with `--full` (existing project name, language, and
+   stage in `docs-policy.toml` are preserved automatically). Add
+   `--self-contained` only if standalone CI needs headless local checker scripts
+   (add `--with-web` only if the target repo also needs offline local web UI
+   assets):
    ```bash
-   python3 scripts/project.py init --target /path/to/repo --full --lang zh
-   # Standalone CI with vendored scripts, contracts, templates, and matching skills:
-   python3 scripts/project.py init --target /path/to/repo --full --self-contained --lang zh
+   python3 scripts/project.py init --target /path/to/repo --full
+   # Standalone CI with headless checker scripts, contracts, templates, and matching skills:
+   python3 scripts/project.py init --target /path/to/repo --full --self-contained
    ```
 
 ### Path B — Existing Codebase (Small Scripts to 100k+ LOC Multi-Subsystem Repos)
@@ -71,7 +75,7 @@ Learn the engineering discipline from /path/to/template-project:
      (adding `--self-contained` only when standalone CI needs local scripts).
      `--full` sets `[adoption] stage = "observed"` and populates detected
      `source_roots` while leaving Day-0 task `specs = []`. Run
-     `python3 <template>/scripts/project.py status --root .` to inspect modules,
+     `python3 <template>/scripts/project.py --root . status` to inspect modules,
      group directories into bounded domains under `docs/specs/`, and tighten
      `[adoption] stage` to `"adopted"` once ownership globs cover active roots.
    - **Cloned or copied `template-project` checkout**: Running `project.py init`
@@ -79,8 +83,8 @@ Learn the engineering discipline from /path/to/template-project:
      while keeping self-contained tools clean.
    - **Simplifying later**: If a codebase is refactored into a simpler shape,
      remove obsolete specs, superseded early trade-offs, or vendored `scripts/`
-     directly; external `--root` checks and `--sync` adapt cleanly without
-     re-injecting deleted scripts.
+     / `docs/contracts/` / `docs/guides/` directly; external `--root` checks
+     and `--sync` adapt cleanly without re-injecting deleted files.
 
 ### Path C — Upgrading an Older `template-project` Checkout
 
@@ -88,11 +92,11 @@ Learn the engineering discipline from /path/to/template-project:
    the `discipline_version` delta and whether scripts are external or vendored.
 2. Run `python3 <template>/scripts/project.py init --target <repo> --sync`.
    What it refreshes, preserves, and prints is defined once in
-   [adoption-and-synchronization.md](../contracts/adoption-and-synchronization.md#3-incremental-discipline_version-upgrades).
+   `docs/contracts/adoption-and-synchronization.md#incremental-version-sync`.
    (Pass `--self-contained` with `--sync` only if you want to add or refresh
    vendored scripts into an external-tool repo.)
 3. Merge new or rewritten rules from the printed starter `AGENTS` file, fix any
    hardcoded `discipline_version` lines it lists, and apply relevant entries in
-   [release-notes.md](release-notes.md).
+   `docs/guides/release-notes.md` (local copy or in `template-project`).
 4. If the repository still has legacy v1 long-form document templates, move them
    to `archive/` instead of keeping them in active paths.

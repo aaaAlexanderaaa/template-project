@@ -127,7 +127,7 @@ class SsotAndCheckDocsTests(unittest.TestCase):
     def test_current_template_repository_passes_strict_validation(self) -> None:
         graph = load_project_graph(ROOT)
         self.assertEqual(len(graph.domains), 4)
-        self.assertEqual(len(graph.modules), 13)
+        self.assertEqual(len(graph.modules), 14)
         self.assertGreaterEqual(len(graph.sources), 10)
         self.assertIn("SRC-019", graph.sources)
         self.assertGreaterEqual(len(graph.repo_docs), 35)
@@ -370,16 +370,44 @@ flowchart TD
             self.assertIn("src/web/view.ts", vio_files)
             self.assertIn("src/web/index.html", vio_files)
 
-    def test_banned_jargon_and_unresolved_placeholder_detection(self) -> None:
+    def test_unresolved_placeholder_and_retired_domain_readme_source(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _build_minimal_repo(root)
-            _write(root, "README.md", "# Demo\n使用上下文胶囊管理 {{PROJECT_NAME}}。\n")
+            _write(root, "README.md", "# Demo\n使用说明 {{PROJECT_NAME}}。\n")
+            _write(
+                root,
+                "docs/sources.toml",
+                (root / "docs" / "sources.toml").read_text(encoding="utf-8")
+                + '\n[[sources]]\nid = "SRC-002"\ndate = "2026-11-02"\nstatus = "retired"\ncontext = "Old"\nquote = "Retired quote."\n',
+            )
+            _write(
+                root,
+                "docs/specs/core/README.md",
+                "---\ndomain: core\nname: Core\nstage: stable\npromise: ok\n---\n# Core\n\n```mermaid\nflowchart LR\n  A[\"Legacy SRC-002\"] --> B\n```\n",
+            )
+            _write(
+                root,
+                "docs/specs/core.md",
+                (root / "docs" / "specs" / "core.md").read_text(encoding="utf-8") + "\nBody note citing SRC-002.\n",
+            )
             graph = load_project_graph(root)
             findings, _ = validate_project_graph(graph)
-            codes = {f.rule_id for f in findings}
-            self.assertIn("plain_language_jargon", codes)
-            self.assertIn("unresolved_placeholder", codes)
+            by_rule_path = {(f.rule_id, f.path) for f in findings}
+            self.assertIn(("unresolved_placeholder", "README.md"), by_rule_path)
+            self.assertIn(("retired_source_reference", "docs/specs/core/README.md"), by_rule_path)
+            self.assertIn(("retired_source_reference", "docs/specs/core.md"), by_rule_path)
+            # Frontmatter-only retired source in a module spec must be reported once (not duplicated by body scan)
+            _write(
+                root,
+                "docs/specs/core.md",
+                (root / "docs" / "specs" / "core.md").read_text(encoding="utf-8")
+                .replace("sources: [SRC-001]", "sources: [SRC-001, SRC-002]")
+                .replace("\nBody note citing SRC-002.\n", "\n"),
+            )
+            f_fm, _ = validate_project_graph(load_project_graph(root))
+            core_ret = [f for f in f_fm if f.rule_id == "retired_source_reference" and f.path == "docs/specs/core.md"]
+            self.assertEqual(len(core_ret), 1, f"Expected single retired_source_reference for frontmatter-only citation: {core_ret}")
 
     def test_day_zero_synthetic_modules_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -418,7 +446,6 @@ flowchart TD
             graph = load_project_graph(root)
             findings, nudges = validate_project_graph(graph)
             by_file_rule = {(f.rule_id, f.path) for f in findings}
-            self.assertIn(("plain_language_jargon", "src/ui/App.tsx"), by_file_rule)
             self.assertNotIn(("unresolved_placeholder", "src/ui/Widget.vue"), by_file_rule)
             self.assertIn(("project_language_mismatch", "docs/specs/ui.md"), by_file_rule)
             self.assertTrue(nudges["touched_docs"])
@@ -444,6 +471,8 @@ flowchart TD
             self.assertIn(("project_language_mismatch", "docs/specs/core/work.toml"), rules_by_path)
             self.assertIn(("project_language_mismatch", "docs/specs/core/README.md"), rules_by_path)
             self.assertIn(("incomplete_spec_structure", "docs/specs/core/README.md"), rules_by_path)
+            struct_sevs = {f.severity for f in findings if f.rule_id == "incomplete_spec_structure"}
+            self.assertEqual(struct_sevs, {"advisory"})
 
     def test_severity_keys_decoupled_from_startup_disclaimers(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -454,21 +483,21 @@ flowchart TD
             )
             pol = pol.replace('identity = "product"', 'identity = "product"\nlanguage = "zh"')
             _write(root, "docs-policy.toml", pol)
-            _write(root, "README.md", "# Demo\n使用上下文胶囊展示界面。\n")
+            _write(root, "AGENTS.md", "# 协作规则\n这里仅作说明，不能证明系统正确。\n")
             _write(root, "docs/specs/ui.md", '---\nid: ui.view\ndomain: core\nowns: ["src/ui/**"]\nsources: [SRC-001]\npromise: UI.\n---\n# UI\nEnglish body only.\n')
             graph = load_project_graph(root)
             findings, _ = validate_project_graph(graph, strict=True)
             rules = {(f.rule_id, f.severity) for f in findings}
             # Wording heuristics remind without failing builds even under --strict (ADR-008, ADR-009).
-            self.assertIn(("plain_language_jargon", "advisory"), rules)
+            self.assertIn(("disclaimer_phrases", "advisory"), rules)
             self.assertIn(("project_language_mismatch", "error"), rules)
 
-            pol_off = pol + 'plain_language_jargon = "off"\nproject_language_mismatch = "off"\n'
+            pol_off = pol + 'disclaimer_phrases = "off"\nproject_language_mismatch = "off"\n'
             _write(root, "docs-policy.toml", pol_off)
             graph2 = load_project_graph(root)
             findings2, _ = validate_project_graph(graph2, strict=True)
             rule_ids2 = {f.rule_id for f in findings2}
-            self.assertNotIn("plain_language_jargon", rule_ids2)
+            self.assertNotIn("disclaimer_phrases", rule_ids2)
             self.assertNotIn("project_language_mismatch", rule_ids2)
 
     def test_recursive_double_star_globs_and_dynamic_route_paths(self) -> None:
@@ -526,7 +555,7 @@ flowchart TD
             _write(root, "docs-policy.toml", pol)
             _write(root, "RUNBOOK.md", "# Ops Runbook\nSee [node](hosts/node1.md).\n")
             _write(root, "hosts/node1.md", '# Node 1\nSee [missing](../runbooks/nope.md) and discipline_version = "2026.11.1".\n')
-            _write(root, "runbooks/deploy.md", "# Deploy\n使用上下文胶囊部署。\n")
+            _write(root, "runbooks/deploy.md", "# Deploy\nRun with {{DEPLOY_ENV}}.\n")
             _write(root, "hosts/archive/old.md", "# Old\nBroken [link](missing.md) ignored in archive.\n")
             graph = load_project_graph(root)
             findings, _ = validate_project_graph(graph)
@@ -534,7 +563,7 @@ flowchart TD
             self.assertIn(("invalid_doc_root", "docs-policy.toml"), by_rule_path)
             self.assertIn(("broken_link", "hosts/node1.md"), by_rule_path)
             self.assertIn(("hardcoded_version", "hosts/node1.md"), by_rule_path)
-            self.assertIn(("plain_language_jargon", "runbooks/deploy.md"), by_rule_path)
+            self.assertIn(("unresolved_placeholder", "runbooks/deploy.md"), by_rule_path)
             self.assertNotIn(("broken_link", "hosts/archive/old.md"), by_rule_path)
             doc_paths = {d.path: d.category for d in graph.repo_docs}
             self.assertEqual(doc_paths.get("RUNBOOK.md"), "guide")

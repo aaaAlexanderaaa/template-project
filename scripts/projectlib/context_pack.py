@@ -326,9 +326,6 @@ def build_context_pack(graph: ProjectGraph, target: str) -> dict[str, Any]:
     return {"found": False, "query": target, "message": f"No module, domain, document, source, decision, or task matched `{target}`."}
 
 
-build_context_capsule = build_context_pack
-
-
 def build_lineage_trace(graph: ProjectGraph, node_id: str) -> dict[str, Any]:
     """Compute bidirectional traceability (`Source <-> Decision/Spec <-> Tasks/Code`)."""
     node_id = node_id.strip()

@@ -251,7 +251,7 @@ quote = '''
 id = "SRC-025"
 date = "2026-11-24"
 status = "active"
-context = "Owner choices on information-organization scope, owner preference transfer to adopting projects, and resolving the tertiary ink contrast conflict. Lines A1-A3 are option texts written by the agent and selected by the owner"
+context = "Owner choices on information-organization scope (A1, active), owner preference transfer to adopting projects (A2, superseded by SRC-038 / ADR-010 which made templates domain-neutral), and resolving the tertiary ink contrast conflict (A3, active). Lines A1-A3 are option texts written by the agent and selected by the owner"
 quote = '''
 A1: (Recommended) 一份新契约同时覆盖三类：项目文档、界面信息架构、面向读者的知识内容（含范围、时效、饱和）
 A2: (Recommended) 作为“默认偏好”随模板下发，单独成节并标明可由下游项目的主人替换；原则与最佳实践对所有项目强制

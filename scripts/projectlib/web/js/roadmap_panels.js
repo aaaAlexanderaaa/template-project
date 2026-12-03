@@ -1,6 +1,6 @@
 // Role: Pure HTML renderers for Roadmap Provenance Lineage & Git Diff + Test Verification sub-tabs with inspector support.
 // Out of scope: Overview/Boundaries/Docs views (views.js), network calls (app.js), and raw SVG math (charts.js).
-// Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-016, SRC-017, SRC-022, SRC-040
+// Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-016, SRC-017, SRC-040
 
 import { escHtml, fmtInline, stripTicks, truncMiddle, fmtNum, fmtStatusCount, renderPropBar, t, trDecisionStatus, trDiffDomain, trFileStatus } from "./i18n.js";
 import { renderProvenanceSvg } from "./charts.js";

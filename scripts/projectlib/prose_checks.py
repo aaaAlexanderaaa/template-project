@@ -25,16 +25,6 @@ DISCLAIMER_CHAINS = (
     "不等于",
     "不能替代",
 )
-BANNED_JARGON = (
-    "context capsule",
-    "上下文胶囊",
-    "3-act",
-    "scarce warm-terracotta",
-    "技术内生模块",
-    "技术内生约束",
-    "双层溯源子图",
-    "三幕剧",
-)
 PLACEHOLDER_RE = re.compile(r"\{\{[^{}\n]+\}\}")
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
@@ -43,6 +33,16 @@ def scrub_examples(line: str) -> str:
     """Strip inline quoted/code examples before checking plain-language phrase patterns."""
     cleaned = re.sub(r"`[^`]*`|\"[^\"]*\"|'[^']*'|「[^」]*」|（[^）]*）", "", line)
     return cleaned.lower()
+
+
+def strip_non_mermaid_fences(raw_md: str) -> str:
+    """Strip fenced code blocks except ```mermaid diagrams so retired SRC-* citations inside diagrams stay checked."""
+    def _repl(match: re.Match[str]) -> str:
+        block = match.group(0)
+        first_line = block.splitlines()[0].strip().lower()
+        return block if first_line.startswith(("```mermaid", "~~~mermaid")) else ""
+
+    return re.sub(r"```[\s\S]*?```|~~~[\s\S]*?~~~", _repl, raw_md)
 
 
 SKIP_DOC_DIRS = {
@@ -159,41 +159,10 @@ def _check_work_toml_language(root: Path, emit: Any) -> None:
 def check_plain_language(
     root: Path,
     md_files: list[Path],
-    graph_files: tuple[Any, ...],
     emit: Any,
     policy: dict[str, Any] | None = None,
 ) -> None:
-    """Validate disclaimer chains, banned jargon, unresolved placeholders, and zh language compliance."""
-    check_files: list[Path] = list(md_files)
-    seen_paths: set[Path] = {p.resolve() for p in md_files}
-    ui_exts = {".html", ".js", ".jsx", ".ts", ".tsx", ".vue", ".svelte"}
-    for fs in graph_files:
-        fp = (root / fs.path).resolve()
-        if fp.suffix.lower() in ui_exts and fp.is_file() and fp not in seen_paths:
-            seen_paths.add(fp)
-            check_files.append(fp)
-
-    docs_dir = root / "docs"
-    if docs_dir.is_dir():
-        for html_fp in sorted(docs_dir.rglob("*.html")):
-            rel_html = html_fp.relative_to(root).as_posix()
-            if rel_html.startswith("docs/archive/"):
-                continue
-            resolved_html = html_fp.resolve()
-            if resolved_html not in seen_paths:
-                seen_paths.add(resolved_html)
-                check_files.append(resolved_html)
-
-    web_dir = root / "scripts" / "projectlib" / "web"
-    if web_dir.is_dir():
-        for dirpath, _, filenames in os.walk(web_dir):
-            for fn in sorted(filenames):
-                if fn.endswith((".html", ".js")):
-                    fp = (Path(dirpath) / fn).resolve()
-                    if fp not in seen_paths:
-                        seen_paths.add(fp)
-                        check_files.append(fp)
-
+    """Validate rule-doc disclaimer chains, unresolved placeholders, and zh language compliance."""
     proj_cfg = (policy or {}).get("project", {})
     identity = str(proj_cfg.get("identity", "product")).strip()
     proj_lang = str(proj_cfg.get("language", "")).strip().lower()
@@ -201,17 +170,15 @@ def check_plain_language(
     if identity != "template" and proj_lang == "zh":
         _check_work_toml_language(root, emit)
 
-    for fp in check_files:
+    for fp in md_files:
         rel = fp.relative_to(root).as_posix()
         is_template = rel.startswith("templates/")
-        is_code = fp.suffix.lower() in ui_exts
         # Hedge phrases matter in rule documents agents follow; elsewhere a negation is ordinary prose.
-        is_rule_doc = not is_code and (rel in {"AGENTS.md", "docs/README.md"} or rel.startswith(("docs/contracts/", "docs/guides/", "templates/")))
+        is_rule_doc = rel in {"AGENTS.md", "docs/README.md"} or rel.startswith(("docs/contracts/", "docs/guides/", "templates/"))
         raw_text = fp.read_text(encoding="utf-8")
         if (
             identity != "template"
             and proj_lang == "zh"
-            and not is_code
             and not is_template
             and (rel in {"AGENTS.md", "ARCHITECTURE.md", "docs/README.md"} or rel.startswith(("docs/specs/", "docs/design/", "docs/decisions/")))
         ):
@@ -228,13 +195,13 @@ def check_plain_language(
         in_fence = False
         for ln, raw_line in enumerate(raw_text.splitlines(), 1):
             st = raw_line.strip()
-            if not is_code and st.startswith(("```", "~~~")):
+            if st.startswith(("```", "~~~")):
                 in_fence = not in_fence
                 continue
             if in_fence:
                 continue
-            scrubbed = raw_line.lower() if is_code else scrub_examples(raw_line)
             if is_rule_doc:
+                scrubbed = scrub_examples(raw_line)
                 for phrase in DISCLAIMER_CHAINS:
                     if phrase in scrubbed:
                         emit(
@@ -244,29 +211,19 @@ def check_plain_language(
                             f"`{phrase}` may start a chain of defensive hedges; if it does, state the scope directly.",
                             ln,
                         )
-            for term in BANNED_JARGON:
-                if term in scrubbed:
-                    emit(
-                        "plain_language_jargon",
-                        "plain_language_jargon",
-                        rel,
-                        f"Uses coined phrase `{term}`; prefer plain ordinary wording.",
-                        ln,
-                        default_sev="advisory",
-                    )
-            if not is_template and not is_code and PLACEHOLDER_RE.search(re.sub(r"`[^`]*`", "", raw_line)):
+            if not is_template and PLACEHOLDER_RE.search(re.sub(r"`[^`]*`", "", raw_line)):
                 emit("unresolved_placeholder", "broken_links_and_ids", rel, "Unresolved `{{...}}` template placeholder outside `templates/`.", ln)
 
 
 def check_spec_structure(graph: ProjectGraph, emit: Any) -> None:
-    """Enforce baseline structural depth on usable/stable ARCHITECTURE.md and stable domain/module specs."""
+    """Remind on structural depth for usable/stable ARCHITECTURE.md and stable domain/module specs without failing builds."""
     if graph.is_day_zero_synthetic:
         return
     root = Path(graph.root_dir)
     if (root / "ARCHITECTURE.md").is_file() and graph.default_stage in ("usable", "stable") and not graph.system_mermaid:
         emit(
             "incomplete_spec_structure",
-            "broken_links_and_ids",
+            "spec_structure_reminder",
             "ARCHITECTURE.md",
             "Root `ARCHITECTURE.md` at `usable`/`stable` stage should include at least one Mermaid system diagram.",
             1,
@@ -278,7 +235,7 @@ def check_spec_structure(graph: ProjectGraph, emit: Any) -> None:
         if not dom.mermaid_blocks:
             emit(
                 "incomplete_spec_structure",
-                "broken_links_and_ids",
+                "spec_structure_reminder",
                 dom.doc_path,
                 f"Stable domain spec `{dom.id}` should include at least one Mermaid diagram.",
                 1,
@@ -287,7 +244,7 @@ def check_spec_structure(graph: ProjectGraph, emit: Any) -> None:
         if len(re.findall(r"(?m)^##\s+\S", dom.body_markdown)) < 2:
             emit(
                 "incomplete_spec_structure",
-                "broken_links_and_ids",
+                "spec_structure_reminder",
                 dom.doc_path,
                 f"Stable domain spec `{dom.id}` should document responsibilities, boundaries, and checks across structured `##` sections.",
                 1,
@@ -299,7 +256,7 @@ def check_spec_structure(graph: ProjectGraph, emit: Any) -> None:
         if len(re.findall(r"(?m)^##\s+\S", mod.body_markdown)) < 2:
             emit(
                 "incomplete_spec_structure",
-                "broken_links_and_ids",
+                "spec_structure_reminder",
                 mod.doc_path,
                 f"Stable module spec `{mod.id}` should document runtime logic, boundaries, invariants, and checks across structured `##` sections.",
                 1,

@@ -1,6 +1,6 @@
 /* Role: Platter surfaces, >=3:1 interactive controls, form inputs, status dots, and empty states.
  * Out of scope: Page scroll framing (layout.css), floating drawers/popovers/toasts (overlays.css), or tables/prose.
- * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-022, SRC-040 */
+ * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-040 */
 
 .canvas-bar {
   display: flex;
@@ -240,5 +240,3 @@
   align-items: center;
   gap: 10px;
 }
-
-.compat-hidden { display: none; }

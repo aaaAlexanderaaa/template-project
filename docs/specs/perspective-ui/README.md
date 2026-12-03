@@ -17,16 +17,16 @@ promise: "Provides deterministic CLI status/context output and serves live proje
 ```mermaid
 flowchart LR
   Graph["Stitched ProjectGraph"] --> Pack["context_pack.py + briefing_pack.py"]
-  Pack --> CLI["project.py status / context / trace / init"]
+  Pack --> CLI["project.py status / context / trace"]
   Pack --> HTTP["server.py (/api/graph, /api/context, /api/diff, write-back POSTs)"]
-  HTTP --> Web["web/ 4-View Overview Workbench (SRC-022, ADR-010)"]
+  HTTP --> Web["web/ 4-View Overview Workbench (ADR-010)"]
 ```
 
 ## 2. Boundaries, State Ownership & Forbidden Couplings
 
 | Constraint or Forbidden Coupling | Rule Summary | Enforced By |
 |---|---|---|
-| **Frontend specification compliance** | `ui.perspective-web` implements `DESIGN.md` and `perspective-web.md` (`SRC-022`, `ADR-010`); any future change to product positioning or overall visual direction requires visual previews and explicit owner approval before editing. | `docs/design/DESIGN.md`, `docs/design/perspective-web.md`, `docs/contracts/frontend-and-visual-discipline.md` |
+| **Frontend specification compliance** | `ui.perspective-web` implements `DESIGN.md` and `perspective-web.md` (`ADR-010`); any future change to product positioning or overall visual direction requires visual previews and explicit owner approval before editing. | `docs/design/DESIGN.md`, `docs/design/perspective-web.md`, `docs/contracts/frontend-and-visual-discipline.md` |
 | **Pure context/trace lineage** | `context_pack` traces sources and ADRs strictly via explicit task `decisions`/`sources` links; never invent cross-task matches through superseded ADRs. | `tests/test_discipline_transfer_and_consistency.py` |
 | **No TOML data corruption** | Write-back mutations validate CSRF Origin/Token, validate JSON before touching `sources.toml` or `work.toml`, preserve custom keys, and block silent archive overwrites. | `test_project_cli_and_server.py` |
 

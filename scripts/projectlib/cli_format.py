@@ -6,16 +6,8 @@ from __future__ import annotations
 
 from typing import Any
 
-_STAGE_WORDS_EN = {
-    "prototype": "prototype (0->0.1)",
-    "usable": "usable (0.1->1)",
-    "stable": "stable (1->N)",
-}
-_STAGE_WORDS_ZH = {
-    "prototype": "原型验证期 (0->0.1)",
-    "usable": "可用打磨期 (0.1->1)",
-    "stable": "稳定维护期 (1->N)",
-}
+from .model import fmt_stage
+
 _TASK_STATE_EN = {
     "done": "done",
     "active": "in progress",
@@ -47,12 +39,6 @@ _CHECK_ZH = {
 _DEC_STATUS_EN = {"accepted": "active", "active": "active", "current": "active", "superseded": "superseded", "proposed": "proposed"}
 _DEC_STATUS_ZH = {"accepted": "有效", "active": "有效", "current": "有效", "superseded": "已被替代", "proposed": "待定"}
 _ANCHOR_TYPE_ZH = {"source": "需求原话", "decision": "架构决策"}
-
-
-def fmt_stage(stage: str, lang: str = "en") -> str:
-    """Format a canonical lifecycle stage into plain English or Chinese."""
-    tbl = _STAGE_WORDS_ZH if lang == "zh" else _STAGE_WORDS_EN
-    return tbl.get(stage, stage)
 
 
 def _fmt_task_state(state: str, lang: str) -> str:
@@ -102,6 +88,20 @@ def print_status(payload: dict[str, Any], lang: str = "en") -> None:
             if b.get("design_docs"):
                 lbl = "设计文档" if is_zh else "Design Docs"
                 print(f"      {lbl}: {', '.join(b['design_docs'])}")
+
+    if payload.get("ready_inbox"):
+        ready_items = payload["ready_inbox"]
+        rhdr = (
+            f"\n[等待负责人验收 ({len(ready_items)})]"
+            if is_zh
+            else f"\n[READY FOR OWNER SIGN-OFF ({len(ready_items)})]"
+        )
+        print(rhdr)
+        for item in ready_items[:6]:
+            print(f"  • [{item['domain_name']}] {item['task_id']}: {item['title']}")
+        if len(ready_items) > 6:
+            more = len(ready_items) - 6
+            print(f"  … {'另有' if is_zh else 'and'} {more} {'项，详见 docs/work.toml' if is_zh else 'more in docs/work.toml'}")
 
     print("\n[各业务域与推进进度]" if is_zh else "\n[Domains & Progress]")
     for d in payload["domains"]:

@@ -1,6 +1,6 @@
 // Role: Pure view renderers for Overview (newcomer-first), Boundaries & Roadmap (master-detail + inline bars), and Docs.
 // Out of scope: Network IO, browser event listeners (app.js), and direct SVG layout algorithms (charts.js/diagrams.js).
-// Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-014, SRC-016, SRC-017, SRC-022, SRC-040
+// Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-014, SRC-016, SRC-017, SRC-040
 
 import { escHtml, fmtInline, stripTicks, truncMiddle, fmtNum, fmtStatusCount, renderPropBar, t, trStage, trTaskState, trHumanCheck, trCategory, trSeverity, trRuleId } from "./i18n.js";
 import { renderMermaidSvg } from "./diagrams.js";
@@ -246,7 +246,7 @@ export function renderBoundariesView(graph, uiState) {
       const key = `bnd-mod::${mod.id}`;
       const isExp = uiState.expandedKey === key;
       const dotCls = (mod.violation_count || 0) > 0 ? "dot-err" : (hasIssue ? "dot-warn" : "dot-ok");
-      const pack = uiState.contextCache[mod.id] || graph.capsules?.[mod.id];
+      const pack = uiState.contextCache[mod.id] || graph.context_packs?.[mod.id];
       const maxLoc = mod.max_file_loc || 0, capLoc = mod.max_loc || 500;
       const barTone = maxLoc > capLoc ? "err" : (maxLoc >= capLoc * 0.85 ? "warn" : "");
       const maxPath = mod.max_file_path ? `${truncMiddle(mod.max_file_path, 12, 12)} (${maxLoc}/${capLoc})` : "-";
@@ -292,7 +292,7 @@ export function renderBoundariesView(graph, uiState) {
       const key = `bnd-fnd::${idx}`;
       const isExp = uiState.expandedKey === key;
       const dotCls = f.severity === "error" ? "dot-err" : "dot-warn";
-      const rawPack = uiState.contextCache[f.path] || (f.module ? graph.capsules?.[f.module] : null);
+      const rawPack = uiState.contextCache[f.path] || (f.module ? graph.context_packs?.[f.module] : null);
       const hasModPack = Boolean(rawPack?.module?.id || rawPack?.task?.id);
       const locStr = f.line ? `${f.path}:${f.line}` : String(f.path || "");
       const shortLoc = `${truncMiddle(f.path, 14, 16)}${f.line ? `:${f.line}` : ""}`;

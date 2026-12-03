@@ -1,6 +1,6 @@
 # Role: Tests Project Overview web workbench views, URL state, contrast, SVG renderers, standalone IIFE boot, and scale constraints.
 # Out of scope: HTTP socket routes and CLI command integration (covered by test_project_cli_and_server.py).
-# Anchors: spec=ui.perspective-web, SRC-014, SRC-016, SRC-019, SRC-022, SRC-040
+# Anchors: spec=ui.perspective-web, SRC-014, SRC-016, SRC-019, SRC-040
 
 from __future__ import annotations
 
@@ -62,17 +62,12 @@ class WebWorkbenchTests(unittest.TestCase):
             script = f"""
 import {{ renderTimelineSvg, renderProvenanceSvg, renderDomainMapSvg, renderModuleMapSvg }} from "./charts.js";
 import {{ renderMermaidSvg }} from "./diagrams.js";
-import {{ renderDocReader, renderDirectoryDrawer, renderModuleDetail, renderTraceDetail }} from "./drawer.js";
+import {{ renderDocContentAndSidenotes, buildContextPackHtml }} from "./drawer.js";
 import {{ trDiffDomain }} from "./i18n.js";
 
 const data = {json.dumps(payload, ensure_ascii=False)};
-const els = new Map();
-globalThis.document = {{
-  getElementById(id) {{
-    if (!els.has(id)) els.set(id, {{ textContent: "", innerHTML: "", classList: {{ remove() {{}}, add() {{}} }}, focus() {{}} }});
-    return els.get(id);
-  }}
-}};
+if ("capsules" in data) throw new Error("Legacy `capsules` alias should be removed from graph payload");
+if (!data.context_packs || Object.keys(data.context_packs).length === 0) throw new Error("Missing context_packs");
 
 const outputs = [];
 const record = (label, text) => {{
@@ -131,17 +126,12 @@ for (const pn of data.provenance_nodes) {{
   const pSvg = renderProvenanceSvg(pn, "zh");
   record("provSvg:" + pn.id, pSvg);
   if (pn.id === "ADR-002" && !pSvg.includes("and work queues")) throw new Error("ADR-002 provenance dropped trailing text");
-  renderTraceDetail(pn.id, data, "zh");
-  record("traceDrawer:" + pn.id, els.get("drawer-body").innerHTML);
 }}
-for (const modId of Object.keys(data.capsules)) {{
-  renderModuleDetail(modId, data, "zh");
-  record("modDrawer:" + modId, els.get("drawer-body").innerHTML);
+for (const modId of Object.keys(data.context_packs)) {{
+  record("modPack:" + modId, buildContextPackHtml(data.context_packs[modId], data, "zh", false));
 }}
-const docsMap = new Map(data.repo_docs.map((d) => [d.path, d]));
 for (const doc of data.repo_docs) {{
-  renderDocReader(doc, "zh");
-  const body = els.get("drawer-body").innerHTML;
+  const {{ proseHtml: body }} = renderDocContentAndSidenotes(doc, data, "zh");
   record("docReader:" + doc.path, body);
   if (doc.path.endsWith(".toml") && !body.includes('<pre class="log-pre"><code>')) {{
     throw new Error("TOML doc missing raw code block: " + doc.path);
@@ -153,10 +143,6 @@ for (const doc of data.repo_docs) {{
       throw new Error("docs/README.md missing nested list or bold formatting");
     }}
   }}
-}}
-for (const dir of data.directory_map) {{
-  renderDirectoryDrawer(dir, docsMap, "zh");
-  record("dirDrawer:" + dir.path, els.get("drawer-body").innerHTML);
 }}
 
 let seqChecked = false, archChecked = false, engineLayerChecked = false;
@@ -179,7 +165,7 @@ for (const m of [...(data.system_mermaids || []), ...data.domains.flatMap((d) =>
   }}
   if ((m.source || "").includes("docs/specs/graph-engine/README.md") && m.code.includes("CLI --> Core")) {{
     engineLayerChecked = true;
-    const packRect = mSvg.match(/<g><title>context_pack, briefing_pack, server &amp; toml_writer<\\/title><rect x="([^"]+)" y="([^"]+)" width="([^"]+)"/);
+    const packRect = mSvg.match(/<g><title>context_pack, briefing_pack, bootstrap, server &amp; toml_writer<\\/title><rect x="([^"]+)" y="([^"]+)" width="([^"]+)"/);
     if (!packRect) throw new Error("Missing Pack rect in graph-engine/README.md");
     const packRight = Number(packRect[1]) + Number(packRect[3]);
     const maxX = Math.max(...[...mSvg.matchAll(/[MLQ]\\s*(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)/g)].map((x) => Number(x[1])));
@@ -268,6 +254,7 @@ console.log("SVG_OK:" + outputs.length);
 
         index_html = (web_dir / "index.html").read_text(encoding="utf-8")
         self.assertNotIn('style="', index_html)
+        self.assertNotIn('id="drawer-root"', index_html)
         all_css = "\n".join(cf.read_text(encoding="utf-8") for cf in css_files)
         for req in ("--bg-canvas: #F5F5F7", "--bg-platter: #FFFFFF", "--topbar-height: 32px", "--statusbar-height: 28px", "@container workspace", "scrollbar-gutter: stable", "tabular-nums", ":focus-visible", "prefers-reduced-motion"):
             self.assertIn(req, all_css)
@@ -293,15 +280,15 @@ console.log("SVG_OK:" + outputs.length);
             self.skipTest("node binary not available")
 
         rule_ids = sorted(_collect_python_rule_ids())
-        self.assertGreaterEqual(len(rule_ids), 25)
+        self.assertGreaterEqual(len(rule_ids), 24)
         graph = load_project_graph(ROOT)
         payload = serialize_perspective_payload(graph)
         ge_dom = next(d for d in payload["domains"] if d["id"] == "graph-engine")
         self.assertTrue(ge_dom["non_goals"], f"Expected non-empty non_goals for graph-engine: {ge_dom}")
         from projectlib.context_pack import build_context_pack
-        t204_pack = build_context_pack(graph, "T-204")
-        t204_src_ids = [s["id"] for s in t204_pack["verbatim_sources"]]
-        self.assertEqual(t204_src_ids[:2], ["SRC-021", "SRC-014"])
+        t212_pack = build_context_pack(graph, "T-212")
+        t212_src_ids = [s["id"] for s in t212_pack["verbatim_sources"]]
+        self.assertEqual(t212_src_ids[:2], ["SRC-038", "SRC-040"])
         self.assertEqual(payload["project"]["web_default_lang"], "zh")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -363,11 +350,11 @@ const rmEntry = data.repo_docs.find((d) => d.path === "README.md");
 if (!rmEntry || rmEntry.title.includes("`") || rmEntry.summary.includes("请查看 README_CN")) {{
   throw new Error("README metadata regression: " + JSON.stringify(rmEntry));
 }}
-const t204Ms = data.domains.flatMap((d) => d.now_milestones || []).find((m) => (m.tasks || []).some((t) => t.id === "T-204"));
-const t204Obj = t204Ms?.tasks.find((t) => t.id === "T-204");
-const t204Pack = taskPackFromGraph(data, data.domains.find((d) => d.id === "perspective-ui"), t204Ms, t204Obj);
-if (t204Pack.verbatim_sources[0]?.id !== "SRC-021" || t204Pack.verbatim_sources[1]?.id !== "SRC-014") {{
-  throw new Error("Expected taskPackFromGraph T-204 SRC-021/SRC-014 first");
+const t212Ms = data.domains.flatMap((d) => d.now_milestones || []).find((m) => (m.tasks || []).some((t) => t.id === "T-212"));
+const t212Obj = t212Ms?.tasks.find((t) => t.id === "T-212");
+const t212Pack = taskPackFromGraph(data, data.domains.find((d) => d.id === "perspective-ui"), t212Ms, t212Obj);
+if (t212Pack.verbatim_sources[0]?.id !== "SRC-038" || t212Pack.verbatim_sources[1]?.id !== "SRC-040") {{
+  throw new Error("Expected taskPackFromGraph T-212 SRC-038/SRC-040 first");
 }}
 
 for (const rid of allRuleIds) {{
@@ -415,7 +402,7 @@ for (const lang of ["zh", "en"]) {{
     if (!out.statusLeft.includes("/")) throw new Error("Missing statusLeft ratio in boundaries:" + bm);
   }}
   for (const rm of ["tasks", "trace", "diff"]) {{
-    const ek = rm === "tasks" ? "rm-tk::T-204" : (rm === "trace" ? "rm-tr::SRC-040" : "");
+    const ek = rm === "tasks" ? "rm-tk::T-212" : (rm === "trace" ? "rm-tr::SRC-040" : "");
     const out = renderRoadmapView(data, {{ ...baseState, lang, roadmapSubMode: rm, expandedKey: ek }});
     checkOut("roadmap:" + rm + ":" + lang, out, lang);
     if (!out.statusLeft.includes("/")) throw new Error("Missing statusLeft ratio in roadmap:" + rm);
@@ -437,7 +424,8 @@ for (const lang of ["zh", "en"]) {{
   const adrDoc = renderDocsView(data, {{ ...baseState, lang, selectedDocPath: adrDocEntry.path }});
   checkOut("docs-adr:" + lang, adrDoc, lang);
   if (!adrDoc.sidenotes || !adrDoc.sidenotes.some((n) => n.id.includes("SRC-022"))) throw new Error("Missing SRC-022 sidenote on ADR-005");
-  const htmlDoc = renderDocsView(data, {{ ...baseState, lang, selectedDocPath: "docs/design/frontend-design-options.html" }});
+  const htmlGraph = {{ ...data, repo_docs: [...data.repo_docs, {{ path: "docs/design/sample-preview.html", title: "Sample HTML", category: "design", summary: "Preview", line_count: 3, owner_module: "", body_markdown: "<!doctype html><html><style>body{{color:red}}</style><body><p>Hello</p></body></html>" }}] }};
+  const htmlDoc = renderDocsView(htmlGraph, {{ ...baseState, lang, selectedDocPath: "docs/design/sample-preview.html" }});
   checkOut("docs-html:" + lang, htmlDoc, lang);
   if (htmlDoc.html.includes("<!doctype") || htmlDoc.html.includes("<style>")) throw new Error("HTML doc leaked raw markup tags");
   const diffWithFiles = renderRoadmapView(data, {{

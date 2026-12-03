@@ -1,6 +1,6 @@
 // Role: Zero-dependency Markdown, GFM table, alert callout, required-reading anchor, heading-slug renderer, and relative doc-link resolver.
 // Out of scope: Network fetches, UI translations (i18n.js), Mermaid SVG math (diagrams.js), and DOM events (app.js, interactions.js).
-// Anchors: spec=ui.perspective-web, docs/README.md#language-standard, SRC-016, SRC-022
+// Anchors: spec=ui.perspective-web, docs/README.md#language-standard, SRC-016
 
 import { escHtml } from "./i18n.js";
 

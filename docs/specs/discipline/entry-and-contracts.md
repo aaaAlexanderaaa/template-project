@@ -41,6 +41,6 @@ flowchart LR
 
 ## 3. State Ownership, Hard Invariants & Forbidden Couplings
 
-- **Single authoritative owners**: Normative rules live only in `AGENTS.md` and `docs/contracts/*.md`; language rules live only in `docs/README.md#language-standard`.
+- **Single authoritative owners**: Normative rules live only in `AGENTS.md` and `docs/contracts/*.md`; language rules live only in `docs/README.md#language-standard`; version upgrade notes live in `docs/guides/release-notes.md`. Active documents keep only boundaries and decisions that still govern work today, retiring superseded trade-offs to `git` history (`ADR-014`).
 - **Forbidden couplings**: Unapproved drafts in `docs/design/` or older UI code MUST NOT count as approval to implement a product/visual direction, and single-answer specialist UX/engineering judgments MUST NOT be pushed onto the owner as fake multiple-choice questions (`ADR-010`, `SRC-040`); reviewers MUST NOT receive author justifications or narrow code-only checklists before holistic inspection.
-- **Verification**: Enforced mechanically by `read_rules.py` span integrity checks, `check_docs.py --strict`, and downstream sync checks in `tests/test_discipline_transfer_and_consistency.py`.
+- **Verification**: Enforced mechanically by `read_rules.py` span integrity checks (with template fallback for external `--root` repos), `check_docs.py --strict`, and downstream sync checks in `tests/test_discipline_transfer_and_consistency.py`.

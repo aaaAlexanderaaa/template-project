@@ -1,6 +1,6 @@
 /* Role: Authoritative semantic design tokens for the reference-app exemplar (surfaces, ink, borders, spacing, radii).
  * Out of scope: Page layout grids or feature-specific component classes.
- * Anchors: spec=exemplar.shared, SRC-010, SRC-011, SRC-022 */
+ * Anchors: spec=exemplar.shared, SRC-010, SRC-011 */
 
 :root {
   --surface-paper: #f5f5f7;

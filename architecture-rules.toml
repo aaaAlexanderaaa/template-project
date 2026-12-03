@@ -17,6 +17,12 @@ include = [
   "scripts/projectlib/validator.py",
   "scripts/projectlib/context_pack.py",
   "scripts/projectlib/briefing_pack.py",
+  "scripts/projectlib/cli_format.py",
+  "scripts/projectlib/toml_writer.py",
+  "scripts/projectlib/init_policy.py",
+  "scripts/projectlib/init_assets.py",
+  "scripts/projectlib/init_repo.py",
+  "scripts/projectlib/checkout_sanitizer.py",
 ]
 exclude = []
 forbidden_patterns = ["http.server", "projectlib.server"]

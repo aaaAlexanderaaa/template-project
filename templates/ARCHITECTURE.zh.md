@@ -56,4 +56,4 @@ flowchart LR
 
 - 需求与待办账本：`docs/sources.toml`、`docs/work.toml`
 - 模块规格目录：`docs/specs/`
-- 测试与结构检查：`python3 -m unittest discover -s tests -p 'test_*.py'` 与 `python3 scripts/check_docs.py`
+- 测试与结构检查：`python3 -m unittest discover -s tests -p 'test_*.py'` 与 `python3 scripts/check_docs.py`（若工具保持外置，运行 `python3 <模板路径>/scripts/check_docs.py --root .`）

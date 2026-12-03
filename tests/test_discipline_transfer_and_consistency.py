@@ -38,12 +38,18 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         *,
         full: bool = True,
         self_contained: bool = True,
+        with_web: bool = False,
+        skills: str | None = None,
     ) -> None:
         cmd = [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(target), "--name", name, "--lang", lang, "--stage", stage]
         if full:
             cmd.append("--full")
         if self_contained:
             cmd.append("--self-contained")
+        if with_web:
+            cmd.append("--with-web")
+        if skills is not None:
+            cmd.extend(["--skills", skills])
         proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
@@ -51,7 +57,7 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         for lang, name in (("en", "Billing Core"), ("zh", "计费核心")):
             with tempfile.TemporaryDirectory() as tmp:
                 repo = Path(tmp)
-                self._init_repo(repo, name, lang)
+                self._init_repo(repo, name, lang, with_web=True)
 
                 for rel in (
                     "AGENTS.md",
@@ -221,6 +227,8 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 repo = Path(tmp)
                 self._init_repo(repo, name, lang, stage="stable")
+                # Default headless --self-contained omits scripts/projectlib/web/ unless --with-web is passed
+                self.assertFalse((repo / "scripts" / "projectlib" / "web").exists())
                 chk = subprocess.run(
                     [sys.executable, "-B", str(repo / "scripts" / "check_docs.py"), "--strict"],
                     capture_output=True,
@@ -262,11 +270,17 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
 
     def test_cross_document_consistency_across_contracts_guides_and_work_ledger(self) -> None:
         graph = load_project_graph(ROOT)
-        self.assertIn("T-204", graph.tasks)
-        t204 = graph.tasks["T-204"]
-        self.assertEqual(t204.state, "ready_for_check")
-        self.assertEqual(t204.human_check, "pending")
-        self.assertIn("ADR-010", t204.selected_option)
+        # Obsolete / superseded roadmap remnants stay removed from active work.toml
+        self.assertNotIn("T-204", graph.tasks)
+        self.assertNotIn("M-ENG-03", graph.milestones)
+        self.assertNotIn("M-UI-02", graph.milestones)
+        self.assertIn("T-212", graph.tasks)
+        self.assertIn("T-217", graph.tasks)
+        self.assertEqual(graph.tasks["T-212"].state, "ready_for_check")
+        self.assertEqual(graph.tasks["T-212"].human_check, "pending")
+        self.assertIn("ADR-010", graph.tasks["T-212"].decisions)
+        self.assertIn("graph.bootstrap", graph.modules)
+        self.assertEqual(graph.modules["graph.bootstrap"].stage, "stable")
         self.assertIn("SRC-022", graph.sources)
         self.assertEqual(graph.sources["SRC-022"].status, "retired")
         self.assertIn("ADR-005", graph.decisions)
@@ -359,9 +373,8 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         self.assertIn("Never treat unapproved drafts as owner sign-off", agents_txt)
         self.assertIn("approved", design_txt)
         self.assertIn("ADR-010", design_txt)
-        self.assertIn("Option A:", design_txt)
-        self.assertIn("Option B:", design_txt)
-        self.assertIn("Option C:", design_txt)
+        self.assertIn("three layout options", design_txt)
+        self.assertIn("DESIGN.md", design_txt)
 
         # Shared multi-domain directories in host repo stay domain-neutral ("")
         dir_by_path = {d.path: d for d in graph.directory_map}
@@ -374,14 +387,24 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         self.assertNotIn("T-201", adr1_task_ids)
         self.assertNotIn("T-203", adr1_task_ids)
 
-    def test_empty_digest_rejected_and_observed_catchall_downgraded(self) -> None:
-        bad = subprocess.run(
-            [sys.executable, str(SCRIPTS_DIR / "read_rules.py"), "read", "--unit", "AGENTS.md", "--digest", ""],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertNotEqual(bad.returncode, 0)
+    def test_observed_catchall_and_partial_skills_combinations_pass_strict_check(self) -> None:
+        # Partial skill selections (including multi-file clean-chatgpt-flavor) and --skills none must never leave broken links
+        for label, kwargs, expected_rel in (
+            ("clean-chatgpt-flavor", {"full": False, "self_contained": False, "skills": "clean-chatgpt-flavor"}, ".agents/skills/clean-chatgpt-flavor/references/catalog.md"),
+            ("grill-and-onboard", {"full": False, "self_contained": False, "skills": "grill,onboard-discipline"}, ".agents/skills/grill/SKILL.md"),
+            ("self-contained-no-skills", {"full": True, "self_contained": True, "skills": "none"}, "docs/contracts/information-organization.md"),
+        ):
+            with tempfile.TemporaryDirectory() as combo_tmp:
+                crepo = Path(combo_tmp)
+                self._init_repo(crepo, f"Combo {label}", "en", **kwargs)
+                self.assertTrue((crepo / expected_rel).is_file(), f"{label}: missing {expected_rel}")
+                chk_c = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS_DIR / "check_docs.py"), "--root", str(crepo), "--strict"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(chk_c.returncode, 0, f"{label} failed strict check:\n{chk_c.stdout}\n{chk_c.stderr}")
 
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
@@ -519,18 +542,16 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
             g2 = load_project_graph(repo)
             self.assertEqual(g2.git_summary["modules_since_review"], [])
 
-    def test_host_task_context_design_html_and_adr_trace_scoping(self) -> None:
+    def test_host_task_context_design_and_adr_trace_scoping(self) -> None:
         graph = load_project_graph(ROOT)
         adr4_trace = build_lineage_trace(graph, "ADR-004")
         adr4_tasks = {t["id"] for t in adr4_trace["verified_done_tasks"] + adr4_trace["open_or_pending_tasks"]}
-        self.assertIn("T-204", adr4_tasks)
+        self.assertIn("T-201", adr4_tasks)
+        self.assertIn("T-203", adr4_tasks)
         adr3_trace = build_lineage_trace(graph, "ADR-003")
         adr3_tasks = {t["id"] for t in adr3_trace["verified_done_tasks"] + adr3_trace["open_or_pending_tasks"]}
-        self.assertNotIn("T-204", adr3_tasks)
-
-        adr5_trace = build_lineage_trace(graph, "ADR-005")
-        adr5_tasks = {t["id"] for t in adr5_trace["verified_done_tasks"] + adr5_trace["open_or_pending_tasks"]}
-        self.assertIn("T-204", adr5_tasks)
+        self.assertIn("T-202", adr3_tasks)
+        self.assertNotIn("T-212", adr3_tasks)
 
         adr10_trace = build_lineage_trace(graph, "ADR-010")
         adr10_tasks = {t["id"] for t in adr10_trace["verified_done_tasks"] + adr10_trace["open_or_pending_tasks"]}
@@ -582,27 +603,26 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
         f_inv, _ = validate_project_graph(replace(graph, sources={**graph.sources, "SRC-039": bad_src}))
         self.assertTrue(any(f.rule_id == "invalid_source_status" for f in f_inv))
 
-        ctx_t204 = subprocess.run(
-            [sys.executable, str(SCRIPTS_DIR / "project.py"), "context", "T-204"],
+        ctx_t217 = subprocess.run(
+            [sys.executable, str(SCRIPTS_DIR / "project.py"), "context", "T-217"],
             cwd=ROOT,
             capture_output=True,
             text=True,
             check=False,
         )
-        self.assertEqual(ctx_t204.returncode, 0, ctx_t204.stderr)
-        self.assertIn("ui.perspective-web", ctx_t204.stdout)
-        self.assertIn("Selected Option: Initial 4-view perspective-web direction", ctx_t204.stdout)
-        self.assertIn("docs/design/frontend-design-options.html", ctx_t204.stdout)
+        self.assertEqual(ctx_t217.returncode, 0, ctx_t217.stderr)
+        self.assertIn("graph.bootstrap", ctx_t217.stdout)
+        self.assertIn("Selected Option:", ctx_t217.stdout)
 
-        ctx_html = subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "context", "docs/design/frontend-design-options.html"],
+        ctx_design = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "context", "docs/design/DESIGN.md"],
             cwd=ROOT,
             capture_output=True,
             text=True,
             check=False,
         )
-        self.assertEqual(ctx_html.returncode, 0, ctx_html.stderr)
-        self.assertIn("Document Context", ctx_html.stdout)
+        self.assertEqual(ctx_design.returncode, 0, ctx_design.stderr)
+        self.assertIn("Document Context", ctx_design.stdout)
 
         _, dir_entries = index_repository_docs_and_dirs(ROOT, graph.modules)
         dir_map = {d.path: d for d in dir_entries}

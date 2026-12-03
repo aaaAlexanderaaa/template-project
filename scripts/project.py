@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Role: Primary CLI (`status`, `context`, `trace`, `check`, `serve`, `export-html`, `archive-milestone`, `mark-reviewed`, `init`).
 # Out of scope: Low-level AST/Git scanning internals (owned by scripts/projectlib/).
-# Anchors: spec=perspective.server, ADR-002, SRC-014, SRC-015, SRC-016, SRC-017, SRC-018, SRC-019
+# Anchors: spec=perspective.server, ADR-002, ADR-014, SRC-014, SRC-015, SRC-016, SRC-017, SRC-018, SRC-019, SRC-049
 
 from __future__ import annotations
 
@@ -81,50 +81,53 @@ def _cmd_trace(root: Path, node_id: str, fmt: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Single-Source-of-Truth Project Overview CLI & Local Web Service.")
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    default_root = Path(__file__).resolve().parents[1]
+    root_parent = argparse.ArgumentParser(add_help=False)
+    root_parent.add_argument("--root", type=Path, default=argparse.SUPPRESS, help="Target repository root.")
+
+    parser = argparse.ArgumentParser(
+        description="Single-Source-of-Truth Project Overview CLI & Local Web Service.",
+        parents=[root_parent],
+    )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_st = sub.add_parser("status", help="Show multi-domain progress, blockers, and review accumulation.")
+    p_st = sub.add_parser("status", parents=[root_parent], help="Show multi-domain progress, blockers, and review accumulation.")
     p_st.add_argument("--format", choices=("text", "json"), default="text")
     p_st.add_argument("--json", action="store_const", const="json", dest="format")
 
-    p_ctx = sub.add_parser("context", help="Show context pack for a source file, document, directory, or ID.")
+    p_ctx = sub.add_parser("context", parents=[root_parent], help="Show context pack for a source file, document, directory, or ID.")
     p_ctx.add_argument("target")
     p_ctx.add_argument("--format", choices=("text", "json"), default="text")
     p_ctx.add_argument("--json", action="store_const", const="json", dest="format")
 
-    p_tr = sub.add_parser("trace", help="Trace bidirectional links from a user quote or ADR decision ID.")
+    p_tr = sub.add_parser("trace", parents=[root_parent], help="Trace bidirectional links from a user quote or ADR decision ID.")
     p_tr.add_argument("node_id")
     p_tr.add_argument("--format", choices=("text", "json"), default="text")
     p_tr.add_argument("--json", action="store_const", const="json", dest="format")
 
-    p_chk = sub.add_parser("check", help="Run single-source & architecture boundary validation.")
+    p_chk = sub.add_parser("check", parents=[root_parent], help="Run single-source & architecture boundary validation.")
     p_chk.add_argument("--strict", action="store_true")
     p_chk.add_argument("--diff-base", default=None)
     p_chk.add_argument("--format", choices=("text", "json"), default="text")
     p_chk.add_argument("--json", action="store_const", const="json", dest="format")
 
-    p_srv = sub.add_parser(
-        "serve",
-        help="Run the local Project Overview web workbench and HTTP API.",
-    )
+    p_srv = sub.add_parser("serve", parents=[root_parent], help="Run the local Project Overview web workbench and HTTP API.")
     p_srv.add_argument("--host", default="127.0.0.1")
     p_srv.add_argument("--port", type=int, default=8765)
 
-    p_exp = sub.add_parser("export-html", help="Export a self-contained static HTML overview.")
+    p_exp = sub.add_parser("export-html", parents=[root_parent], help="Export a self-contained static HTML overview.")
     p_exp.add_argument("--output", type=Path, default=Path("tmp/project-perspective.html"))
 
-    p_arc = sub.add_parser("archive-milestone", help="Move a completed milestone into docs/archive/.")
+    p_arc = sub.add_parser("archive-milestone", parents=[root_parent], help="Move a completed milestone into docs/archive/.")
     p_arc.add_argument("milestone_id")
 
-    sub.add_parser("mark-reviewed", help="Record current HEAD as the latest holistic review / Grill anchor.")
+    sub.add_parser("mark-reviewed", parents=[root_parent], help="Record current HEAD as the latest holistic review / Grill anchor.")
 
-    p_init = sub.add_parser("init", help="Initialize or sync a product repository (minimal + external tools by default).")
+    p_init = sub.add_parser("init", parents=[root_parent], help="Initialize or sync a product repository (minimal + external tools by default).")
     p_init.add_argument("--target", type=Path, default=None)
-    p_init.add_argument("--name", default="New Project")
-    p_init.add_argument("--stage", choices=("prototype", "usable", "stable"), default="prototype")
-    p_init.add_argument("--lang", choices=("en", "zh"), default="en")
+    p_init.add_argument("--name", default=None)
+    p_init.add_argument("--stage", choices=("prototype", "usable", "stable"), default=None)
+    p_init.add_argument("--lang", choices=("en", "zh"), default=None)
     p_init.add_argument(
         "--full",
         action="store_true",
@@ -133,21 +136,26 @@ def main(argv: list[str] | None = None) -> int:
     p_init.add_argument(
         "--self-contained",
         action="store_true",
-        help="Copy scripts/, docs/contracts/, docs/guides/, templates/, and matching skills into the target repo for standalone CI.",
+        help="Copy headless checker scripts/, docs/contracts/, docs/guides/, templates/, and matching skills into the target repo for standalone CI.",
+    )
+    p_init.add_argument(
+        "--with-web",
+        action="store_true",
+        help="When combined with --self-contained, also copy the 4-view local web overview assets under scripts/projectlib/web/.",
     )
     p_init.add_argument(
         "--skills",
         default=None,
-        help="Optional skill copy override: none, auto, all, or comma-separated skill names.",
+        help="Optional skill copy override: none, auto, all (all core skills), or comma-separated skill names (including add-ons).",
     )
     p_init.add_argument(
         "--sync",
         action="store_true",
-        help="Refresh discipline_version (and vendored scripts/contracts/skills if present or --self-contained is set).",
+        help="Refresh discipline_version and any local vendored scripts/contracts/guides/templates/skills already present.",
     )
 
     args = parser.parse_args(argv)
-    root = args.root.resolve()
+    root = getattr(args, "root", default_root).resolve()
 
     if args.cmd == "status":
         return _cmd_status(root, args.format)
@@ -192,9 +200,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Marked review anchor at {st.get('last_review_sha')}")
         return 0
     if args.cmd == "init":
-        template_root = Path(__file__).resolve().parents[1]
         return run_init_command(
-            template_root,
+            default_root,
             args.target or root,
             args.name,
             args.stage,
@@ -202,6 +209,7 @@ def main(argv: list[str] | None = None) -> int:
             sync=args.sync,
             full=args.full,
             self_contained=args.self_contained,
+            with_web=args.with_web,
             skills=args.skills,
         )
     return 0

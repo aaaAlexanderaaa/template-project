@@ -17,7 +17,7 @@ sources:
 
 ## 1. Approval Gate & Design System Link
 
-- **Design status**: `approved` — 4-view workbench direction initially built under `ADR-005` (superseded by `ADR-010`, comparing earlier [frontend-design-options.html](frontend-design-options.html) **Option A:** 4-view topbar workbench, **Option B:** linear narrative scroll, and **Option C:** 3-column IDE browser); Phase 2 specialist UX & frontend engineering refinements implemented directly under `ADR-010` / `SRC-040` (`T-212` in `docs/work.toml`) and verified via live browser screenshots.
+- **Design status**: `approved` — 4-view workbench direction originally selected from three layout options (top-bar 4-view workbench, linear narrative scroll, and 3-column IDE browser; earlier HTML mockups kept in `git` history under superseded `ADR-005`) and upgraded to domain-neutral design system + specialist UX & frontend engineering baselines under `ADR-010` / `SRC-040` (`T-212` in `docs/work.toml`), verified via live browser screenshots.
 - **Project design system**: Follows [docs/design/DESIGN.md](DESIGN.md) for semantic tokens, typographic hierarchy, master-detail responsiveness, proportional visuals, and accessibility baselines.
 
 ## 2. Reader, Continuous Action Flow & Spatial Layout

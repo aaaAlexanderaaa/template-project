@@ -48,31 +48,40 @@ scaffolding into a small repository on Day 0:
     an `[adoption]` block), and a short `README.md` if the directory is empty.
   - Does **not** copy `scripts/`, `docs/contracts/`, `docs/guides/`,
     `templates/`, unused skills, or empty `docs/specs/` / `work.toml` files.
-  - Validation and overviews run cleanly from `template-project` via `--root`:
-    `python3 <template>/scripts/check_docs.py --root <repo>` and
-    `python3 <template>/scripts/project.py status --root <repo>`.
+  - Validation, overviews, and rule preparation run cleanly from
+    `template-project` via `--root` (accepted either before or after the
+    subcommand):
+    `python3 <template>/scripts/check_docs.py --root <repo>`,
+    `python3 <template>/scripts/project.py --root <repo> status`, and
+    `python3 <template>/scripts/read_rules.py --root <repo> prepare --concern <topic>`
+    (which automatically reads missing shared contracts from `template-project`).
 - **Growing into multi-module structure (`--full`)**:
   - When cross-session forgetfulness, multi-module coupling, or parallel tasks
     appear, add `ARCHITECTURE.md`, `docs/sources.toml`, `docs/decisions/`,
     `docs/specs/`, or `docs/work.toml` incrementally—or run
-    `python3 <template>/scripts/project.py init --target <repo> --full`.
+    `python3 <template>/scripts/project.py init --target <repo> --full`
+    (existing `name`, `language`, and `default_stage` in `docs-policy.toml` are
+    preserved automatically unless overridden).
   - On existing non-empty repositories, ensure Git is initialized and clean
     first; `--full` automatically sets `[adoption] stage = "observed"` so gaps
     report as advisories without breaking CI until module specs cover active
     source roots.
-- **Standalone CI / self-contained distribution (`--self-contained` & `--skills`)**:
-  - Pass `--self-contained` only when a repository must run checks or local web
-    overviews independently without a sibling `template-project` checkout. It
-    copies `scripts/`, `docs/contracts/`, `docs/guides/`, `templates/`, and
-    matching skills (omitting frontend templates and skills on existing non-UI
-    codebases unless overridden with `--skills all`).
-  - Pass `--skills <names|auto|all|none>` to copy specific skills on demand
-    without vendoring `scripts/`.
+- **Standalone CI / self-contained distribution (`--self-contained`, `--with-web` & `--skills`)**:
+  - Pass `--self-contained` only when a repository must run checks independently
+    without a sibling `template-project` checkout. It copies headless checker
+    `scripts/` (omitting the 5k-line local `web/` UI assets by default—add
+    `--with-web` only when offline local web serving is needed inside the target
+    repo), `docs/contracts/`, `docs/guides/`, `templates/`, and matching skills
+    (omitting frontend templates and skills on existing non-UI codebases unless
+    overridden with `--skills all`).
+  - Pass `--skills <names|auto|all|none>` to copy complete skill directories on
+    demand without vendoring `scripts/`.
 - **Simplifying back after refactoring**:
   - When a repository simplifies its architecture and removes obsolete
-    `docs/specs/` or `[adoption]` rules, or deletes vendored `scripts/` to switch
-    back to external `--root` tooling, checks adapt automatically without errors
-    and `--sync` does not re-inject deleted scripts.
+    `docs/specs/` or `[adoption]` rules, or deletes vendored `scripts/`,
+    `docs/contracts/`, or `docs/guides/` to switch back to external `--root`
+    tooling, checks adapt automatically without errors and `--sync` never
+    re-injects deleted files.
 - **Language boundary (`--lang zh`)**:
   - Project-authored entrypoints and templates (`AGENTS.md`, `ARCHITECTURE.md`,
     `docs/README.md`, starter templates, `docs/specs/`, `docs/sources.toml`,
@@ -96,13 +105,18 @@ already-adopted repository:
    - **Always updated in `docs-policy.toml`**: `discipline_version` (set to the
      template's) and `identity = "template"` switched to `"product"`. Stage,
      budgets, collaboration mode, and every other setting stay as they are.
-   - **Replaced only when the repository already vendors `scripts/projectlib`
-     (or when `--self-contained` is passed)**: `scripts/check_docs.py`,
-     `scripts/project.py`, `scripts/read_rules.py`, `scripts/rule_reading.py`,
-     all of `scripts/projectlib/`, `docs/contracts/*.md`, `docs/guides/*.md`,
-     matching starter templates under `templates/`, matching core skills under
-     `.agents/skills/`, and missing tool entries in `harness_paths`.
-     Repositories keeping scripts external stay free of vendored scripts.
+   - **Refreshed selectively only where local template copies already exist
+     (or when `--self-contained` / `--with-web` is explicitly passed)**:
+     `scripts/` (with `web/` included only if already present or `--with-web`
+     is passed), template-managed `docs/contracts/*.md` and `docs/guides/*.md`
+     (refreshing the full folder set when its template `README.md` index is
+     kept alongside template files so new release files like `release-notes.md`
+     arrive without broken links, or per-file when kept standalone), matching
+     `templates/*` files already present in the target repository (leaving
+     product-owned `templates/` or `docs/guides/` files untouched and never
+     re-injecting deleted standalone files), and any known
+     `.agents/skills/<name>/` directories already installed (plus missing tool
+     entries in `harness_paths` when scripts are vendored).
    - **Never touched**: `AGENTS.md`, `README.md`, `ARCHITECTURE.md`,
      `docs/README.md`, `docs/specs/**`, `docs/design/**`, `docs/decisions/**`,
      `docs/sources.toml`, `docs/work.toml`, and `architecture-rules.toml`.
@@ -116,12 +130,12 @@ already-adopted repository:
    project's `AGENTS.md`, and replace any hardcoded version with a pointer to
    `docs-policy.toml` (`check_docs.py` reports remaining copies as errors).
 4. Read every entry newer than your prior version in
-   [docs/guides/release-notes.md](../guides/release-notes.md) and apply the ones
-   that fit the project.
+   `docs/guides/release-notes.md` (local or in `template-project`) and apply the
+   ones that fit the project.
 <!-- /required-reading: incremental-version-sync -->
 
 ## 4. Release Notes
 
-Version-by-version upgrade notes live in
-[docs/guides/release-notes.md](../guides/release-notes.md) so this contract
-stays focused on active onboarding and synchronization rules.
+Version-by-version upgrade notes live in `docs/guides/release-notes.md` (local
+or in `template-project`) so this contract stays focused on active onboarding
+and synchronization rules.

@@ -10,7 +10,7 @@ affects:
   - discipline.entry-and-contracts
   - discipline.guides-and-skills
   - discipline.templates
-  - perspective.server
+  - graph.bootstrap
 supersedes: []
 ---
 

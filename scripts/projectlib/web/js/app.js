@@ -1,6 +1,6 @@
 // Role: Central client-side state owner, URL router, scroll-anchored master-detail controller, and view coordinator.
 // Out of scope: HTTP/CSRF fetch mechanics (api_client.js), SVG math (diagrams.js/charts.js), and HTML assembly (views.js).
-// Anchors: spec=ui.perspective-web, ADR-002, ADR-005, ADR-010, SRC-014, SRC-019, SRC-022, SRC-040
+// Anchors: spec=ui.perspective-web, ADR-002, ADR-010, SRC-014, SRC-019, SRC-040
 
 import { escHtml, truncMiddle, t, trStage, trCategory } from "./i18n.js";
 import { parseUrlIntoState, syncStateToUrl, captureNavSnapshot, restoreNavSnapshot } from "./url_state.js";
@@ -379,7 +379,7 @@ function bindEvents() {
       const target = resolveDocLinkPath(linkEl.dataset.baseDoc || uiState.selectedDocPath, rawHref);
       const hit = (uiState.graph?.repo_docs || []).find((d) => d.path === target || d.path === `${target}/README.md`);
       if (hit) { jumpToDoc(hit.path, fragment, true); return; }
-      const modEntry = Object.entries(uiState.graph?.capsules || {}).find(([, cap]) => (cap.telemetry?.files || []).some((f) => f.path === target));
+      const modEntry = Object.entries(uiState.graph?.context_packs || {}).find(([, cap]) => (cap.telemetry?.files || []).some((f) => f.path === target));
       if (modEntry) {
         pushNavOrigin();
         uiState.view = "boundaries"; uiState.boundarySubMode = "matrix"; uiState.boundaryDomain = ""; uiState.boundaryOnlyIssues = false; uiState.expandedKey = `bnd-mod::${modEntry[0]}`;

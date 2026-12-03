@@ -1,6 +1,6 @@
 # Role: Policy TOML generation/mutation, target code/UI detection, and skill selection helpers for `init_repo.py`.
 # Out of scope: Copying template/script files, sanitizing template checkouts, or printing CLI summaries.
-# Anchors: spec=perspective.server, ADR-002, ADR-014, SRC-049
+# Anchors: spec=graph.bootstrap, ADR-002, ADR-014, SRC-049
 
 from __future__ import annotations
 
@@ -161,6 +161,7 @@ def build_minimal_policy(
 
 def build_full_policy(
     template_root: Path,
+    name: str,
     stage: str,
     lang: str,
     det_roots: list[str],
@@ -170,7 +171,10 @@ def build_full_policy(
     do_self_contained: bool,
 ) -> str:
     base_policy = (template_root / "docs-policy.toml").read_text(encoding="utf-8")
-    base_policy = base_policy.replace('identity = "template"', f'identity = "product"\nlanguage = "{lang}"')
+    base_policy = base_policy.replace(
+        'identity = "template"',
+        f'identity = "product"\nname = {json.dumps(name, ensure_ascii=False)}\nlanguage = "{lang}"',
+    )
     base_policy = base_policy.replace('default_stage = "stable"', f'default_stage = "{stage}"')
     base_policy = re.sub(r"source_roots\s*=\s*\[[^\]]*\]", f"source_roots = {json.dumps(det_roots)}", base_policy, flags=re.S)
     base_policy = anchor_review_sha_in_policy(base_policy, head_sha)
@@ -179,14 +183,144 @@ def build_full_policy(
     return ensure_harness_paths_in_toml(base_policy) if do_self_contained else base_policy
 
 
+def _set_project_key(txt: str, key: str, value_toml: str) -> str:
+    pat = re.compile(rf'^([ \t]*{re.escape(key)}[ \t]*=[ \t]*)[^\r\n]+', flags=re.MULTILINE)
+    if pat.search(txt):
+        return pat.sub(lambda m: f"{m.group(1)}{value_toml}", txt, count=1)
+    return insert_after_section(txt, "project", f"{key} = {value_toml}\n") or txt
+
+
+def _upgrade_minimal_policy_in_place(
+    txt: str,
+    *,
+    template_root: Path,
+    existing_cfg: dict,
+    eff_name: str,
+    write_name: bool = True,
+    eff_stage: str,
+    eff_lang: str,
+    det_roots: list[str],
+    head_sha: str,
+    has_existing_code: bool,
+    has_specs_dir: bool,
+    ensure_harness: bool,
+) -> str:
+    """Append missing full-mode sections to a minimal docs-policy.toml without discarding user settings."""
+    txt = re.sub(r'identity\s*=\s*"template"', 'identity = "product"', txt)
+    if write_name:
+        txt = _set_project_key(txt, "name", json.dumps(eff_name, ensure_ascii=False))
+    txt = _set_project_key(txt, "language", f'"{eff_lang}"')
+    txt = _set_project_key(txt, "default_stage", f'"{eff_stage}"')
+
+    tpl_txt = (template_root / "docs-policy.toml").read_text(encoding="utf-8")
+    sections: dict[str, str] = {}
+    for chunk in re.split(r"(?m)(?=^\[[^\]]+\])", tpl_txt):
+        m = re.match(r"^\[([^\]]+)\]", chunk.strip())
+        if m:
+            sections[m.group(1).strip()] = chunk.strip() + "\n"
+
+    prev_roots = list(existing_cfg.get("layout", {}).get("source_roots", [])) or det_roots
+    if "layout" not in existing_cfg and "layout" in sections:
+        lay = re.sub(r"source_roots\s*=\s*\[[^\]]*\]", f"source_roots = {json.dumps(prev_roots)}", sections["layout"], flags=re.S)
+        txt = txt.rstrip() + "\n\n" + lay
+    elif "layout" in existing_cfg and "source_roots" not in existing_cfg["layout"]:
+        txt = insert_after_section(txt, "layout", f"source_roots = {json.dumps(prev_roots)}\n") or txt
+
+    for sec_name in ("collaboration", "adoption", "budgets", "commands", "severity"):
+        if sec_name in existing_cfg or sec_name not in sections:
+            continue
+        sec_block = sections[sec_name]
+        if sec_name == "collaboration":
+            sec_block = anchor_review_sha_in_policy(sec_block, head_sha)
+        elif sec_name == "adoption" and has_existing_code and not has_specs_dir:
+            sec_block = re.sub(r'(^\s*stage\s*=\s*)"adopted"', r'\1"observed"', sec_block, flags=re.MULTILINE)
+        txt = txt.rstrip() + "\n\n" + sec_block
+
+    if "collaboration" in existing_cfg and "review_anchor_sha" not in existing_cfg["collaboration"] and head_sha:
+        txt = anchor_review_sha_in_policy(txt, head_sha)
+
+    return ensure_harness_paths_in_toml(txt) if ensure_harness else txt
+
+
+def write_or_update_policy(
+    *,
+    template_root: Path,
+    target: Path,
+    policy_file: Path,
+    existing_cfg: dict,
+    tpl_version: str,
+    eff_name: str,
+    write_name: bool = True,
+    eff_stage: str,
+    eff_lang: str,
+    det_roots: list[str],
+    head_sha: str,
+    sync: bool,
+    do_full: bool,
+    ensure_harness: bool,
+    is_copied_checkout: bool,
+    has_existing_code: bool,
+    has_specs_dir: bool,
+) -> None:
+    if policy_file.is_file():
+        txt = policy_file.read_text(encoding="utf-8")
+        if do_full and not sync and not is_copied_checkout and "adoption" not in existing_cfg and "severity" not in existing_cfg:
+            txt = _upgrade_minimal_policy_in_place(
+                txt,
+                template_root=template_root,
+                existing_cfg=existing_cfg,
+                eff_name=eff_name,
+                write_name=write_name,
+                eff_stage=eff_stage,
+                eff_lang=eff_lang,
+                det_roots=det_roots,
+                head_sha=head_sha,
+                has_existing_code=has_existing_code,
+                has_specs_dir=has_specs_dir,
+                ensure_harness=ensure_harness,
+            )
+            policy_file.write_text(txt, encoding="utf-8")
+            return
+        txt = re.sub(r'identity\s*=\s*"template"', 'identity = "product"', txt)
+        if not sync:
+            if write_name:
+                txt = _set_project_key(txt, "name", json.dumps(eff_name, ensure_ascii=False))
+            txt = _set_project_key(txt, "default_stage", f'"{eff_stage}"')
+            txt = _set_project_key(txt, "language", f'"{eff_lang}"')
+            existing_anchor = str(existing_cfg.get("collaboration", {}).get("review_anchor_sha", "")).strip()
+            if head_sha and (is_copied_checkout or not existing_anchor):
+                txt = anchor_review_sha_in_policy(txt, head_sha)
+        else:
+            if re.search(r"^\s*discipline_version\s*=", txt, flags=re.MULTILINE):
+                txt = re.sub(r'^\s*discipline_version\s*=\s*"[^"]*"', f'discipline_version = "{tpl_version}"', txt, flags=re.MULTILINE)
+            elif re.search(r"^\s*version\s*=", txt, flags=re.MULTILINE):
+                txt = re.sub(r"(^\s*version\s*=\s*[^\r\n]+\r?\n)", rf'\1discipline_version = "{tpl_version}"\n', txt, count=1, flags=re.MULTILINE)
+            else:
+                txt = f'discipline_version = "{tpl_version}"\n' + txt
+        if (is_copied_checkout and not sync) or (re.search(r'source_roots\s*=\s*\[[^\]]*"examples(?:/[^"]*)?"', txt) and not (target / "examples").is_dir()):
+            txt = re.sub(r"source_roots\s*=\s*\[[^\]]*\]", f"source_roots = {json.dumps(det_roots)}", txt, flags=re.S)
+        if not sync and has_existing_code and not has_specs_dir:
+            txt = re.sub(r'(\[adoption\][^\[]*?^\s*stage\s*=\s*)"adopted"', r'\1"observed"', txt, flags=re.MULTILINE | re.DOTALL)
+        policy_file.write_text(ensure_harness_paths_in_toml(txt) if ensure_harness else txt, encoding="utf-8")
+    elif do_full:
+        txt = build_full_policy(template_root, eff_name, eff_stage, eff_lang, det_roots, head_sha, has_existing_code, has_specs_dir, ensure_harness)
+        policy_file.write_text(txt, encoding="utf-8")
+    else:
+        txt = build_minimal_policy(tpl_version, eff_name, eff_stage, eff_lang, det_roots, has_existing_code)
+        policy_file.write_text(ensure_harness_paths_in_toml(txt) if ensure_harness else txt, encoding="utf-8")
+
+
 def resolve_skills(
     skills_arg: str | None,
-    do_self_contained: bool,
+    explicit_vendor: bool,
     sync: bool,
     has_existing_code: bool,
     has_ui_files: bool,
     target: Path,
 ) -> tuple[str, ...] | None:
+    existing_installed = [
+        s for s in ALL_KNOWN_SKILLS if (target / ".agents" / "skills" / s / "SKILL.md").is_file()
+    ]
     if skills_arg is not None:
         raw = skills_arg.strip()
         low = raw.lower()
@@ -202,10 +336,15 @@ def resolve_skills(
             print(f"Unknown skill(s): {', '.join(unknown)}. Valid: {', '.join(ALL_KNOWN_SKILLS)}", file=sys.stderr)
             return None
         return tuple(dict.fromkeys(picked))
-    if not do_self_contained:
-        return ()
+    if not explicit_vendor:
+        # Without explicit --self-contained/--with-web, --sync refreshes only skills already installed.
+        return tuple(existing_installed) if sync else ()
     skip_fe = has_existing_code and not has_ui_files
     if sync:
-        has_fe_already = (target / ".agents" / "skills" / "frontend-design-engineering" / "SKILL.md").is_file()
-        return tuple(s for s in CORE_SKILLS if not (s == "frontend-design-engineering" and skip_fe and not has_fe_already))
+        has_fe_already = "frontend-design-engineering" in existing_installed
+        base = [s for s in CORE_SKILLS if not (s == "frontend-design-engineering" and skip_fe and not has_fe_already)]
+        for s in existing_installed:
+            if s not in base:
+                base.append(s)
+        return tuple(base)
     return tuple(s for s in CORE_SKILLS if not (s == "frontend-design-engineering" and skip_fe))

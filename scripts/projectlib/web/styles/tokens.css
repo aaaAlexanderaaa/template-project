@@ -1,6 +1,6 @@
 /* Role: Authoritative semantic CSS design tokens for the Project Overview workbench (surfaces, inks, >=3:1 borders, radii, typography).
  * Out of scope: Layout grids, responsive queries, tables, or SVG classes.
- * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-022, SRC-040 */
+ * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-040 */
 
 :root {
   /* 1. Surface & canvas layering */

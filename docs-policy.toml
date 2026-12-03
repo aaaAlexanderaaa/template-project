@@ -31,7 +31,7 @@ managed_paths = []
 # Directories or root files containing governed implementation code.
 # Adopters set this to e.g. ["src"], ["app", "packages"], or ["cmd", "internal"].
 source_roots = ["scripts", "examples/reference-app"]
-# Optional extra Markdown directories/files checked for links, jargon hints, placeholders, and version copies (e.g. ["hosts", "runbooks"]).
+# Optional extra Markdown directories/files checked for links, placeholders, and version copies (e.g. ["hosts", "runbooks"]).
 doc_roots = []
 placeholder_names = ["README.md", ".gitkeep"]
 # Non-product tooling, tests, and config exempt from unclaimed-source errors.
@@ -64,6 +64,5 @@ unknown_task_specs = "error"
 catchall_directories = "advisory"
 orphan_active_sources = "advisory"
 git_doc_lag = "advisory"
-plain_language_jargon = "advisory"
 project_language_mismatch = "error"
 disclaimer_phrases = "advisory"

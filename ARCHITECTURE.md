@@ -64,7 +64,7 @@ flowchart LR
 | **No template domain leakage** | `scripts/projectlib/doc_inventory.py`, `templates/`, and `project.py init` must never stamp `graph-engine`, `perspective-ui`, or `reference-app` into downstream repos. | [adoption-and-synchronization.md](docs/contracts/adoption-and-synchronization.md), [tests/test_discipline_transfer_and_consistency.py](tests/test_discipline_transfer_and_consistency.py) |
 | **Open, closed-loop review with author explanations withheld** | Independent reviewers receive only owner sources and repository files (with author explanations removed), evaluate architecture and consistency openly, and re-verify fixes directly. | [delivery-and-verification.md](docs/contracts/delivery-and-verification.md#independent-review-definition), [grill.md](docs/guides/grill.md) |
 | **Architecture beyond static `import` boxes** | Static module import graphs never substitute for runtime control flow, state ownership, forbidden couplings, and failure handling. | [architecture-and-modularity.md](docs/contracts/architecture-and-modularity.md#decomposition-and-ownership) |
-| **Role headers, placeholders & non-blocking reminders** | `# Role:` header on every source and style file claimed by a spec's `owns`, zero unresolved placeholders; line budgets (`max_source_lines` / `max_style_lines` in `docs-policy.toml`), catch-all directory names, coined-jargon hints, and hedge phrases remind without failing the build (`ADR-008`, `ADR-009`). | [docs-policy.toml](docs-policy.toml), [docs/README.md](docs/README.md#language-standard) |
+| **Role headers, placeholders & non-blocking reminders** | `# Role:` header on every source and style file claimed by a spec's `owns`, zero unresolved placeholders; line budgets (`max_source_lines` / `max_style_lines` in `docs-policy.toml`), catch-all directory names, and hedge phrases remind without failing the build (`ADR-008`, `ADR-009`). | [docs-policy.toml](docs-policy.toml), [docs/README.md](docs/README.md#language-standard) |
 
 ## 4. Subsystems Ordered by Product Role
 
@@ -82,6 +82,6 @@ Each domain's stage (`prototype`, `usable`, `stable`) is kept only in its `docs/
 ```mermaid
 flowchart LR
   Core["template-project Core (AGENTS + Contracts + Guides + Skills + Templates + External --root Scripts)"] -->|project.py init (minimal default)| SmallRepo["Product Repo: Minimal AGENTS.md + docs-policy.toml (External --root Checks)"]
-  Core -->|project.py init --full [--self-contained]| ComplexRepo["Multi-Module Repo: Full Docs Graph (+ Optional Vendored Scripts for CI)"]
+  Core -->|project.py init --full [--self-contained [--with-web]]| ComplexRepo["Multi-Module Repo: Full Docs Graph (+ Optional Headless CI Scripts / Local Web UI)"]
   Core -->|read_rules.py onboard| ExistingRepo["Existing Repository (Fact Inventory + Proportional Adoption Path)"]
 ```

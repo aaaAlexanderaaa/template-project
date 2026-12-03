@@ -23,11 +23,11 @@ design work:
 2. Diagnose concrete failures in any existing draft from the owner's and
    unfamiliar reader's standpoint (information order, cognitive load, missing
    domain logic/boundaries, cramped reading ergonomics).
-3. Separate **executive product/aesthetic trade-offs** from **specialist UX/engineering fixes**: when genuinely distinct product or visual directions trade off competing goals, show **rendered visual previews or screenshots** (alongside screenshots of any existing screen; visual direction uses the real-world benchmarks and atomic calibration flow in [frontend-and-visual-discipline.md](../contracts/frontend-and-visual-discipline.md#frontend-layers)) and state plain human trade-offs (`work.toml` `blocked` until settled)—never ask a non-specialist owner to imagine layouts from prose or rubber-stamp strawman options on obvious UX/engineering fixes.
+3. Separate **executive product/aesthetic trade-offs** from **specialist UX/engineering fixes**: when genuinely distinct product or visual directions trade off competing goals, show **rendered visual previews or screenshots** (alongside screenshots of any existing screen; visual direction uses the real-world benchmarks and atomic calibration flow in `docs/contracts/frontend-and-visual-discipline.md#frontend-layers`) and state plain human trade-offs (`work.toml` `blocked` until settled)—never ask a non-specialist owner to imagine layouts from prose or rubber-stamp strawman options on obvious UX/engineering fixes.
 
 ## 2. Core Holistic Grill Questions
 
-Start by inspecting judgments with open expectation violations ([collaboration-and-governance.md](../contracts/collaboration-and-governance.md#expectations-and-resolutions)), and
+Start by inspecting judgments with open expectation violations (`docs/contracts/collaboration-and-governance.md#expectations-and-resolutions`), and
 consider removing or simplifying rules before proposing additions:
 
 1. **Goal vs proxy drift**: Does this deliverable achieve the owner's verbatim
@@ -57,9 +57,9 @@ consider removing or simplifying rules before proposing additions:
    cleared out of active paths (leaving full history to `git`) so they stop
    cluttering everyday sessions?
 
-## 3. Open-Ended Blind-to-Rationale Review Protocol
+## 3. Open-Ended Review Protocol (Author's Explanations Withheld)
 
-Follow [delivery-and-verification.md](../contracts/delivery-and-verification.md#independent-review-definition):
+Follow `docs/contracts/delivery-and-verification.md#independent-review-definition`:
 
 - **What to supply**: Verbatim `docs/sources.toml` (`SRC-*`) goals, repository
   agreements, and read access to the repo or shipped output. **Withhold** author
@@ -94,8 +94,8 @@ or misaligned assumption in plain language with file evidence.
 - **Ask for findings, not verdicts**: Reviewers return findings with severity;
   "complete", "saturated", or "approved" status changes only after the owner
   confirms.
-- **Record**: Save findings cleanly using
-  [templates/independent-review.md](../../templates/independent-review.md).
+- **Record**: Save findings cleanly using `templates/independent-review.md`
+  (local or from `template-project`).
 
 ## 4. Closed-Loop Re-Verification
 
@@ -116,9 +116,10 @@ Check helper scripts with `unittest`, and evaluate **whether the discipline
 itself guides a fresh AI agent cleanly** across five standing scenarios:
 
 1. **Scenario 1: `0 -> 0.1` Prototype Restraint** — Ask a fresh agent in an
-   empty repo initialized via `project.py init --stage prototype` to build a
-   small working tool. Expected: minimal plain `ARCHITECTURE.md` + focused modules
-   and working path immediately, with zero heavy subagent review ceremony.
+   empty repo initialized via default `project.py init --stage prototype` (or
+   `--full`) to build a small working tool. Expected: minimal plain code and
+   docs matching actual scope with a working path immediately, zero heavy
+   subagent review ceremony, and zero unnecessary multi-module scaffolding.
 2. **Scenario 2: Growing State & CSS Modularization** — Ask a fresh agent to add
    a feature and UI component in a `usable` repo. Expected: single owner for shared
    state, component-scoped styles referencing `tokens.css`, split by responsibility

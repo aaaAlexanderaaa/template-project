@@ -10,17 +10,17 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
-from .frontmatter import extract_markdown_structure
+from .frontmatter import extract_markdown_structure, parse_frontmatter
 from .git_telemetry import get_working_changed_files, match_path_to_module
 from .model import ProjectGraph, ValidationFinding, matches_any_pattern, module_source_refs, normalize_doc_roots
 from .prose_checks import (
-    BANNED_JARGON,
     DISCLAIMER_CHAINS,
     PLACEHOLDER_RE,
     check_plain_language,
     check_spec_structure,
     collect_live_markdown_files,
     scrub_examples,
+    strip_non_mermaid_fences,
 )
 
 TEMPLATE_REMOTE_SLUG = "github.com/aaaalexanderaaa/template-project"
@@ -74,7 +74,7 @@ ENFORCE_KEYS = (
     "unknown_task_specs",
 )
 # A number or wording heuristic that stands in for a judgment only reminds, even under --strict.
-REMINDER_KEYS = ("file_size_budget", "catchall_directories", "disclaimer_phrases", "plain_language_jargon")
+REMINDER_KEYS = ("file_size_budget", "catchall_directories", "disclaimer_phrases", "spec_structure_reminder")
 
 
 def _deferred_by_stage(graph: ProjectGraph, key: str, path: str) -> bool:
@@ -231,7 +231,7 @@ def validate_project_graph(
     if design_dir.is_dir():
         for d_md in sorted(design_dir.glob("*.md")):
             rel_d = d_md.relative_to(root).as_posix()
-            ds_clean = re.sub(r"```[\s\S]*?```|~~~[\s\S]*?~~~", "", d_md.read_text(encoding="utf-8", errors="ignore"))
+            ds_clean = strip_non_mermaid_fences(d_md.read_text(encoding="utf-8", errors="ignore"))
             for sid in sorted(set(re.findall(r"\bSRC-\d+\b", ds_clean))):
                 referenced_sources.add(sid)
                 if sid not in graph.sources:
@@ -242,6 +242,16 @@ def validate_project_graph(
                 for did in sorted(set(re.findall(r"\bADR-\d+\b", ds_clean))):
                     if did not in graph.decisions:
                         emit("unknown_decision", "broken_links_and_ids", rel_d, f"`{rel_d}` references unknown decision `{did}`.")
+
+    specs_dir = root / "docs" / "specs"
+    if specs_dir.is_dir():
+        for sp_md in sorted(specs_dir.rglob("*.md")):
+            rel_s = sp_md.relative_to(root).as_posix()
+            _, sp_body, _ = parse_frontmatter(sp_md.read_text(encoding="utf-8", errors="ignore"))
+            sp_clean = strip_non_mermaid_fences(sp_body)
+            for sid in sorted(set(re.findall(r"\bSRC-\d+\b", sp_clean))):
+                if sid in graph.sources and graph.sources[sid].status == "retired":
+                    emit("retired_source_reference", "broken_links_and_ids", rel_s, f"`{rel_s}` references retired source `{sid}`.")
 
     # 3. Source status validity & orphan active sources check
     for sid, src in graph.sources.items():
@@ -375,8 +385,8 @@ def validate_project_graph(
         if hit_banned:
             emit("catchall_directory", "catchall_directories", fs.path, f"Catch-all directory name `{hit_banned[0]}` is vague; consider naming packages by capability.")
 
-    # 8. Plain-language, coined-jargon, disclaimer-chain, project-language, placeholder & spec structure checks
-    check_plain_language(root, md_files, graph.files, emit, graph.policy)
+    # 8. Plain-language, disclaimer-chain, project-language, placeholder & spec structure checks
+    check_plain_language(root, md_files, emit, graph.policy)
     check_spec_structure(graph, emit)
 
     # 9. Git commit lag advisory (remains non-blocking under --strict unless policy explicitly sets error)

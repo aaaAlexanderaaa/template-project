@@ -1,7 +1,7 @@
 # Role: Removes template-project-only content (internal domains, ADRs, designs, example app, internal tests) from a
 # copied template checkout, and strips internal `Anchors:` comments from tool files shipped downstream.
 # Out of scope: Writing starter files, syncing versions, or deciding when a checkout counts as copied (init_repo.py).
-# Anchors: spec=perspective.server, ADR-004, SRC-020
+# Anchors: spec=graph.bootstrap, ADR-004, ADR-014, SRC-020, SRC-049
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def sanitize_copied_checkout(target: Path) -> None:
         (target / "archive").rmdir()
     design_dir = target / "docs" / "design"
     if design_dir.is_dir():
-        for df in ("perspective-web.md", "frontend-design-options.html"):
+        for df in ("perspective-web.md",):
             (design_dir / df).unlink(missing_ok=True)
         des_sys = design_dir / "DESIGN.md"
         if des_sys.is_file() and any(

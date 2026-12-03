@@ -21,8 +21,9 @@ Where each fact is stored is a separate question owned by the documentation
 map (`docs/README.md`): one fact has one authoritative file. This contract decides how that information is
 grouped, ordered, layered, named, and presented to the person reading it. For
 large knowledge networks, multi-angle data explorations, or complex multi-scale
-information systems, pair this baseline contract with
-[.agents/skills/information-architecture/SKILL.md](../../.agents/skills/information-architecture/SKILL.md).
+information systems, pair this baseline contract with the on-demand skill
+`.agents/skills/information-architecture/SKILL.md` (loaded locally or from
+`template-project`).
 
 <!-- required-reading: reader-task-first -->
 ## 1. Start From the Reader and the Task

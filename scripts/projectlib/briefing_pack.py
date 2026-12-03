@@ -271,7 +271,6 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
             )
 
         is_calm = oversized_n == 0 and len(illegal_out) == 0
-        dom_mod_ids = {m.id for m in dom_mods}
         dom_docs = [d for d in graph.repo_docs if d.domain == dom_id or d.owner_module in dom_mod_ids]
         dom_ms_ids = {m.id for m in dom_ms}
         dom_tasks = [tk for tk in graph.tasks.values() if tk.milestone in dom_ms_ids]
@@ -350,7 +349,7 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
         for d in sorted(graph.decisions.values(), key=lambda x: x.id)
     ]
 
-    capsules = {m_id: build_context_pack(graph, m_id) for m_id in graph.modules}
+    context_packs = {m_id: build_context_pack(graph, m_id) for m_id in graph.modules}
     policy_anchor = str(graph.policy.get("collaboration", {}).get("review_anchor_sha", "")).strip()
     effective_anchor = str(graph.runtime_state.get("last_review_sha", "") or policy_anchor)
 
@@ -451,8 +450,7 @@ def serialize_perspective_payload(graph: ProjectGraph, *, csrf_token: str = "") 
         },
         "provenance_nodes": provenance_nodes,
         "system_mermaids": [{"title": d.title, "code": d.code, "source": d.source_path} for d in graph.system_mermaid],
-        "capsules": capsules,
-        "context_packs": capsules,
+        "context_packs": context_packs,
         "initial_diff": compare_git_refs(Path(graph.root_dir), graph.modules, ""),
         "findings": [_finding_row(f) for f in findings],
     }

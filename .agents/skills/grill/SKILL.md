@@ -6,17 +6,19 @@ description: Challenge project direction, architecture, boundaries, UX, or Goodh
 # Grill Skill
 
 1. Run `python3 scripts/project.py status` and `python3 scripts/check_docs.py`
-   to collect objective Git, import-boundary, file-size, and blocker facts.
-2. Read `docs/sources.toml` (`SRC-*` verbatim quotes),
-   [delivery-and-verification.md](../../../docs/contracts/delivery-and-verification.md#independent-review-definition),
-   and [grill.md](../../../docs/guides/grill.md).
+   (or run them from `<template-project>/scripts/` with `--root .` when scripts
+   stay external) to collect objective Git, import-boundary, file-size, and
+   blocker facts.
+2. Read `docs/sources.toml` (`SRC-*` verbatim quotes, when present),
+   `docs/contracts/delivery-and-verification.md#independent-review-definition`,
+   and `docs/guides/grill.md` (from this repo if vendored, or via
+   `<template-project>/scripts/read_rules.py --root . prepare --concern review`).
 3. Challenge the design or repository against first principles:
    - Before coding unapproved product or visual directions, grill the draft
      openly, present genuinely distinct options with rendered visual previews or
      real screenshots (including current-screen screenshots when modifying an
      existing UI; visual direction uses the real-world benchmarks and atomic
-     calibration flow in
-     [frontend-and-visual-discipline.md](../../../docs/contracts/frontend-and-visual-discipline.md#frontend-layers))
+     calibration flow in `docs/contracts/frontend-and-visual-discipline.md#frontend-layers`)
      and plain business/product trade-offs, and pause (`blocked`)
      for owner approval—while owning single-answer specialist UX and engineering
      judgments directly rather than turning them into fake quizzes.
@@ -41,7 +43,6 @@ description: Challenge project direction, architecture, boundaries, UX, or Goodh
    item to today; no model's or person's memory counts as evidence.
    Reviewers report findings, never pass verdicts; milestone status changes only
    after owner confirmation.
-5. Report evidence-backed findings plainly using
-   [templates/independent-review.md](../../../templates/independent-review.md)
-   when recording durable reviews, and run `python3 scripts/project.py mark-reviewed`
-   only after owner acceptance.
+5. Report evidence-backed findings plainly (using `templates/independent-review.md`
+   when recording durable reviews), and run `python3 scripts/project.py mark-reviewed`
+   (or `--root .`) only after owner acceptance.

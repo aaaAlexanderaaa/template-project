@@ -30,7 +30,7 @@ export async function fetchContextLazy(uiState, query, onLoaded) {
       if (onLoaded) onLoaded(query);
     }
   } catch {
-    /* fallback to graph capsule */
+    /* fallback to graph context_packs */
   }
   if (seq === ctxSeq) setTopbarLoading(false);
 }

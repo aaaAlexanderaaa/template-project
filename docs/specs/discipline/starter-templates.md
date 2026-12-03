@@ -19,15 +19,16 @@ sources:
 
 ## 1. Purpose, Entrypoints & Non-Goals
 
-- **Public interface**: Bilingual starter skeletons under `templates/` consumed exclusively by `project.py init` (`perspective.server`) or manual repository onboarding (`docs/guides/onboarding.md`).
+- **Public interface**: Bilingual starter skeletons under `templates/` consumed exclusively by `project.py init` (`graph.bootstrap`) or manual repository onboarding (`docs/guides/onboarding.md`).
 - **Out of scope**: Replacing host project business requirements or leaking `template-project` internal domain names (`graph-engine`, `perspective-ui`, `reference-app`) into product repositories.
 
 ## 2. Downstream Transfer & Validation Flow
 
 ```mermaid
 flowchart LR
-  Tpl["templates/* (EN & ZH Starters)"] -->|project.py init| Target["New Repo: AGENTS.md, ARCHITECTURE.md, docs/, templates/, tests/, src/"]
-  Target -->|Run on Day 0| Smoke["unittest + check_docs.py --strict Pass Immediately"]
+  Tpl["templates/* (EN & ZH Starters)"] -->|project.py init (minimal default)| MinRepo["New Repo: AGENTS.minimal + minimal docs-policy.toml (+ short README)"]
+  Tpl -->|project.py init --full [--self-contained]| FullRepo["Full Repo: AGENTS + ARCHITECTURE + docs/ + optional headless scripts"]
+  MinRepo -->|External check_docs --root| Smoke["check_docs.py --strict Passes Immediately"]
   Tpl -->|Missing Contract Rules| Fail["Blocked by discipline transfer tests"]
 ```
 

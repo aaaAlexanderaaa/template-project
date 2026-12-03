@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Role: CLI for rule-span preparation (`list`, `prepare`, `read`, `overview`) and external repo `onboard` inventory.
+# Role: CLI for rule-span preparation (`list`, `prepare`, `overview`) and external repo `onboard` inventory.
 # Out of scope: Mutating target repositories without explicit confirmation or running web servers.
-# Anchors: spec=graph.validator, ADR-002, SRC-010, SRC-012
+# Anchors: spec=graph.validator, ADR-002, ADR-014, SRC-010, SRC-012, SRC-049
 
 from __future__ import annotations
 
@@ -17,15 +17,16 @@ sys.dont_write_bytecode = True
 
 if __package__:
     from .projectlib.loader import load_project_graph
-    from .rule_reading import RuleError, RuleRepository, utf8_parts
+    from .rule_reading import RuleError, RuleRepository
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from projectlib.loader import load_project_graph
-    from rule_reading import RuleError, RuleRepository, utf8_parts
+    from rule_reading import RuleError, RuleRepository
 
 import tomllib  # provided by projectlib on older Python
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build", "tmp", "archive"}
+DEFAULT_NON_PRODUCT_DIRS = {"tests", "test", "docs", "templates", "examples"}
 CODE_EXTS = {".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".go", ".rs", ".java", ".rb", ".c", ".cpp", ".cs", ".swift", ".kt"}
 UI_EXTS = {".css", ".scss", ".less", ".html", ".tsx", ".jsx", ".vue", ".svelte"}
 
@@ -74,6 +75,7 @@ def inspect_external_target(template_root: Path, target: Path) -> dict[str, Any]
     css_budget = int(tpl_budgets.get("max_style_lines", 300))
     banned_dirs = {str(d).lower() for d in tpl_budgets.get("forbid_catchall_dirs", ["utils", "helpers", "common", "misc"])}
     harness_paths: list[str] = []
+    explicit_source_roots: set[str] = set()
     if (target / "docs-policy.toml").is_file():
         try:
             tp = tomllib.loads((target / "docs-policy.toml").read_text(encoding="utf-8"))
@@ -85,6 +87,11 @@ def inspect_external_target(template_root: Path, target: Path) -> dict[str, Any]
             if "forbid_catchall_dirs" in bcfg:
                 banned_dirs = {str(d).lower() for d in bcfg.get("forbid_catchall_dirs", [])}
             harness_paths = [str(p).rstrip("/") for p in tp.get("layout", {}).get("harness_paths", []) if str(p).strip()]
+            explicit_source_roots = {
+                str(p).strip().strip("/").split("/", 1)[0]
+                for p in tp.get("layout", {}).get("source_roots", [])
+                if str(p).strip()
+            }
         except (OSError, tomllib.TOMLDecodeError, ValueError, TypeError):
             target_version = "unparseable"
 
@@ -122,6 +129,10 @@ def inspect_external_target(template_root: Path, target: Path) -> dict[str, Any]
             if _is_harness_or_copied(rel):
                 continue
             total_files += 1
+            top = rel.split("/", 1)[0] if "/" in rel else "(root)"
+            is_non_product_dir = top in DEFAULT_NON_PRODUCT_DIRS and top not in explicit_source_roots
+            if is_non_product_dir:
+                continue
             ext = fp.suffix.lower()
             if ext in UI_EXTS:
                 has_ui_files = True
@@ -131,16 +142,16 @@ def inspect_external_target(template_root: Path, target: Path) -> dict[str, Any]
                 except OSError:
                     lc = 0
                 total_loc += lc
-                top = rel.split("/", 1)[0] if "/" in rel else "(root)"
                 top_dirs[top] = top_dirs.get(top, 0) + lc
                 limit = css_budget if ext in {".css", ".scss", ".less"} else src_budget
                 if lc > limit:
                     oversized.append({"path": rel, "lines": lc, "budget": limit})
 
     has_local_scripts = (target / "scripts" / "projectlib").is_dir()
+    has_local_contracts = (target / "docs" / "contracts").is_dir()
     top_code_dirs = [d for d in top_dirs if d != "(root)"]
     has_multi_module_structure = len(top_code_dirs) >= 2 or bool(oversized) or bool(catchall_dirs) or total_loc >= 1500
-    has_doc_heavy_tree = (target / "docs").is_dir() or total_files >= 25
+    has_doc_heavy_tree = (target / "docs" / "specs").is_dir() or total_files >= 25
 
     if total_files == 0:
         recommended_path = (
@@ -172,7 +183,7 @@ def inspect_external_target(template_root: Path, target: Path) -> dict[str, Any]
         "docs/README.md#language-standard",
         "docs/contracts/adoption-and-synchronization.md",
     ]
-    if has_multi_module_structure or target_version:
+    if has_multi_module_structure:
         contract_rel_paths.extend(
             [
                 "docs/contracts/collaboration-and-governance.md",
@@ -180,14 +191,20 @@ def inspect_external_target(template_root: Path, target: Path) -> dict[str, Any]
                 "docs/contracts/delivery-and-verification.md",
             ]
         )
-    if has_doc_heavy_tree or target_version:
+    if has_doc_heavy_tree:
         contract_rel_paths.append("docs/contracts/information-organization.md")
     if has_ui_files:
         contract_rel_paths.append("docs/contracts/frontend-and-visual-discipline.md")
+
     required_contracts: list[str] = []
     for raw_p in contract_rel_paths:
         base_rel, _, frag = raw_p.partition("#")
-        if (target / base_rel).is_file():
+        use_local = False
+        if base_rel == "AGENTS.md":
+            use_local = bool(target_version) and (target / base_rel).is_file()
+        elif has_local_contracts and (target / base_rel).is_file():
+            use_local = True
+        if use_local:
             required_contracts.append(raw_p)
         else:
             qual = (template_root / base_rel).as_posix()
@@ -214,41 +231,39 @@ def inspect_external_target(template_root: Path, target: Path) -> dict[str, Any]
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    default_root = Path(__file__).resolve().parents[1]
+    root_parent = argparse.ArgumentParser(add_help=False)
+    root_parent.add_argument("--root", type=Path, default=argparse.SUPPRESS, help="Target repository root.")
+
+    parser = argparse.ArgumentParser(description=__doc__, parents=[root_parent])
     sub = parser.add_subparsers(dest="operation", required=True)
 
-    sub.add_parser("list", help="Show concern slugs and rule units.")
+    sub.add_parser("list", parents=[root_parent], help="Show concern slugs and rule units.")
 
-    ov = sub.add_parser("overview", help="Summarize current contracts, domains, specs, ADRs, and active tasks.")
+    ov = sub.add_parser("overview", parents=[root_parent], help="Summarize current contracts, domains, specs, ADRs, and active tasks.")
     ov.add_argument("--format", choices=("text", "json"), default="text")
     ov.add_argument("--json", action="store_const", const="json", dest="format")
 
-    prep = sub.add_parser("prepare", help="Emit complete rule units for selected concerns.")
+    prep = sub.add_parser("prepare", parents=[root_parent], help="Emit complete rule units for selected concerns.")
     prep.add_argument("--concern", action="append", default=[])
     prep.add_argument("--target", action="append", default=[])
     prep.add_argument("--include", action="append", default=[])
     prep.add_argument("--owner", action="append", default=[], help="Optional concern=path owner binding.")
 
-    rd = sub.add_parser("read", help="Read a rule unit verified against its sha256 digest.")
-    rd.add_argument("--unit", required=True)
-    rd.add_argument("--digest", required=True)
-    rd.add_argument("--part", type=int)
-    rd.add_argument("--part-size", type=int, default=12000)
-
-    ob = sub.add_parser("onboard", help="Inventory an external target repository before adoption or sync.")
+    ob = sub.add_parser("onboard", parents=[root_parent], help="Inventory an external target repository before adoption or sync.")
     ob.add_argument("--target", type=Path, required=True)
     ob.add_argument("--format", choices=("text", "json"), default="text")
     ob.add_argument("--json", action="store_const", const="json", dest="format")
 
     args = parser.parse_args(argv)
+    eff_root = getattr(args, "root", default_root).resolve()
     try:
         if args.operation == "list":
-            repo = RuleRepository(args.root)
+            repo = RuleRepository(eff_root, fallback_root=default_root)
             sys.stdout.write(json.dumps(repo.routes(), ensure_ascii=False, indent=2) + "\n")
             return 0
         if args.operation == "prepare":
-            repo = RuleRepository(args.root)
+            repo = RuleRepository(eff_root, fallback_root=default_root)
             valid_concerns = set(repo.CONCERN_MAP.keys()) | {"general"}
             owner_paths: list[str] = []
             for item in args.owner:
@@ -264,25 +279,8 @@ def main(argv: list[str] | None = None) -> int:
             units = repo.prepare(args.concern, args.target, [*args.include, *owner_paths])
             sys.stdout.write(repo.transcript(units))
             return 0
-        if args.operation == "read":
-            repo = RuleRepository(args.root)
-            unit = repo.read(args.unit, args.digest)
-            parts = utf8_parts(unit.data, args.part_size) if args.part is not None else [unit.data]
-            idx = args.part if args.part is not None else 1
-            if not 1 <= idx <= len(parts):
-                raise RuleError(f"part must be between 1 and {len(parts)}")
-            header = {
-                "identity": unit.identity,
-                "file_sha256": unit.file_digest,
-                "part": idx,
-                "total": len(parts),
-                "bytes": len(parts[idx - 1]),
-            }
-            sys.stdout.write(json.dumps(header, ensure_ascii=False) + "\nBEGIN CONTENT\n")
-            sys.stdout.write(parts[idx - 1].decode("utf-8") + "\nEND CONTENT\n")
-            return 0
         if args.operation == "overview":
-            graph = load_project_graph(args.root)
+            graph = load_project_graph(eff_root)
             summary = {
                 "project": graph.project_name,
                 "discipline_version": graph.discipline_version,
@@ -301,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Sources: {summary['sources_count']} | Open tasks: {', '.join(summary['active_tasks']) or 'none'}")
             return 0
         if args.operation == "onboard":
-            report = inspect_external_target(args.root, args.target)
+            report = inspect_external_target(eff_root, args.target)
             if args.format == "json":
                 sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
             else:

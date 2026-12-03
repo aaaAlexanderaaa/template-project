@@ -1,6 +1,6 @@
 // Role: Plain Chinese/English UI copy, enum translators, middle truncation, proportional bar helper, and SVG label wrapping.
 // Out of scope: Markdown-to-HTML parsing (markdown.js), SVG layout math (charts.js/diagrams.js), and DOM events (app.js).
-// Anchors: spec=ui.perspective-web, docs/README.md#language-standard, SRC-016, SRC-019, SRC-022, SRC-040
+// Anchors: spec=ui.perspective-web, docs/README.md#language-standard, SRC-016, SRC-019, SRC-040
 
 export const I18N = {
   zh: {
@@ -116,7 +116,7 @@ export const I18N = {
     docLocLabel: "文档",
     subsystemsTitle: "子系统边界、设计依据与代码/文档规模",
     showCompletedArchived: "已完成 / 已归档里程碑",
-    templateGuideNote: "模板仓库导读：先通过下方入门文档掌握结构，再用 project.py init 带走全套规则与模板。",
+    templateGuideNote: "模板仓库导读：先通过下方入门文档掌握结构，再用 project.py init 精简起步接入目标项目（按需加 --full / --self-contained）。",
     dayZeroNote: "当前代码尚未声明正式模块规格，下表由目录扫描实时生成。",
     filterTodoStates: "待开始",
     drawerModules: "归属模块",
@@ -274,7 +274,7 @@ export const I18N = {
     docLocLabel: "Docs",
     subsystemsTitle: "Subsystem Boundaries, Non-Goals & Scale",
     showCompletedArchived: "Completed / Archived",
-    templateGuideNote: "Discipline template guide: start with the key docs below, then run project.py init in target repos.",
+    templateGuideNote: "Discipline template guide: start with the key docs below, then run project.py init in target repos (minimal + external --root by default; add --full or --self-contained when needed).",
     dayZeroNote: "No formal module specs declared yet; rows below come from direct directory scanning.",
     filterTodoStates: "Planned / Todo",
     drawerModules: "Modules",
@@ -454,7 +454,6 @@ export function trRuleId(lang, ruleId) {
     unknown_milestone_dep: { zh: "依赖了不存在的里程碑", en: "Unknown milestone dependency" },
     unknown_milestone: { zh: "任务归属里程碑不存在", en: "Unknown milestone ID" },
     unknown_spec: { zh: "关联了未定义的模块规格编号", en: "Unknown module spec ID" },
-    unknown_task_specs: { zh: "任务关联了未定义的模块规格编号", en: "Task references unknown module spec ID" },
     unknown_decision: { zh: "关联了不存在的决策编号", en: "Unknown decision ID" },
     orphan_source: { zh: "存在未落地的用户原话", en: "Unlinked source quote" },
     broken_link: { zh: "文档链接指向无效目标", en: "Broken documentation link" },
@@ -462,7 +461,6 @@ export function trRuleId(lang, ruleId) {
     unclaimed_source: { zh: "源码未被任何模块认领", en: "Unclaimed source file" },
     ambiguous_ownership: { zh: "同一源码被多个模块认领", en: "Overlapping module ownership" },
     undeclared_import: { zh: "存在未声明的跨模块导入", en: "Undeclared cross-module import" },
-    layer_violation: { zh: "违反模块分层依赖规则", en: "Layer dependency rule violation" },
     file_size_budget: { zh: "文件行数超出预算上限", en: "File exceeds line budget" },
     missing_role_header: { zh: "核心文件缺少职责头注释", en: "Missing Role header comment" },
     catchall_directory: { zh: "存在未明确分工的杂物目录名", en: "Catch-all directory name" },
@@ -470,8 +468,6 @@ export function trRuleId(lang, ruleId) {
     arch_manifest: { zh: "架构规则清单配置异常", en: "Invalid architecture-rules.toml manifest" },
     project_language_mismatch: { zh: "文档或界面未保持项目主语言", en: "Language mismatch with docs-policy" },
     disclaimer_phrases: { zh: "规则文档出现疑似防御性免责词", en: "Possible defensive disclaimer phrasing" },
-    startup_disclaimer: { zh: "规则文档出现疑似防御性免责词", en: "Possible defensive disclaimer phrasing" },
-    plain_language_jargon: { zh: "正文中混入生造词或黑话", en: "Coined jargon in plain copy" },
     invalid_doc_root: { zh: "文档目录配置越出仓库范围", en: "Configured doc root escapes repository" },
     hardcoded_version: { zh: "文档正文写死了纪律版本号", en: "Hardcoded discipline version in Markdown" },
     duplicate_module_source: { zh: "模块规格重复抄写了决策原话", en: "Module spec repeats ADR source quote" },
@@ -483,10 +479,6 @@ export function trRuleId(lang, ruleId) {
     invalid_source_status: { zh: "用户原话状态字段取值非法", en: "Invalid source status" },
     retired_source_reference: { zh: "活跃规格或文档引用了已作废原话", en: "Active doc/spec references retired source" },
     duplicate_id: { zh: "同一编号在清单中重复出现", en: "Duplicate ID definition" },
-    oversized_file: { zh: "文件行数超出预算上限", en: "Oversized code file" },
-    missing_file_role: { zh: "缺少文件职责说明", en: "Missing file Role header" },
-    import_boundary: { zh: "跨模块越界导入", en: "Cross-module boundary violation" },
-    doc_lag: { zh: "文档同步滞后", en: "Documentation lag" },
   };
   const hit = m[ruleId]?.[lang];
   if (hit) return hit;

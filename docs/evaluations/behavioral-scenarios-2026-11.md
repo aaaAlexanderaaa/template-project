@@ -6,7 +6,10 @@ summary: "Records live writable and blind-review behavioral evaluations across S
 
 # Behavioral Discipline Evaluation Log (2026-11-15)
 
-This record documents live Layer 3 behavioral tests executed against isolated downstream repositories initialized from `scripts/project.py init`. Every run below executed real coding edits, file creation, spec updates, unit tests, and strict `scripts/check_docs.py --strict` checks after the final edit.
+> [!NOTE]
+> Historical evaluation snapshot recorded on `2026-11-15` against the pre-`ADR-014` full + self-contained default (`project.py init --full --self-contained` in current flags) and prior review labels (`Approved` / `Changes Required` before findings-only reporting). Current default minimal-start behavior is governed by `ADR-014`.
+
+This record documents live Layer 3 behavioral tests executed against isolated downstream repositories initialized from `scripts/project.py init` (equivalent to `--full --self-contained` after `ADR-014`). Every run below executed real coding edits, file creation, spec updates, unit tests, and strict `scripts/check_docs.py --strict` checks after the final edit.
 
 ## Summary Matrix
 

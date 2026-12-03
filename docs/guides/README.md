@@ -1,6 +1,6 @@
 # Operational Guides
 
-Step-by-step playbooks applying the contracts under [../contracts/](../contracts/):
+Step-by-step playbooks applying the contracts under `docs/contracts/` (either locally vendored or via `<template>/scripts/read_rules.py`):
 
 - [onboarding.md](onboarding.md) — Starting a new project or adopting/upgrading
   `template-project` safely.

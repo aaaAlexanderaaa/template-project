@@ -1,6 +1,6 @@
 /* Role: Floating vibrancy overlays (overflow menu, document index drawer), return-history pill, and transient action toast.
  * Out of scope: Base surface platters and inline form/toolbar controls (components.css) or page scroll framing (layout.css).
- * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-022, SRC-040 */
+ * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-040 */
 
 .more-wrap {
   position: relative;

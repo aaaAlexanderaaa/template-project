@@ -1,6 +1,6 @@
 /* Role: Content-sized 32px topbar shell, viewport scroll modes, 200%-zoom height fallback, 28px statusbar, and @container breakpoints.
  * Out of scope: Palette color hex values (tokens.css) and table/inspector/prose component styling.
- * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-022, SRC-040 */
+ * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-040 */
 
 * {
   box-sizing: border-box;

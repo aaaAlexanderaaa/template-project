@@ -105,6 +105,10 @@ def _render_fallback_overview_html(payload: dict[str, Any]) -> str:
         + "</li>"
         for b in payload.get("blocked_inbox", [])
     )
+    ready_items = "".join(
+        f"<li><strong>[{esc(r['domain_name'])}] {esc(r['task_id'])}</strong>: {esc(r['title'])}</li>"
+        for r in payload.get("ready_inbox", [])
+    )
     domain_items = "".join(
         f"<li><strong>{esc(d['name'])}</strong> ({esc(fmt_stage(d['stage'], lang))}) — "
         f"{'代码' if is_zh else 'code'} {int(d.get('loc', 0))}, "
@@ -129,6 +133,7 @@ def _render_fallback_overview_html(payload: dict[str, Any]) -> str:
         f"{'文档' if is_zh else 'Docs'}: {int(proj.get('doc_count', 0))} ({int(proj.get('doc_loc', 0))}) | "
         f"{'业务域' if is_zh else 'Domains'}: {int(proj.get('domain_count', 0))}</p>"
         + (f"<h2>{'待负责人拍板决定' if is_zh else 'Needs Owner Decision'}</h2><ul>{blocked_items}</ul>" if blocked_items else "")
+        + (f"<h2>{'等待负责人验收' if is_zh else 'Ready for Owner Sign-Off'}</h2><ul>{ready_items}</ul>" if ready_items else "")
         + f"<h2>{'各业务域与进度' if is_zh else 'Domains & Progress'}</h2><ul>{domain_items}</ul>"
         + f"<h2>{'目录结构总览' if is_zh else 'Directory Overview'}</h2><ul>{dir_items}</ul>"
         + f"<script>window.__PERSPECTIVE_DATA__ = {data_json};</script></body></html>"
@@ -240,7 +245,7 @@ def create_perspective_server(root: Path, host: str = "127.0.0.1", port: int = 8
                 graph = load_project_graph(root)
                 self._send_json(serialize_perspective_payload(graph, csrf_token=csrf_token))
                 return
-            if route in ("/api/context", "/api/capsule"):
+            if route == "/api/context":
                 q = (qs.get("q") or [""])[0]
                 graph = load_project_graph(root)
                 self._send_json(build_context_pack(graph, q))

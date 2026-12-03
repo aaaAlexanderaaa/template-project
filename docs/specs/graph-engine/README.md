@@ -29,7 +29,7 @@ Modules under `scripts/` obey strict one-way dependencies (`Base` owns pure data
 
 ```mermaid
 flowchart TD
-  CLI["CLI Entrypoints (project.py, check_docs.py, read_rules.py)"] --> Pack["context_pack, briefing_pack, server & toml_writer"]
+  CLI["CLI Entrypoints (project.py, check_docs.py, read_rules.py)"] --> Pack["context_pack, briefing_pack, bootstrap, server & toml_writer"]
   Pack --> Core["Core Indexing & Validation (loader, validator, prose_checks, doc_inventory, import_scanner, git_telemetry)"]
   Core --> Base["Data Models, Parsers & Rule Reader (model.py, frontmatter.py, rule_reading.py)"]
   CLI --> Core
@@ -42,10 +42,10 @@ flowchart TD
 | Hardcoded `template-project` domains inside `doc_inventory.py` | Infer directory domain dynamically from target repo specs; keep shared multi-domain directories neutral | `tests/test_discipline_transfer_and_consistency.py` |
 | Static AST `import` graphs presented as system architecture | Show module dependencies as structural coupling only; document runtime logic and state separately | `docs/contracts/architecture-and-modularity.md` |
 | `validator.py` or `loader.py` mutating tracked project docs | Read-only checks report errors and exit status without altering `sources.toml` or specs | `validator.py` read-only check path |
-| `Core` importing `briefing_pack` or `server` | Headless `check_docs.py` runs with zero HTTP server or UI dependencies | Module `depends_on` graph |
+| `Core` or `bootstrap` importing `briefing_pack` or `server` | Headless `check_docs.py` and `init` run with zero HTTP server or UI dependencies | Module `depends_on` graph, `architecture-rules.toml` |
 | Framework-specific template parsers inside core scanners | `scripts/` stays bounded to universal structural facts so most of its code serves its main promise; framework-specific syntax checks belong in native linters or target-repo scripts | `ARCHITECTURE.md` health constraints |
 
 ## 4. Entrypoints & Fitness Checks
 
-- **CLI entrypoints**: `python3 scripts/check_docs.py [--strict]`, `python3 scripts/read_rules.py {list,prepare,read,overview,onboard}`, and `python3 scripts/project.py {status,context,trace,check}`.
+- **CLI entrypoints**: `python3 scripts/check_docs.py [--strict]`, `python3 scripts/read_rules.py {list,prepare,overview,onboard}`, and `python3 scripts/project.py {init,status,context,trace,check}`.
 - **Fitness checks**: `tests/test_ssot_and_check_docs.py`, `tests/test_read_rules_and_onboard.py`, and `tests/test_discipline_transfer_and_consistency.py`.

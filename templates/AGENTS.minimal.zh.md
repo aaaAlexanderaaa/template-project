@@ -18,6 +18,6 @@
 
 ## 3. 按需扩展、精简与外部工具
 
-- **出现真实复杂性时再补文档**：单靠扫目录已理不清模块边界、历史原因或并行进度时，再按同一套规范补建 `ARCHITECTURE.md`、`docs/sources.toml`、`docs/decisions/ADR-*.md`、`docs/specs/` 或 `docs/work.toml`（也可在 `template-project` 运行 `project.py init --target . --full` 补齐）。
-- **检查工具默认放在仓外**：直接从 `template-project` 用 `--root .` 运行检查和查看状态（`check_docs.py --root .`、`project.py status --root .`、`project.py serve --root .`），不必往本仓复制脚本；只有需要独立 CI 时才用 `--self-contained` 内置脚本。
-- **按场景调用专业 Skill**：遇到模糊需求、深度调研、前端界面设计、复杂信息组织或全局自查时，再按需加载 `problem-framing`、`deep-research`、`frontend-design-engineering`、`information-architecture` 或 `grill`。
+- **出现真实复杂性时再补文档**：单靠扫目录已理不清模块边界、历史原因或并行进度时，运行 `python3 <模板路径>/scripts/project.py init --target <本仓库路径> --full` 补齐 `ARCHITECTURE.md` 与 `docs/`（会自动保留原有项目名、语言和阶段）。若在 `usable`/`stable` 阶段手工新建首个 `docs/specs/`，请先在 `docs-policy.toml` 加上 `[adoption] stage = "observed"`，待模块规格认领完所有源码并写好 `# Role:` 头注释后再收紧。
+- **检查工具默认放在仓外**：直接通过 `<模板路径>/scripts/` 传 `--root .` 运行检查、查看状态或按主题读取规范（`check_docs.py --root .`、`project.py --root . status`、`read_rules.py --root . prepare --concern <主题>`），不必往本仓复制脚本；仅在独立 CI 需要时再加 `--self-contained` 内置无界面检查脚本。
+- **按场景调用专业 Skill**：遇到模糊需求、深度调研、前端界面设计、复杂信息组织或全局自查时，从本机共享技能库或模板仓库按需调用（或用 `--skills` 单独复制）`problem-framing`、`deep-research`、`frontend-design-engineering`、`information-architecture`、`grill`。

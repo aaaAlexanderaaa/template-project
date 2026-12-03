@@ -1,10 +1,9 @@
-# Role: Digest-checked Markdown rule span resolution for `read_rules.py`.
+# Role: Markdown rule span resolution for `read_rules.py` with external-repo template fallback.
 # Out of scope: Git telemetry, AST code import scanning, or web server rendering.
-# Anchors: spec=graph.model, ADR-002, SRC-015
+# Anchors: spec=graph.model, ADR-002, ADR-014, SRC-015, SRC-049
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -18,7 +17,6 @@ class RuleError(ValueError):
 
 MARKER = re.compile(r"^<!-- (/?)required-reading: ([a-z][a-z0-9-]*) -->\s*$")
 HEADING = re.compile(r"^#{1,6} (.+?)\s*#*\s*$")
-LINK = re.compile(r"\[[^\]]+\]\(([^\s)]+)\)")
 
 
 def heading_slug(value: str) -> str:
@@ -42,8 +40,7 @@ def parse_frontmatter_text(text: str) -> tuple[dict[str, str], str | None]:
         if ":" not in stripped:
             return metadata, f"invalid frontmatter line: {stripped}"
         key, value = stripped.split(":", 1)
-        key = key.strip()
-        metadata[key] = value.strip().strip("\"'")
+        metadata[key.strip()] = value.strip().strip("\"'")
     return metadata, None
 
 
@@ -66,29 +63,6 @@ def visible_lines(lines: list[str]) -> tuple[bool, ...]:
     return tuple(visible)
 
 
-def utf8_parts(data: bytes, size: int) -> list[bytes]:
-    if size < 4:
-        raise RuleError("part-size must be at least 4 bytes")
-    data.decode("utf-8")
-    parts = []
-    start = 0
-    while start < len(data):
-        end = min(start + size, len(data))
-        while end < len(data) and data[end] & 0xC0 == 0x80:
-            end -= 1
-        parts.append(data[start:end])
-        start = end
-    return parts or [b""]
-
-
-@dataclass(frozen=True)
-class Span:
-    identifier: str
-    start: int
-    end: int
-    heading: str
-
-
 @dataclass(frozen=True)
 class Unit:
     path: str
@@ -96,7 +70,6 @@ class Unit:
     heading: str
     authority: str
     status: str
-    file_digest: str
     data: bytes
 
     @property
@@ -127,8 +100,11 @@ class RuleRepository:
         "state": ("docs/contracts/architecture-and-modularity.md#single-source-of-state",),
         "css": ("docs/contracts/architecture-and-modularity.md#css-modularity",),
         "verification": (
+            "docs/contracts/delivery-and-verification.md#stage-rigor",
             "docs/contracts/delivery-and-verification.md#bidirectional-verification",
+            "docs/contracts/delivery-and-verification.md#environment-aware-review",
             "docs/contracts/delivery-and-verification.md#discipline-and-transfer-verification",
+            "docs/contracts/delivery-and-verification.md#data-metric-provenance",
             "docs/guides/grill.md#behavioral-discipline-evaluation-scenarios",
         ),
         "stage": ("docs/contracts/delivery-and-verification.md#stage-rigor",),
@@ -161,44 +137,49 @@ class RuleRepository:
         "general": (),
     }
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, fallback_root: Path | None = None):
         self.root = root.resolve()
+        self.fallback_root = fallback_root.resolve() if fallback_root else None
         self.units: dict[str, Unit] = {}
-        self._scan()
+        self._scan(self.root, overwrite=True)
+        if self.fallback_root and self.fallback_root != self.root:
+            self._scan(self.fallback_root, overwrite=False)
 
-    def _scan(self) -> None:
+    def _scan(self, base: Path, *, overwrite: bool) -> None:
         candidates = [
-            self.root / "AGENTS.md",
-            self.root / "ARCHITECTURE.md",
-            self.root / "docs" / "README.md",
+            base / "AGENTS.md",
+            base / "ARCHITECTURE.md",
+            base / "docs" / "README.md",
         ]
-        contracts_dir = self.root / "docs" / "contracts"
-        if contracts_dir.is_dir():
-            candidates.extend(sorted(contracts_dir.glob("*.md")))
-        guides_dir = self.root / "docs" / "guides"
-        if guides_dir.is_dir():
-            candidates.extend(sorted(guides_dir.glob("*.md")))
+        for folder in ("contracts", "guides"):
+            sub = base / "docs" / folder
+            if sub.is_dir():
+                candidates.extend(sorted(sub.glob("*.md")))
 
         for file_path in candidates:
             if not file_path.is_file():
                 continue
-            rel = file_path.relative_to(self.root).as_posix()
+            rel = file_path.relative_to(base).as_posix()
+            target_has_doc = (not overwrite) and (rel in self.units)
+            # Never bleed template-project headings/sections into a target repo's own files;
+            # only allow backfilling missing required-reading spans for a custom docs/README.md.
+            if target_has_doc and rel != "docs/README.md":
+                continue
             raw_bytes = file_path.read_bytes()
-            digest = hashlib.sha256(raw_bytes).hexdigest()
             text = raw_bytes.decode("utf-8")
             meta, _ = parse_frontmatter_text(text)
             authority = meta.get("authority", "normative")
             status = meta.get("status", "current")
 
-            self.units[rel] = Unit(
-                path=rel,
-                identifier="document",
-                heading=file_path.stem,
-                authority=authority,
-                status=status,
-                file_digest=digest,
-                data=raw_bytes,
-            )
+            if overwrite or rel not in self.units:
+                self.units[rel] = Unit(
+                    path=rel,
+                    identifier="document",
+                    heading=file_path.stem,
+                    authority=authority,
+                    status=status,
+                    data=raw_bytes,
+                )
 
             lines = text.splitlines(keepends=True)
             vis = visible_lines(lines)
@@ -222,22 +203,22 @@ class RuleRepository:
                         if hm:
                             h_title = hm.group(1)
                             break
-                    span_bytes = "".join(body_lines).encode("utf-8")
-                    unit = Unit(
-                        path=rel,
-                        identifier=slug,
-                        heading=h_title,
-                        authority=authority,
-                        status=status,
-                        file_digest=digest,
-                        data=span_bytes,
-                    )
-                    self.units[f"{rel}#{slug}"] = unit
+                    key = f"{rel}#{slug}"
+                    if overwrite or key not in self.units:
+                        self.units[key] = Unit(
+                            path=rel,
+                            identifier=slug,
+                            heading=h_title,
+                            authority=authority,
+                            status=status,
+                            data="".join(body_lines).encode("utf-8"),
+                        )
                     open_span = None
             if open_span:
                 raise RuleError(f"unclosed required-reading marker '{open_span[0]}' in {rel}:{open_span[1]}")
+            if target_has_doc:
+                continue
 
-            # Also allow referencing Markdown heading sections not already wrapped in a span
             for idx, (line, is_vis) in enumerate(zip(lines, vis)):
                 if not is_vis:
                     continue
@@ -247,7 +228,8 @@ class RuleRepository:
                 level = line.index(" ")
                 h_title = hm.group(1).strip()
                 slug = heading_slug(h_title)
-                if not slug or f"{rel}#{slug}" in self.units:
+                key = f"{rel}#{slug}"
+                if not slug or key in self.units:
                     continue
                 end_idx = len(lines)
                 for j in range(idx + 1, len(lines)):
@@ -257,15 +239,13 @@ class RuleRepository:
                     if jm and lines[j].index(" ") <= level:
                         end_idx = j
                         break
-                sec_bytes = "".join(lines[idx:end_idx]).encode("utf-8")
-                self.units[f"{rel}#{slug}"] = Unit(
+                self.units[key] = Unit(
                     path=rel,
                     identifier=slug,
                     heading=h_title,
                     authority=authority,
                     status=status,
-                    file_digest=digest,
-                    data=sec_bytes,
+                    data="".join(lines[idx:end_idx]).encode("utf-8"),
                 )
 
     def routes(self) -> dict[str, object]:
@@ -291,15 +271,17 @@ class RuleRepository:
     def prepare(self, concerns: list[str], targets: list[str], includes: list[str]) -> list[Unit]:
         selected: list[Unit] = []
         seen: set[str] = set()
-        refs: list[str] = [
-            "AGENTS.md",
-            "docs/README.md#task-context",
-            "docs/README.md#language-standard",
-        ]
+        refs: list[str] = ["AGENTS.md"]
+        for opt_ref in ("docs/README.md#task-context", "docs/README.md#language-standard"):
+            if opt_ref in self.units:
+                refs.append(opt_ref)
         for c in concerns:
             if c not in self.CONCERN_MAP:
                 raise RuleError(f"unknown concern '{c}'; run `read_rules.py list`")
-            refs.extend(self.CONCERN_MAP[c])
+            for item in self.CONCERN_MAP[c]:
+                if item.startswith("docs/README.md#") and item not in self.units:
+                    continue
+                refs.append(item)
         refs.extend(targets)
         refs.extend(includes)
         for ref in refs:
@@ -313,23 +295,11 @@ class RuleRepository:
         manifest = {
             "version": 2,
             "unit_count": len(units),
-            "units": [
-                {"identity": u.identity, "sha256": u.file_digest, "bytes": len(u.data)}
-                for u in units
-            ],
+            "units": [{"identity": u.identity, "bytes": len(u.data)} for u in units],
         }
         chunks = [json.dumps(manifest, ensure_ascii=False, indent=2), ""]
         for u in units:
-            chunks.append(f"=== UNIT {u.identity} (sha256={u.file_digest[:12]}) ===")
+            chunks.append(f"=== UNIT {u.identity} ===")
             chunks.append(u.data.decode("utf-8").rstrip())
             chunks.append(f"=== END {u.identity} ===\n")
         return "\n".join(chunks)
-
-    def read(self, unit_ref: str, expected_digest: str) -> Unit:
-        cleaned = expected_digest.strip()
-        if len(cleaned) < 6:
-            raise RuleError(f"digest prefix for {unit_ref} must be at least 6 hex chars, got {expected_digest!r}")
-        unit = self.resolve_ref(unit_ref)
-        if not unit.file_digest.startswith(cleaned):
-            raise RuleError(f"digest mismatch for {unit_ref}: expected {cleaned}, actual {unit.file_digest}")
-        return unit

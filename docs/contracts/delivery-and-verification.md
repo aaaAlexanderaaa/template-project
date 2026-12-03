@@ -55,7 +55,7 @@ actually runs:
   review for irreversible migrations, security/auth boundaries, or explicit
   owner requests.
 - **Unattended autonomous operation (`mode = "unattended"`)**: Require a
-  standing charter (`templates/charter.md`), bounded write/resource limits, and
+  standing charter (`charter.md`, seeded from `template-project/templates/charter.md`), bounded write/resource limits, and
   fresh-context review before closing milestones across unattended wakes.
   Unattended loops must stop cleanly and enter dormancy on repeated verification
   failures, pending human blockers, or completed scope, and must never edit
@@ -142,9 +142,10 @@ Python checks (`scripts/`) are supporting tooling while **engineering discipline
 
 1. **Helper-tool unit tests**: Verify that parsers, import scanners, link checkers, TOML writers, and local HTTP routes behave deterministically.
 2. **Governance & template transfer verification**: When maintaining shared discipline templates or onboarding suites, verify via `project.py init` and `read_rules.py onboard` that transferred `AGENTS.md`, `ARCHITECTURE.md`, specs, skills, and starter templates preserve every rule (priority order, three-perspective checks, five-part architecture boundaries, plain language, design-approval gates, and open closed-loop review) without leaking upstream template domains (`discipline`, `graph-engine`, `perspective-ui`, `reference-app`).
-3. **Behavioral scenario evaluations**: Before trusting rule rewrites, test fresh unprimed AI sessions on realistic repository tasks (defined in [grill.md](../guides/grill.md#behavioral-discipline-evaluation-scenarios))—scoring real code/architecture outcomes and owner burden rather than form-filling compliance.
+3. **Behavioral scenario evaluations**: Before trusting rule rewrites, test fresh unprimed AI sessions on realistic repository tasks (defined in `docs/guides/grill.md#behavioral-discipline-evaluation-scenarios`)—scoring real code/architecture outcomes and owner burden rather than form-filling compliance.
 <!-- /required-reading: discipline-and-transfer-verification -->
 
+<!-- required-reading: data-metric-provenance -->
 ## 6. Data & Metric Provenance
 
 Whenever metrics, telemetry, or data-processing outputs are produced or displayed:
@@ -153,3 +154,4 @@ Whenever metrics, telemetry, or data-processing outputs are produced or displaye
 - State explicit filtering, exclusion, or sampling criteria rather than hiding caveats.
 - Never silently drop invalid or anomalous inputs; surface explicit counts or errors so numbers remain reproducible.
 - Separate exact, reproducible engineering facts from open-domain or multi-definition data (such as history, industry, or social research): present differing sources and premises side by side, drop clear errors, and never fabricate false precision or hand-tuned composite scores.
+<!-- /required-reading: data-metric-provenance -->

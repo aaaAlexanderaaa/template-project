@@ -1,6 +1,6 @@
 /* Role: Page-level structural shell and document defaults.
  * Out of scope: Feature/component selectors (keep colocated with each feature).
- * Anchors: spec=exemplar.shared, SRC-010, SRC-022 */
+ * Anchors: spec=exemplar.shared, SRC-010 */
 
 html {
   scrollbar-gutter: stable;

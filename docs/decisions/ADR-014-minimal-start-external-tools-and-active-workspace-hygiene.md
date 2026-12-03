@@ -9,9 +9,12 @@ affects:
   - discipline.entry-and-contracts
   - discipline.guides-and-skills
   - discipline.templates
+  - graph.model
   - graph.indexer
   - graph.validator
+  - graph.bootstrap
   - perspective.server
+  - ui.perspective-web
 supersedes: []
 ---
 
@@ -46,20 +49,31 @@ supersedes: []
        Scripts, contracts, guides, templates, and skills stay out of the target
        repository by default; validation and overviews run from
        `template-project` via `--root <repo>`.
-     - Add orthogonal flags `--full` (multi-module docs scaffold, upgrading
-       minimal `docs-policy.toml` and unmodified minimal `AGENTS.md` cleanly),
-       `--self-contained` (vendor `scripts/`, `docs/contracts/`, `docs/guides/`,
-       matching templates, and matching skills for standalone CI, skipping UI
-       templates/skills on existing non-UI codebases), and `--skills` for
-       explicit on-demand skill selection.
-     - `init --sync` respects whether the target repository already vendors
-       `scripts/projectlib`: vendored repos keep syncing scripts/contracts as
-       before, while minimal or un-vendored repos refresh `discipline_version`
-       without re-injecting deleted scripts.
+     - Add orthogonal flags `--full` (multi-module docs scaffold, preserving
+       existing `docs-policy.toml` metadata and upgrading unmodified minimal
+       `AGENTS.md` cleanly), `--self-contained` (vendor headless CLI `scripts/`,
+       `docs/contracts/`, `docs/guides/`, matching templates, and matching
+       skills for standalone CI, skipping UI templates/skills on existing non-UI
+       codebases and omitting the local 5k-line `scripts/projectlib/web/` assets
+       unless `--with-web` is passed), and `--skills` for explicit on-demand
+       skill selection (copying full skill directories including `references/`).
+     - Accept `--root` both before and after subcommands in `project.py` and
+       `read_rules.py`; give `RuleRepository` automatic template-repo fallback
+       so external `--root` repos run `read_rules.py prepare` cleanly without
+       vendoring `docs/contracts/`; move bootstrap/transfer scripts
+       (`init_repo.py`, `init_policy.py`, `checkout_sanitizer.py`) out of
+       `usable` `perspective.server` into a `stable` `graph.bootstrap` module
+       guarded against `http.server`/`server` imports.
+     - `init --sync` selectively refreshes only local copies already present
+       (`scripts/`, `web/`, `docs/contracts/`, `docs/guides/`, `templates/`,
+       and installed `.agents/skills/`), updating `discipline_version` without
+       re-injecting deleted scripts or unwanted skills.
      - `loader.py` auto-detects root-level code/style files when `source_roots`
        is omitted; `read_rules.py onboard` scales its route suggestion and
-       required-reading list to actual codebase structure and UI presence.
-  2. **Active-workspace hygiene vs. `git` history (`collaboration-and-governance.md`,
+       required-reading list strictly by actual codebase structure and UI
+       presence.
+  2. **Active-workspace hygiene & subtraction vs. `git` history
+     (`collaboration-and-governance.md`, `frontend-and-visual-discipline.md`,
      `grill.md`, `.agents/skills/grill/SKILL.md`)**:
      - Active documents keep only boundaries, decisions, quotes, and
        expectations that govern the repository today; superseded early
@@ -67,10 +81,17 @@ supersedes: []
        preserves full provenance.
      - Applied directly to this repository: split version release notes out of
        `docs/contracts/adoption-and-synchronization.md` into
-       `docs/guides/release-notes.md`, marked `ADR-005` as `superseded` by
-       `ADR-010`, and retired `SRC-022` (replacing the migrated 200-line
-       personal preference block with a short `git`-history pointer and clearing
-       active references).
+       `docs/guides/release-notes.md`; marked `ADR-005` as `superseded` by
+       `ADR-010`; retired `SRC-022` (replacing the migrated 200-line personal
+       preference block with a short `git`-history pointer and clearing active
+       references); deduplicated `frontend-and-visual-discipline.md` vs.
+       `frontend-design-engineering/SKILL.md` by role (keeping every hard
+       baseline from `SRC-042`/`SRC-043`/`SRC-044` intact while moving
+       step-by-step derivation choreography into the skill); removed the unused
+       `read_rules.py read --digest` SHA-256 verification ritual, the
+       template-private `BANNED_JARGON` list, obsolete `docs/design/frontend-design-options.html`,
+       completed/out-of-scope roadmap remnants (`M-ENG-03`, `M-UI-02`, `T-204`),
+       and dead `capsule`/`#drawer-root` web compatibility leftovers.
   3. Release as `discipline_version` `2026.11.10`.
 
 - **Trade-offs & rejected alternatives**:

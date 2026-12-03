@@ -1,6 +1,6 @@
 /* Role: Priority+ tables, resting row signifiers, scroll-safe sticky headers, tree guides, and inline expand cards.
  * Out of scope: Master-detail inspector split & proportion bars (inspector-and-bars.css) or prose (prose-and-svg.css).
- * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-022, SRC-040 */
+ * Anchors: spec=ui.perspective-web, docs/design/DESIGN.md, SRC-040 */
 
 .data-table {
   width: 100%;

@@ -21,9 +21,10 @@ Apply these priorities in order whenever requirements pull against each other:
 4. **Stage- and environment-matched verification**: Run real end-to-end checks
    proportional to the domain stage (`prototype`, `usable`, `stable`) and
    collaboration mode (`interactive` vs `unattended`).
-5. **Documentation and work-queue synchronization**: Update the owning spec,
+5. **Documentation sync and active-workspace hygiene**: Update owning specs,
    `docs/sources.toml`, or `docs/work.toml` when facts change without duplicating
-   descriptions across files.
+   descriptions, and retire superseded trade-offs out of active paths (leaving
+   full history to `git`).
 
 ## 2. Three-Perspective Judgment Before Writing Code
 
@@ -33,15 +34,14 @@ at once:
 - **Executor**: Separate what the owner already decided from what remains open.
   Follow settled choices directly; challenge a constraint only when concrete
   evidence shows a clearly better alternative, and explain the trade-off plainly.
-- **Collaborator**: Check outside prior art first (most needs already have
-  solutions or workarounds; survey diverse real products and recommend direct
-  use when one already solves the need well) and match structure to design
-  stability.
+- **Collaborator**: Check outside prior art first (survey diverse real products
+  and recommend direct use when one already solves the need well) and match
+  structure to design stability.
 - **Senior Architect**: Check domain `stage` (`prototype` 0->0.1, `usable`
-  0.1->1, `stable` 1->N) and **leverage**: focus effort on real
-  differentiation, reuse proven tools/public data/authorities instead of
-  maintaining weaker copies, keep supporting parts free of obvious weak spots,
-  and scale review rigor to stage.
+  0.1->1, `stable` 1->N) and **leverage**: focus effort on real differentiation,
+  reuse proven tools/public data/authorities instead of maintaining weaker
+  copies, keep supporting parts free of obvious weak spots, and scale review
+  rigor to stage.
 
 ## 3. Concrete Triggers (By Object and Effect)
 
@@ -49,18 +49,18 @@ Apply the linked rule whenever your work touches the object below:
 
 | Concrete object or effect | Required action and rule owner |
 |---|---|
-| Broad, vague, or negative request ("build X", "feels wrong", or "want all") | Translate into goal, boundary, constraints, direction, and a phased plan before building (load [.agents/skills/problem-framing/SKILL.md](.agents/skills/problem-framing/SKILL.md) for open-ended ideas). Check prior art first; explore contrasting directions with generalizing summaries; separate sequencing from real conflicts. Owner: [collaboration-and-governance.md](docs/contracts/collaboration-and-governance.md#three-perspectives) |
-| Investigating an unfamiliar domain, populating a knowledge base, or checking contested facts | Load [.agents/skills/deep-research/SKILL.md](.agents/skills/deep-research/SKILL.md) and [research-and-access.md](docs/guides/research-and-access.md). Reuse already verified project or workspace sources first, discover across authorities/communities/public `SKILL.md` repos/native-language friction terms, prefer official public APIs on JS shells or `403`s without bypassing controls, settle claims only on primary records, and persist reusable sources at the matching layer. |
-| Any text read by humans or later AI sessions (`README.md`, `ARCHITECTURE.md`, specs, ADRs, CLI output, error messages, UI copy) | Use plain, direct language matching the project's chosen language: state what the object is, how it works, and what problem it solves; avoid coined jargon, stacked disclaimers, and raw enum tokens. Owner: [docs/README.md](docs/README.md#language-standard) |
-| Any value read in more than one place (DB, API, memory, DOM, URL, or config) | Assign one authoritative owner and compute downstream copies mechanically. Owner: [architecture-and-modularity.md](docs/contracts/architecture-and-modularity.md#single-source-of-state) |
-| Creating a file, adding a new responsibility, or growing code/CSS | Before adding files or growing one, read `python3 scripts/read_rules.py prepare --concern architecture` (and `--concern css` for styles). Every source and style file claimed by a spec's `owns` starts with a `# Role:` header; split files by responsibility when they grow past the line-budget reminders in `docs-policy.toml`, never by squeezing lines. Owner: [architecture-and-modularity.md](docs/contracts/architecture-and-modularity.md) |
-| Architecture or module boundary description (`ARCHITECTURE.md`, domain/module specs) | Cover all five parts: positioning/non-goals, end-to-end runtime/control logic (`mermaid`), bounded interfaces & forbidden couplings, single-source state & hard invariants, and entrypoints/fitness checks. Owner: [architecture-and-modularity.md](docs/contracts/architecture-and-modularity.md#decomposition-and-ownership) |
-| Product direction, interaction flow, or visual UI design (`docs/design/`, web pages) | Before any product or UI work, read `python3 scripts/read_rules.py prepare --concern frontend` (and load [.agents/skills/frontend-design-engineering/SKILL.md](.agents/skills/frontend-design-engineering/SKILL.md) when deriving a new UI or running a UI audit). Escalate only real product/visual direction trade-offs with rendered visual previews/screenshots and plain trade-offs; execute specialist UX craft and mandatory WCAG 2.2 AA / URL-state / primitive engineering baselines directly and inspect real screenshots before delivery. Owner: [frontend-and-visual-discipline.md](docs/contracts/frontend-and-visual-discipline.md) and [grill.md](docs/guides/grill.md) |
-| Organizing information for readers (doc structure, navigation, screen content, knowledge or reference content) | Before structuring docs, screens, or knowledge content, read `python3 scripts/read_rules.py prepare --concern information` (and load [.agents/skills/information-architecture/SKILL.md](.agents/skills/information-architecture/SKILL.md) when structuring complex knowledge networks, multi-angle data explorations, or large information spaces). Start from the reader's task and put the answer first. Owner: [information-organization.md](docs/contracts/information-organization.md) |
-| Substantive owner quote, trade-off decision, or direction change | Read `python3 scripts/read_rules.py prepare --concern governance --concern lineage`. Own specialist engineering judgments directly; when escalating a genuine direction trade-off, show current context and plain business/product trade-offs rather than fake technical multiple-choice. Record the owner's exact words in `docs/sources.toml`; a quote behind a cross-module decision goes only into that ADR's `sources` with `affects`, never copied into module specs (`check_docs.py` reports copies). Owner: [collaboration-and-governance.md](docs/contracts/collaboration-and-governance.md) |
-| Authorized task execution, review cadence, or unattended loop | Read `python3 scripts/read_rules.py prepare --concern verification`. Finish implementation with real verification scaled to the domain `stage` and `[collaboration]` mode; the owner decides when to run `/grill`, and agents only remind. Owner: [delivery-and-verification.md](docs/contracts/delivery-and-verification.md) |
-| Independent review or requested `/grill` check | Load [.agents/skills/grill/SKILL.md](.agents/skills/grill/SKILL.md) and read `python3 scripts/read_rules.py prepare --concern review`. Reviewers work in a fresh context without the author's explanations and report findings; the owner decides status. Owner: [delivery-and-verification.md](docs/contracts/delivery-and-verification.md#independent-review-definition) |
-| External learning (`"learn from template-project"`), onboarding, or template transfer | Read `python3 scripts/read_rules.py prepare --concern onboarding`. Inventory with `python3 scripts/read_rules.py onboard --target <path>`, start light by default with `python3 scripts/project.py init --target <path>` (external `--root` tools; add `--full` for multi-module docs and `--self-contained` only for standalone CI), upgrade with `python3 scripts/project.py init --target <path> --sync` (release notes in [release-notes.md](docs/guides/release-notes.md)), and keep `template-project` internal names out of generated output. Owner: [adoption-and-synchronization.md](docs/contracts/adoption-and-synchronization.md) and [onboarding.md](docs/guides/onboarding.md) |
+| Broad, vague, or negative request ("build X", "feels wrong", or "want all") | Translate into goal, boundary, constraints, direction, and a phased plan first (load [.agents/skills/problem-framing/SKILL.md](.agents/skills/problem-framing/SKILL.md) for open-ended ideas). Owner: [collaboration-and-governance.md](docs/contracts/collaboration-and-governance.md#three-perspectives) |
+| Unfamiliar domain investigation, knowledge population, or contested facts | Load [.agents/skills/deep-research/SKILL.md](.agents/skills/deep-research/SKILL.md) and [research-and-access.md](docs/guides/research-and-access.md); reuse verified sources first, prefer official public APIs on JS shells or `403`s without bypassing controls, and settle claims on primary records. |
+| Any text read by humans or AI (`README.md`, `ARCHITECTURE.md`, specs, ADRs, CLI, errors, UI) | Use plain, direct language matching the project's chosen language; avoid coined jargon, stacked disclaimers, and raw enum tokens. Owner: [docs/README.md](docs/README.md#language-standard) |
+| Value read in more than one place (DB, API, memory, DOM, URL, config) | Assign one authoritative owner and compute derived views mechanically. Owner: [architecture-and-modularity.md](docs/contracts/architecture-and-modularity.md#single-source-of-state) |
+| Creating a file, adding a responsibility, or growing code/CSS | Read `python3 scripts/read_rules.py prepare --concern architecture` (add `--concern css` for styles). Put a `# Role:` header on every file claimed by a spec's `owns`, and split by responsibility when past `docs-policy.toml` reminders. Owner: [architecture-and-modularity.md](docs/contracts/architecture-and-modularity.md) |
+| System or module architecture description | Cover positioning/non-goals, runtime flow (`mermaid`), bounded interfaces and forbidden couplings, single-owner state/constraints, and checks. Owner: [architecture-and-modularity.md](docs/contracts/architecture-and-modularity.md#decomposition-and-ownership) |
+| Product direction, interaction flow, or UI (`docs/design/`, web pages) | Read `python3 scripts/read_rules.py prepare --concern frontend` (load [.agents/skills/frontend-design-engineering/SKILL.md](.agents/skills/frontend-design-engineering/SKILL.md) for new UI derivation or audits). Escalate only real visual/product trade-offs with rendered screenshots; own specialist UX and WCAG 2.2 AA / URL-state engineering baselines directly. Owner: [frontend-and-visual-discipline.md](docs/contracts/frontend-and-visual-discipline.md) |
+| Organizing docs, screens, or knowledge content for readers | Read `python3 scripts/read_rules.py prepare --concern information` (load [.agents/skills/information-architecture/SKILL.md](.agents/skills/information-architecture/SKILL.md) for complex knowledge networks or multi-angle data views). Start from the reader's task and put the answer first. Owner: [information-organization.md](docs/contracts/information-organization.md) |
+| Substantive owner quote, trade-off decision, or direction change | Read `python3 scripts/read_rules.py prepare --concern governance --concern lineage`. Own specialist details directly; record substantive owner quotes verbatim in `docs/sources.toml` and attach cross-module quotes only to their ADR's `sources` with `affects`. Owner: [collaboration-and-governance.md](docs/contracts/collaboration-and-governance.md) |
+| Authorized task execution, review cadence, or unattended mode | Read `python3 scripts/read_rules.py prepare --concern verification`. Verify changes on real execution paths scaled to `stage` and `[collaboration]` mode; the owner decides when to run `/grill`. Owner: [delivery-and-verification.md](docs/contracts/delivery-and-verification.md) |
+| Independent review or requested `/grill` check | Load [.agents/skills/grill/SKILL.md](.agents/skills/grill/SKILL.md) and read `python3 scripts/read_rules.py prepare --concern review`. Reviewers work in a fresh context without author explanations and report findings; the owner decides status. Owner: [delivery-and-verification.md](docs/contracts/delivery-and-verification.md#independent-review-definition) |
+| External learning (`"learn from template-project"`), onboarding, or version sync | Read `python3 scripts/read_rules.py prepare --concern onboarding`. Inventory with `read_rules.py onboard --target <path>`, start minimal by default with `project.py init --target <path>` (external `--root` tools; `--full` / `--self-contained` opt-in), and sync via `--sync` ([release-notes.md](docs/guides/release-notes.md)). Owner: [adoption-and-synchronization.md](docs/contracts/adoption-and-synchronization.md) |
 
 ## 4. Direct Prohibitions Against Corner-Cutting
 

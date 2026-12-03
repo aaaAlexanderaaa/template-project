@@ -352,3 +352,21 @@ def match_path_pattern(rel_path: str, pattern: str) -> bool:
 
 def matches_any_pattern(rel_path: str, patterns: tuple[str, ...] | list[str]) -> bool:
     return any(match_path_pattern(rel_path, pat) for pat in patterns)
+
+
+_STAGE_WORDS_EN = {
+    "prototype": "prototype (0->0.1)",
+    "usable": "usable (0.1->1)",
+    "stable": "stable (1->N)",
+}
+_STAGE_WORDS_ZH = {
+    "prototype": "原型验证期 (0->0.1)",
+    "usable": "可用打磨期 (0.1->1)",
+    "stable": "稳定维护期 (1->N)",
+}
+
+
+def fmt_stage(stage: str, lang: str = "en") -> str:
+    """Format a canonical lifecycle stage into plain English or Chinese."""
+    tbl = _STAGE_WORDS_ZH if lang == "zh" else _STAGE_WORDS_EN
+    return tbl.get(stage, stage)

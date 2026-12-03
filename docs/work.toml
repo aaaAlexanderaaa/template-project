@@ -22,25 +22,11 @@ slot = "now"
 depends_on = ["M-DIS-02"]
 
 [[milestones]]
-id = "M-ENG-03"
-domain = "graph-engine"
-name = "Polyglot Go/Rust Import Adapter Pack"
-slot = "later"
-depends_on = ["M-ENG-02"]
-
-[[milestones]]
 id = "M-UI-01"
 domain = "perspective-ui"
 name = "Plain-Language Web Overview, Doc Reader & Architecture Maps"
 slot = "now"
 depends_on = ["M-ENG-02"]
-
-[[milestones]]
-id = "M-UI-02"
-domain = "perspective-ui"
-name = "Snapshot Diff Export for Release Notes"
-slot = "next"
-depends_on = ["M-UI-01"]
 
 [[milestones]]
 id = "M-REF-01"
@@ -66,7 +52,7 @@ title = "Maintain runnable reference-app exemplar with layer boundaries and CSS 
 state = "ready_for_check"
 human_check = "pending"
 specs = ["exemplar.domain", "exemplar.shared", "exemplar.checkout", "exemplar.app"]
-decisions = ["ADR-003", "ADR-005"]
+decisions = ["ADR-003", "ADR-010"]
 sources = ["SRC-010", "SRC-011"]
 
 [[tasks]]
@@ -78,17 +64,6 @@ human_check = "pending"
 specs = ["graph.model", "graph.indexer", "graph.validator"]
 decisions = ["ADR-002", "ADR-003", "ADR-004"]
 sources = ["SRC-013", "SRC-015", "SRC-018", "SRC-019", "SRC-020"]
-
-[[tasks]]
-id = "T-204"
-milestone = "M-UI-01"
-title = "Rebuild 4-view perspective web UI (initial calm-platter shared rules later neutralized by ADR-010 / T-211)"
-state = "ready_for_check"
-human_check = "pending"
-specs = ["perspective.context-pack", "perspective.server", "ui.perspective-web"]
-decisions = ["ADR-002", "ADR-004", "ADR-005", "ADR-010"]
-sources = ["SRC-021", "SRC-014", "SRC-015", "SRC-016", "SRC-017", "SRC-018", "SRC-019", "SRC-020"]
-selected_option = "Initial 4-view perspective-web direction (ADR-005, now superseded), later neutralized and upgraded under ADR-010 / T-211 / T-212"
 
 [[tasks]]
 id = "T-205"
@@ -190,7 +165,7 @@ milestone = "M-DIS-02"
 title = "Package portable information-architecture skill for exploded-view complex knowledge and data systems (target capabilities, balance corridor, visual-channel & semantic-zoom rules, 10x local scaling, and companion handoffs), align baseline contracts, and sync via init"
 state = "ready_for_check"
 human_check = "pending"
-specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "perspective.server"]
+specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "graph.bootstrap"]
 decisions = ["ADR-011"]
 sources = ["SRC-045"]
 selected_option = "Keep information-organization.md lean as the everyday baseline and ship portable, self-contained .agents/skills/information-architecture/SKILL.md via init/--sync"
@@ -201,7 +176,7 @@ milestone = "M-DIS-02"
 title = "Add portable problem-framing skill (goal/boundary/constraints/direction translation, experience-guided coarse-to-fine exploration with generalizing summaries, and sequencing vs. conflict split), add prior-art/differentiation/leverage gates across top-level governance, ARCHITECTURE templates, and grill, and re-anchor information-architecture around prior art, leverage, comprehension first, and shared-model unity"
 state = "ready_for_check"
 human_check = "pending"
-specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "perspective.server"]
+specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "graph.bootstrap"]
 decisions = ["ADR-012"]
 sources = ["SRC-046", "SRC-047"]
 selected_option = "Option B: add concise requirement-translation & prior-art/leverage gates in top-level governance/ARCHITECTURE/grill, ship portable self-contained problem-framing/SKILL.md via init/--sync, and re-anchor information-architecture/SKILL.md"
@@ -212,7 +187,7 @@ milestone = "M-DIS-02"
 title = "Graduate general source-discovery craft (reuse-before-rediscover, four-line discovery including public SKILL.md reverse-lookup, two-weight source triage, official-API access fallbacks, and tiered source persistence) into the portable deep-research skill synced by init/--sync"
 state = "ready_for_check"
 human_check = "pending"
-specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "perspective.server"]
+specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "graph.bootstrap"]
 decisions = ["ADR-013"]
 sources = ["SRC-048"]
 selected_option = "Three-layer ownership (Direction 1 + reuse-first): graduate general source-discovery & access-fallback craft into portable deep-research synced via init/--sync, keep vertical domain sources in each adopting project's own ledger, and keep shared cross-project catalogs separate"
@@ -220,10 +195,10 @@ selected_option = "Three-layer ownership (Direction 1 + reuse-first): graduate g
 [[tasks]]
 id = "T-217"
 milestone = "M-DIS-02"
-title = "Make project.py init default to minimal start with external --root tooling (--full / --self-contained / --skills opt-in), align read_rules.py onboard and loader root-file detection, codify active-workspace hygiene vs. git history, split release notes into docs/guides/release-notes.md, and retire superseded ADR-005 and SRC-022"
+title = "Default project.py init to minimal start with external --root tooling (--full / --self-contained headless CLI / --with-web / --skills), add template fallback to read_rules.py, move bootstrap modules to stable graph.bootstrap, remove SHA-256 read ritual and legacy capsule/UI leftovers, deduplicate frontend contract vs. skill (A1), split release notes, and retire superseded ADR-005 and SRC-022"
 state = "ready_for_check"
 human_check = "pending"
-specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "graph.indexer", "graph.validator", "perspective.server"]
+specs = ["discipline.entry-and-contracts", "discipline.guides-and-skills", "discipline.templates", "graph.model", "graph.indexer", "graph.validator", "graph.bootstrap", "perspective.server", "ui.perspective-web"]
 decisions = ["ADR-014"]
 sources = ["SRC-049"]
-selected_option = "Default minimal start + external --root tools (--full for multi-module docs, --self-contained for standalone CI); split release notes into docs/guides/release-notes.md; mark ADR-005 superseded by ADR-010 and retire migrated SRC-022 (full text in git history)"
+selected_option = "Minimal-default init + external --root tools (--full / headless --self-contained / --with-web); split release notes; retire ADR-005/SRC-022; apply grill fixes + subtractions A1, B, C, D"

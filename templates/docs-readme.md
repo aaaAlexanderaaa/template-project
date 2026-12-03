@@ -28,7 +28,7 @@ authority: normative
 Before changing behavior, read five facts from their authoritative owners:
 
 1. **Requested outcome & original words**: Read the user's request and run
-   `python3 scripts/project.py context <target>` to inspect linked `SRC-*`
+   `python3 scripts/project.py context <target>` (or `<template>/scripts/project.py --root . context <target>` when tooling stays external) to inspect linked `SRC-*`
    quotes and prior `ADR-*` decisions.
 2. **Current code & module owner**: Open the owning `docs/specs/.../*.md` spec
    and inspect the actual files matched by its `owns` patterns.

@@ -8,7 +8,7 @@ authority: guidance
 
 For full multi-pass domain investigation, knowledge-base population, or contested
 topic synthesis, load the portable self-contained skill
-[.agents/skills/deep-research/SKILL.md](../../.agents/skills/deep-research/SKILL.md).
+`.agents/skills/deep-research/SKILL.md` (locally or from `template-project`).
 This guide states the baseline defaults for everyday engineering research and
 safe access fallbacks.
 

@@ -59,4 +59,4 @@ retries recover without corrupting state.
 
 - Requirements & tasks: `docs/sources.toml` and `docs/work.toml`
 - Module contracts: `docs/specs/`
-- Checks: `python3 -m unittest discover -s tests -p 'test_*.py'` and `python3 scripts/check_docs.py`
+- Checks: `python3 -m unittest discover -s tests -p 'test_*.py'` and `python3 scripts/check_docs.py` (or `python3 <template>/scripts/check_docs.py --root .` when tooling stays external)
