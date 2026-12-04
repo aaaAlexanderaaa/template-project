@@ -100,7 +100,7 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                 arch_txt = (repo / "ARCHITECTURE.md").read_text(encoding="utf-8")
                 adr_tpl_txt = (repo / "templates" / "adr.md").read_text(encoding="utf-8")
                 spec_tpl_txt = (repo / "templates" / "module-spec.md").read_text(encoding="utf-8")
-                self.assertTrue("closed-loop" in agents_txt or "闭环" in agents_txt)
+                self.assertTrue("closed-loop" in agents_txt or "送回原评审方复验" in agents_txt)
                 self.assertTrue("unapproved drafts" in agents_txt or "未批准设计" in agents_txt)
                 self.assertIn("charter.md", agents_txt)
                 self.assertIn("problem-framing/SKILL.md", agents_txt)

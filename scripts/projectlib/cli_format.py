@@ -21,7 +21,7 @@ _TASK_STATE_ZH = {
     "active": "进行中",
     "doing": "进行中",
     "ready_for_check": "待验收签收",
-    "blocked": "等待拍板",
+    "blocked": "等待确认",
     "todo": "已规划",
 }
 _CHECK_EN = {
@@ -76,7 +76,7 @@ def print_status(payload: dict[str, Any], lang: str = "en") -> None:
 
     if payload["blocked_inbox"]:
         hdr = (
-            f"\n[待负责人拍板决定 ({len(payload['blocked_inbox'])})]"
+            f"\n[待负责人确认决定 ({len(payload['blocked_inbox'])})]"
             if is_zh
             else f"\n[NEEDS OWNER DECISION ({len(payload['blocked_inbox'])})]"
         )
@@ -106,7 +106,7 @@ def print_status(payload: dict[str, Any], lang: str = "en") -> None:
     print("\n[各业务域与推进进度]" if is_zh else "\n[Domains & Progress]")
     for d in payload["domains"]:
         done_n = len(d["done_milestones"])
-        paused_sfx = " (已暂停等待拍板)" if is_zh else " (paused pending decision)"
+        paused_sfx = " (已暂停等待确认)" if is_zh else " (paused pending decision)"
         now_parts = [
             f"{m['name']}{paused_sfx if m.get('blocked_tasks', 0) > 0 else ''}"
             for m in d["now_milestones"]
@@ -199,7 +199,7 @@ def print_trace_summary(tr: dict[str, Any], lang: str = "en") -> None:
         for tk in done_list[:8]:
             print(f"    • {tk['id']}: {tk['title']}")
     if open_list:
-        print(f"  {'待推进/待拍板' if is_zh else 'Open / Pending'}:")
+        print(f"  {'待推进/待确认' if is_zh else 'Open / Pending'}:")
         for tk in open_list[:8]:
             print(f"    • {tk['id']} ({_fmt_task_state(tk['state'], lang)}, {_fmt_check(tk['human_check'], lang)}): {tk['title']}")
 
@@ -224,7 +224,7 @@ def print_context_pack(pack: dict[str, Any], target: str, task_obj: Any = None, 
             if t_info.get("selected_option"):
                 print(f"{'已选方案' if is_zh else 'Selected Option'}: {t_info['selected_option']}")
             if t_info.get("blocker_question"):
-                print(f"{'待拍板问题' if is_zh else 'Blocker Question'}: {t_info['blocker_question']}")
+                print(f"{'待确认问题' if is_zh else 'Blocker Question'}: {t_info['blocker_question']}")
             if t_info.get("blocker_options"):
                 print("可选方案:" if is_zh else "Blocker Options:")
                 for idx, opt in enumerate(t_info["blocker_options"], 1):

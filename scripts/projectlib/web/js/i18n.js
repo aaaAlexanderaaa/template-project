@@ -17,7 +17,7 @@ export const I18N = {
     docDrawerOnlyDocsTip: "展开文档目录与全文检索抽屉",
     statusLive: "本地服务",
     statusStatic: "离线快照",
-    actionNeededHead: "待负责人拍板的阻塞项",
+    actionNeededHead: "待负责人确认的阻塞项",
     readyDisclosureHead: "待负责人确认验收的已完成任务",
     readyDisclosureHint: "点击展开逐项验收",
     actionCalmNote: "当前没有阻塞问题或待确认验收项。",
@@ -156,7 +156,7 @@ export const I18N = {
     ariaSvgFlowchart: "系统运行流程图",
     ariaSvgSequence: "交互时序图",
     blockedAlertPrefix: "存在 ",
-    blockedAlertSuffix: " 项阻塞问题待负责人拍板，请优先确认方案。",
+    blockedAlertSuffix: " 项阻塞问题待负责人确认，请优先确认方案。",
     btnJumpBlocked: "查看阻塞项",
     diffLoadError: "加载提交差异失败：",
     diagramScrollHint: "宽图支持左右滑动查看完整内容",
@@ -404,7 +404,7 @@ export function trStage(lang, stage) {
 export function trTaskState(lang, state) {
   const m = {
     done: { zh: "已完成", en: "Done" }, active: { zh: "推进中", en: "Active" }, doing: { zh: "推进中", en: "Active" },
-    ready_for_check: { zh: "待人工验收", en: "Ready for check" }, blocked: { zh: "等待拍板", en: "Needs decision" }, todo: { zh: "计划中", en: "Planned" },
+    ready_for_check: { zh: "待人工验收", en: "Ready for check" }, blocked: { zh: "等待确认", en: "Needs decision" }, todo: { zh: "计划中", en: "Planned" },
   };
   return m[state]?.[lang] || state || "";
 }

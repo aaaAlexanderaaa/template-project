@@ -135,7 +135,7 @@ def _render_fallback_overview_html(payload: dict[str, Any]) -> str:
         f"<p>{'代码' if is_zh else 'Code'}: {int(proj.get('total_loc', 0))} | "
         f"{'文档' if is_zh else 'Docs'}: {int(proj.get('doc_count', 0))} ({int(proj.get('doc_loc', 0))}) | "
         f"{'业务域' if is_zh else 'Domains'}: {int(proj.get('domain_count', 0))}</p>"
-        + (f"<h2>{'待负责人拍板决定' if is_zh else 'Needs Owner Decision'}</h2><ul>{blocked_items}</ul>" if blocked_items else "")
+        + (f"<h2>{'待负责人确认决定' if is_zh else 'Needs Owner Decision'}</h2><ul>{blocked_items}</ul>" if blocked_items else "")
         + (f"<h2>{'等待负责人验收' if is_zh else 'Ready for Owner Sign-Off'}</h2><ul>{ready_items}</ul>" if ready_items else "")
         + f"<h2>{'各业务域与进度' if is_zh else 'Domains & Progress'}</h2><ul>{domain_items}</ul>"
         + f"<h2>{'目录结构总览' if is_zh else 'Directory Overview'}</h2><ul>{dir_items}</ul>"

@@ -37,7 +37,7 @@ KNOWN_DIRS: tuple[tuple[str, str, str, str, str], ...] = (
         "docs/guides",
         "操作指南",
         "Operational Guides",
-        "日常实操手册：新旧项目接入步骤、设计质询与开放闭环评审指南（Grill）、一手资料查证与工具兜底做法。",
+        "日常实操手册：新旧项目接入步骤、设计质询与开放复验评审指南（Grill）、一手资料查证与工具备选做法。",
         "Step-by-step playbooks for onboarding, design grill, open closed-loop review, and primary-source research fallbacks.",
     ),
     (
@@ -58,7 +58,7 @@ KNOWN_DIRS: tuple[tuple[str, str, str, str, str], ...] = (
         "docs/specs",
         "业务域与模块设计规格",
         "Domain & Module Specs",
-        "按业务域分目录存放的单一真源规格：每个模块明确声明功能承诺、管辖代码路径与允许依赖的下游模块。",
+        "按业务域分目录存放的单一出处规格：每个模块明确声明功能承诺、管辖代码路径与允许依赖的下游模块。",
         "Single-source specs organized by domain declaring module promises, owned source paths, and allowed dependencies.",
     ),
     (
@@ -93,7 +93,7 @@ KNOWN_DIRS: tuple[tuple[str, str, str, str, str], ...] = (
         "examples/reference-app",
         "参考代码示例（非主系统）",
         "Reference Code Example",
-        "可运行的小示例，用来演示分层边界、单一真源状态与 CSS Token 用法。",
+        "可运行的小示例，用来演示分层边界、单一出处状态与 CSS Token 用法。",
         "Compact runnable example demonstrating layered import boundaries, single-owner state, and CSS tokens.",
     ),
     (

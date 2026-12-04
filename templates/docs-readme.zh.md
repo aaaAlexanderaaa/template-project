@@ -14,7 +14,7 @@ authority: normative
 | 业务域说明与成熟度阶段 | `docs/specs/<domain>/README.md` |
 | 模块职责范围、对外承诺与依赖边界 | `docs/specs/<domain>/<module>.md` |
 | 项目全局视觉系统、主导交互模式与语义变量 | `docs/design/DESIGN.md`（有前端界面时建立） |
-| 单页面交互流、拍板状态、URL 参数与全状态表 | `docs/design/<surface>.md` |
+| 单页面交互流、审批状态、URL 参数与全状态表 | `docs/design/<surface>.md` |
 | 跨模块权衡与架构决策 | `docs/decisions/ADR-*.md` |
 | 用户原话诉求与提出场景 | `docs/sources.toml` |
 | 里程碑分栏与任务队列 | `docs/work.toml` |
@@ -25,7 +25,7 @@ authority: normative
 <!-- required-reading: task-context -->
 ### 任务上下文检查
 
-在修改行为之前，先从以下五个唯一真源读取必要事实：
+在修改行为之前，先从以下五个唯一出处读取必要事实：
 
 1. **目标结果与负责人原话**：阅读当前任务诉求，并运行 `python3 scripts/project.py context <路径或编号>`（若工具保持外置，运行 `<模板路径>/scripts/project.py --root . context <路径或编号>`）查看关联的 `SRC-*` 原话与既有 `ADR-*` 决策。
 2. **代码归属与所属模块**：打开对应的 `docs/specs/.../*.md` 规格，核对 `owns` 覆盖的实际源文件。

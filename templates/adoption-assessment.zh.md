@@ -4,9 +4,9 @@ status: current
 authority: guidance
 ---
 
-# 存量项目接入评估单
+# 现有项目接入评估单
 
-在存量代码库启用规则强制拦截之前，先盘点客观事实：
+在现有代码库启用规则强制拦截之前，先盘点客观事实：
 
 - **项目定位与当前阶段**：`prototype` | `usable` | `stable`
 - **源码目录与现有工具链**：实际 `source_roots` 及测试命令
