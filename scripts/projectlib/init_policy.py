@@ -42,6 +42,8 @@ def anchor_review_sha_in_policy(txt: str, head_sha: str) -> str:
 
 
 def detect_existing_code(target: Path) -> tuple[list[str], list[str], bool, bool]:
+    if not target.is_dir():
+        return [], [], False, False
     has_copied_scripts = (target / "scripts" / "projectlib").is_dir()
     src_dirs: list[str] = []
     has_ui = False
@@ -261,9 +263,24 @@ def write_or_update_policy(
     is_copied_checkout: bool,
     has_existing_code: bool,
     has_specs_dir: bool,
+    dry_run: bool = False,
+    planned: list[tuple[str, str]] | None = None,
 ) -> None:
+    def _commit(new_txt: str, old_txt: str | None) -> None:
+        if old_txt is None:
+            action = "create"
+        elif old_txt == new_txt:
+            return
+        else:
+            action = "update"
+        if planned is not None:
+            planned.append((action, "docs-policy.toml"))
+        if not dry_run:
+            policy_file.write_text(new_txt, encoding="utf-8")
+
     if policy_file.is_file():
-        txt = policy_file.read_text(encoding="utf-8")
+        old_txt = policy_file.read_text(encoding="utf-8")
+        txt = old_txt
         if do_full and not sync and not is_copied_checkout and "adoption" not in existing_cfg and "severity" not in existing_cfg:
             txt = _upgrade_minimal_policy_in_place(
                 txt,
@@ -279,7 +296,7 @@ def write_or_update_policy(
                 has_specs_dir=has_specs_dir,
                 ensure_harness=ensure_harness,
             )
-            policy_file.write_text(txt, encoding="utf-8")
+            _commit(txt, old_txt)
             return
         txt = re.sub(r'identity\s*=\s*"template"', 'identity = "product"', txt)
         if not sync:
@@ -301,13 +318,13 @@ def write_or_update_policy(
             txt = re.sub(r"source_roots\s*=\s*\[[^\]]*\]", f"source_roots = {json.dumps(det_roots)}", txt, flags=re.S)
         if not sync and has_existing_code and not has_specs_dir:
             txt = re.sub(r'(\[adoption\][^\[]*?^\s*stage\s*=\s*)"adopted"', r'\1"observed"', txt, flags=re.MULTILINE | re.DOTALL)
-        policy_file.write_text(ensure_harness_paths_in_toml(txt) if ensure_harness else txt, encoding="utf-8")
+        _commit(ensure_harness_paths_in_toml(txt) if ensure_harness else txt, old_txt)
     elif do_full:
         txt = build_full_policy(template_root, eff_name, eff_stage, eff_lang, det_roots, head_sha, has_existing_code, has_specs_dir, ensure_harness)
-        policy_file.write_text(txt, encoding="utf-8")
+        _commit(txt, None)
     else:
         txt = build_minimal_policy(tpl_version, eff_name, eff_stage, eff_lang, det_roots, has_existing_code)
-        policy_file.write_text(ensure_harness_paths_in_toml(txt) if ensure_harness else txt, encoding="utf-8")
+        _commit(ensure_harness_paths_in_toml(txt) if ensure_harness else txt, None)
 
 
 def resolve_skills(

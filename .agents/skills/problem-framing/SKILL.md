@@ -44,8 +44,13 @@ Separate two different situations instead of forcing arbitrary cuts or blindly b
 2. **Directly competing goals in UX or architecture (real conflict)** -> Show the concrete clash plainly (such as zero-upkeep offline vs. live feeds, or a calm beginner overview vs. dense specialist controls on the first screen) and ask which owns the **default primary experience** while the other moves to on-demand disclosure, a secondary angle, or a separate tool.
 3. **Show the real upkeep bill**: Put concrete ongoing maintenance cost (data sources, update frequency, delay to first usable result) beside extra scope so trade-offs become obvious.
 
-## 5. Clean Handoff & Quick Check
+## 5. Pre-Build Boundary Check & Clean Handoff
 
-Once Goal, Boundary, Constraints, Direction, and Phase 1 are clear, hand off specialized execution to **research**, **information architecture**, **frontend design and engineering**, or **independent review**.
+Once Goal, Boundary, Constraints, Direction, and Phase 1 are settled:
+
+- For small or single-module tasks, move straight to implementation.
+- For complex or multi-module features, check state transitions, failure recovery, data constraints, and observable completion signals before coding. Settle standard engineering details directly, and ask the owner only about open business or product trade-offs—one plain trade-off sentence and a recommended default per open question, matching the count to actual uncertainty.
+
+Then hand off specialized execution to **research**, **information architecture**, **frontend design and engineering**, or **independent review**.
 
 Before leaving framing for build, verify: (1) an unfamiliar reader can tell what is in and out from the four answers; (2) existing solutions were checked before proposing to build; (3) unclear or negative feedback used contrasting experience-backed samples plus explicit generalizing summaries rather than blind tweaks; (4) "want all" separated sequencing from real conflicts with one clear Phase 1 loop; and (5) remaining owner questions are genuine product trade-offs only.

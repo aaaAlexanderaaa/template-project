@@ -83,7 +83,10 @@ or misaligned assumption in plain language with file evidence.
      mission, boundaries, state ownership, cross-document contradictions, and
      downstream fidelity (`templates/`, `init`, `onboard`).
   2. **Unfamiliar Reader / Owner reviewer**: Reads entry docs, domain specs,
-     and live UI as a first-time visitor with zero insider memory.
+     and live UI as a first-time visitor with zero insider memory. Before
+     reading source files, restate in 2–5 plain sentences what the system is
+     meant to do and how it currently runs; a missing or distorted restatement
+     is itself a high-priority clarity gap to report before listing details.
   3. **Coverage & Freshness reviewer** (for knowledge content or current-state
      overviews): First lists, without opening the deliverable, what must be
      covered as of today's date for the stated reader and boundary; then
@@ -91,6 +94,19 @@ or misaligned assumption in plain language with file evidence.
      is settled by dated sources retrieved during the review that cover the
      window from the deliverable's latest dated item to today; recollection
      from any model or person only seeds searches.
+  4. **Code-to-Spec & Intent Alignment reviewer** (when checking doc-lagged
+     modules or auditing a substantive feature diff): Inspect live code
+     directly against spec promises rather than trusting task checkboxes.
+     Look for four concrete code-to-spec gaps—promised behavior missing from
+     code, data models missing documented fields or states, hardcoded or
+     mocked shortcuts replacing real logic, and undeclared architectural or
+     dependency shifts—plus major code behavior missing from specs. When
+     auditing a specific change diff, list the reasonable ways to read the
+     original request first, note which reading the diff actually implemented,
+     and verify that tests exercise the interface the request cares about.
+- **Record failed reviewer runs explicitly**: If a parallel reviewer session
+  times out or errors out, mark that angle as `not run` instead of counting
+  silence as a clean pass.
 - **Ask for findings, not verdicts**: Reviewers return findings with severity;
   "complete", "saturated", or "approved" status changes only after the owner
   confirms.
@@ -98,6 +114,15 @@ or misaligned assumption in plain language with file evidence.
   (local or from `template-project`).
 
 ## 4. Closed-Loop Re-Verification
+
+Handle findings on evidence before re-checking:
+
+- Fix confirmed defects directly; if you push back on a finding, cite files or
+  runtime evidence the reviewer can inspect. When a disagreement depends on
+  private context the reviewer could not see, hand that item to the owner
+  instead of dismissing it on your own.
+- If follow-up fixes start oscillating—fixing one finding breaks another or
+  undoes an earlier fix—stop the loop and bring the trade-off to the owner.
 
 After fixing findings from an independent review:
 

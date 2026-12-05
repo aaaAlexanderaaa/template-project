@@ -22,7 +22,7 @@ sources:
 
 ## 1. Purpose, Public Interface & Non-Goals
 
-- **Public interface**: `run_init_command(template_root, target, name, stage, lang, sync, full, self_contained, with_web, skills)` invoked by `scripts/project.py init`.
+- **Public interface**: `run_init_command(template_root, target, name, stage, lang, sync, full, self_contained, with_web, skills, dry_run=False)` invoked by `scripts/project.py init`.
 - **Out of scope**: Running HTTP servers (`perspective.server`) or modifying the upstream `template-project` repository itself.
 
 ## 2. Bootstrap & Sync Flow
@@ -45,5 +45,5 @@ flowchart LR
 
 ## 4. Entrypoints & Fitness Checks
 
-- **CLI entrypoint**: `python3 scripts/project.py init [--target DIR] [--full] [--self-contained] [--with-web] [--skills ...] [--sync]`.
+- **CLI entrypoint**: `python3 scripts/project.py init [--target DIR] [--full] [--self-contained] [--with-web] [--skills ...] [--sync] [--dry-run]`.
 - **Fitness checks**: `tests/test_project_cli_and_server.py`, `tests/test_read_rules_and_onboard.py`, `tests/test_discipline_transfer_and_consistency.py`, and `python3 scripts/check_docs.py --strict`.

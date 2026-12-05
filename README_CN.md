@@ -4,12 +4,12 @@
 
 `template-project` 是一套面向人机协作编程的**工程纪律模板**（当前版本号见 [docs-policy.toml](docs-policy.toml) 的 `discipline_version`）。仓库的核心产品是可直接迁移到任意软件项目中的协作约定、架构边界规范、设计拍板规则、按需专业技能与独立评审流程，用来让持续演进的代码库保持清晰、可追溯，并始终对齐负责人的真实目标。
 
-`scripts/` 下的 Python 检查脚本与本地网页概览（`project.py serve`）是**通用辅助工具**，用来确定性校验文档链接、单一真源与模块边界，提醒文件体积预算，并支持从外部 `--root` 直接检查目标仓库。
+`scripts/` 下的 Python 检查脚本与本地网页概览（`project.py serve`）是**通用辅助工具**，用来确定性校验文档链接、唯一出处与模块边界，提醒文件体积预算，并支持从外部 `--root` 直接检查目标仓库。
 
 ## 这套模板解决什么问题
 
-1. **清晰的顶层协作规则（[AGENTS.md](AGENTS.md)）**：明确优先级顺序、动手前的三视角判断、按场景触发的规则以及防偷懒红线。
-2. **五部分架构说明与活跃文档清理（[docs/contracts/](docs/contracts/README.md)）**：写清定位与非目标、运行逻辑图、接口边界与禁止耦合、唯一状态真源与校验方式；活跃文档只保留今天仍生效的内容，已被取代的早期取舍退给 `git` 历史；坚持平实直接的中文表达（[docs/README.md](docs/README.md#language-standard)）。
+1. **清晰的顶层协作规则（[AGENTS.md](AGENTS.md)）**：明确优先级顺序、动手前的三视角判断、按场景触发的规则以及核心执行底线。
+2. **五部分架构说明与活跃文档清理（[docs/contracts/](docs/contracts/README.md)）**：写清定位与非目标、运行逻辑图、接口边界与禁止耦合、唯一状态出处与校验方式；活跃文档只保留今天仍生效的内容，已被取代的早期取舍退给 `git` 历史；坚持平实直接的中文表达（[docs/README.md](docs/README.md#language-standard)）。
 3. **可追溯的需求—决策—任务链路（[docs/sources.toml](docs/sources.toml)、[docs/work.toml](docs/work.toml)）**：将负责人原话（`SRC-*`）、架构决策（`ADR-*`）、设计说明（`docs/design/`）、模块规格（`docs/specs/`）与任务单（`T-*`）关联起来；真正涉及产品方向或视觉气质取舍时附渲染预览/真实截图由负责人拍板，专业工程与交互细节由 Agent 直接落地。
 4. **以读者为中心的信息组织与前端规范（[information-organization.md](docs/contracts/information-organization.md)、[frontend-and-visual-discipline.md](docs/contracts/frontend-and-visual-discipline.md)）**：文档、界面和知识内容围绕读者任务来组织；前端工作区分随业务推导的设计方案（`docs/design/DESIGN.md` 与单页规格）和每个项目都必须达标的工程底线（WCAG 2.2 AA、URL 状态同步、原生浏览器与无障碍基础组件、表单与异步状态保护、零悬停位移和真浏览器走查）。
 5. **开放且闭环的独立评审（[docs/guides/grill.md](docs/guides/grill.md)、[templates/independent-review.md](templates/independent-review.md)）**：在全新隔离上下文中开展评审、不向评审方提供作者解释，先做开放性的整体架构、一致性与工作区冗余检查，整改后再送回原评审方复验闭环。
@@ -57,7 +57,7 @@ python3 scripts/project.py status
 
 | 文件 | 作用 |
 |---|---|
-| [AGENTS.md](AGENTS.md) | 每次会话首先遵守的工作协议与防偷懒红线 |
+| [AGENTS.md](AGENTS.md) | 每次会话首先遵守的工作协议与执行底线 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 仓库定位、运行与评审闭环、硬约束、状态归属、子系统分工与迁移路径 |
 | [docs-policy.toml](docs-policy.toml) | `discipline_version`、文件行数预算提醒值与评审间隔策略 |
 | [docs/README.md](docs/README.md) | 文档总索引、平实语言标准与改前读取方法 |

@@ -16,8 +16,8 @@ inputs_supplied:
 - **Fresh context confirmation**: Fresh session/subagent that did not author the implementation; the author's explanations withheld until the reviewer has reported a first round of findings.
 - **Mandate supplied**: Open-ended first-principles evaluation covering goal alignment, architecture/boundaries/constraints/logic, cross-document consistency, downstream transferability, and unfamiliar-reader comprehension (no yes/no gate question).
 - **Isolation check**: {{How context isolation was verified, e.g. no build-session instructions injected}}
-- **Angles used**: {{At least two angles for milestone reviews, e.g. holistic architecture + unfamiliar reader / coverage & currency}}
-- **Currency evidence**: {{Retrieved dated sources, queries used, retrieval date, and the covered window (deliverable's latest dated item -> today); memory from any model or person is not evidence}}
+- **Angles used**: {{At least two angles for milestone reviews, e.g. holistic architecture + unfamiliar reader / code-to-spec & intent alignment / coverage & currency; mark any failed or timed-out reviewer as `not run`}}
+- **Currency evidence**: {{Retrieved dated sources, queries used, retrieval date, and the covered window (deliverable's latest dated item -> today); use memory only to seed searches}}
 
 ## 2. Expectation List (coverage or currency reviews only)
 
@@ -25,7 +25,7 @@ Before opening the deliverable, list what must be covered as of {{YYYY-MM-DD}} f
 
 ## 3. Open-Ended First Judgment
 
-State the reviewer's unprompted first impression before reading any author explanation; describe what was observed, without a pass/fail verdict.
+State the reviewer's unprompted first impression before reading any author explanation; describe what was observed, without a pass/fail verdict. For unfamiliar-reader passes, start with a 2–5 sentence restatement of what the system does and how it runs before reading source files.
 
 ## 4. Architecture, Boundary, Consistency & Usability Findings
 

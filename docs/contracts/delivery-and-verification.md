@@ -29,14 +29,26 @@ In large multi-subsystem repositories, a new experimental domain can declare
 
 Before claiming a task is ready:
 
-1. **Promise → Observation**: Exercise the real runtime entrypoint (CLI, HTTP
-   endpoint, or UI flow) for every promised user outcome and verify exit status,
-   persisted state, and rendered output. Write checks against expected behavior
-   rather than broken current state, and verify rendered UIs in a real browser
-   across widths rather than mocked DOM tests alone.
+1. **Promise → Observation (verified in the current turn)**: Run the real
+   runtime entrypoint (CLI, HTTP endpoint, or UI flow) in the current turn and
+   verify exit status, persisted state, and rendered output directly—including
+   inspecting `git diff` and actual command output after subagent work. Test
+   expected behavior on real execution paths and live browser viewports instead
+   of relying on mock calls or older logs.
+   - For defects that reproduce reliably locally, confirm the new regression
+     test actually catches the defect before relying on it.
+   - When a defect depends on hardware, timing races, or external environments
+     that local tests cannot reproduce, note that boundary plainly and verify
+     with live observation or diagnostic logs instead of artificial mocks or
+     extra test-only branches.
+   - If three consecutive fix attempts for the same failure still fail, stop
+     patching and step back to check whether the observation setup is missing
+     or an underlying architectural assumption is wrong.
 2. **Observation → Unintended Side Effects**: Check actual external effects
    (`git status`, written files, network/process side effects, layout bounds,
    error states) to confirm nothing extra broke, leaked, or silently failed.
+   Check live code directly against documented promises instead of trusting
+   checked-off task boxes.
 3. **Separate Machine State From Human Acceptance**: Passing automated tests set
    a task to `ready_for_check` (or `done` for purely internal refactors); user-
    facing outcomes record human confirmation (`human_check = "approved"`)
@@ -48,10 +60,9 @@ Before claiming a task is ready:
    when code, content, and governance change in parallel) while keeping shared
    indexes and full-repo compilation centralized; pair bulk generation with
    deterministic structural guards; and follow with an independent fresh-context
-   blind review. Treat this protocol as a **floor that limits decay and blind
-   spots, not a gold standard**—passing mechanical checks and blind review
-   helps raise consistency, while real domain judgment and prose quality still
-   require focused editing and human review.
+   blind review. This protocol prevents multi-agent drift and structural
+   breakage; domain judgment and prose quality still come from focused editing
+   and owner review.
 <!-- /required-reading: bidirectional-verification -->
 
 <!-- required-reading: environment-aware-review -->
@@ -106,12 +117,19 @@ four conditions together, plus the remaining conditions whenever they apply:
    the intended value—rather than stopping at local code syntax. Check judgments
    with open expectation violations first and consider removing or simplifying
    rules before proposing additions.
-4. **Closed-loop re-verification**: After fixing issues raised by an independent
-   review, re-verify from both ends:
+4. **Closed-loop re-verification & fact-based response**: When responding to
+   independent or external code review findings, read the full feedback, verify
+   each claim against the code, and ask ambiguous points together before
+   editing. Push back with concrete file evidence when a suggestion conflicts
+   with project constraints, hand disagreements rooted in hidden context to the
+   owner, and stop to involve the owner if fixes start oscillating. After
+   resolving findings, re-verify from both ends:
    - Return to the **original reviewer context** (when still open) with the
      updated deliverable to confirm the reported root flaws actually vanished.
    - Launch a **fresh unprimed reviewer** when structural changes are large
      enough that a fresh first impression is required.
+   - Record any timed-out or failed parallel reviewer session as `not run`
+     rather than counting it as a clean pass.
 5. **Expectation first for coverage and freshness**: Reading only the
    deliverable finds what is wrong but not what is missing. When a review judges
    coverage or currency (knowledge content, landscape overviews, dependency or
@@ -121,19 +139,16 @@ four conditions together, plus the remaining conditions whenever they apply:
    missing, outdated, and superfluous items. For currency, the list comes from
    dated sources retrieved during the review (condition 6); items recalled from
    memory serve only as search starting points.
-6. **Currency is settled by retrieved, dated evidence, not by anyone's
-   memory**: Every model and every person has a knowledge horizon. Switching to
-   another model or asking a person only picks a different horizon, not a
-   correct one. Claims about the current state of a field are checked against
-   primary sources fetched at review time, each recorded with its publication
-   date and retrieval date. The check must explicitly cover the window between
-   the deliverable's latest dated item and today, using date-anchored discovery
-   ("releases since <date>", maintained release trackers, the latest edition of
-   annual reports) rather than searches for names already known. Record the
-   queries, retrieval date, and covered window. Another model or the owner adds
-   value by suggesting different search directions or judging relevance; their
-   recollection is not evidence. When retrieval is unavailable, mark the claim
-   "currency unverified as of <date>" instead of passing it.
+6. **Settle currency with retrieved, dated sources**: Every model and every
+   person has a knowledge horizon, so use human or model memory only to seed
+   searches. Check claims about the current state of a field against primary
+   sources fetched at review time, each recorded with its publication date and
+   retrieval date. Cover the window between the deliverable's latest dated item
+   and today using date-anchored discovery ("releases since <date>", maintained
+   release trackers, the latest edition of annual reports) rather than searches
+   for names already known, and record the queries, retrieval date, and covered
+   window. When retrieval is unavailable, mark the claim "currency unverified
+   as of <date>" instead of passing it.
 7. **Reviewers report findings; the owner confirms status**: Reviewers return
    findings with severity, not "pass" or "conditional pass" verdicts. Milestone
    claims such as "complete", "saturated", or "approved" change only after the

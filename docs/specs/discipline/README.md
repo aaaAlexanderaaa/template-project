@@ -32,4 +32,3 @@ flowchart LR
 
 - **Entrypoints**: [AGENTS.md](../../../AGENTS.md) and [docs/README.md](../../README.md).
 - **Fitness checks**: Run `python3 scripts/check_docs.py --strict`, `python3 scripts/read_rules.py`, and `tests/test_discipline_transfer_and_consistency.py` to verify plain prose, transfer completeness, and zero leaked template domains.
-- **Behavioral evaluation log**: [behavioral-scenarios-2026-11.md](../../evaluations/behavioral-scenarios-2026-11.md).

@@ -100,7 +100,8 @@ already-adopted repository:
 
 1. Run `python3 <template>/scripts/read_rules.py onboard --target <repo>` to
    compare the target's `discipline_version` with the template's.
-2. Run `python3 <template>/scripts/project.py init --target <repo> --sync`.
+2. Run `python3 <template>/scripts/project.py init --target <repo> --sync`
+   (pass `--dry-run` first to preview planned creations and updates without modifying files).
    This is the only definition of what the command does:
    - **Always updated in `docs-policy.toml`**: `discipline_version` (set to the
      template's) and `identity = "template"` switched to `"product"`. Stage,

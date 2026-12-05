@@ -43,7 +43,7 @@ When an opaque domain lacks obvious directories, cut straight to three cross-dom
 - **Post-deployment field evidence & near-miss logs**: post-occupancy/field evaluations, anonymous incident reports, community repair logs, and mandatory recall records.
 - **Local-language registries**: national industry/product classifications, regional journal indexes, and trade-association annual statistical bulletins.
 
-**Search to discover, not just to confirm**: Recollection from any model or person only seeds searches; it is never evidence. For fast-moving or current-state topics, run date-anchored discovery queries (`"releases since <date>"`, release trackers, latest annual filings) through today, recording queries, publication dates, and retrieval dates.
+**Search to discover, not just to confirm**: Use human or model recollection only to seed searches, and settle claims on retrieved primary records. For fast-moving or current-state topics, run date-anchored discovery queries (`"releases since <date>"`, release trackers, latest annual filings) through today, recording queries, publication dates, and retrieval dates.
 
 ## 4. Two-Weight Source Triage, Dialectical Checks & Access Fallbacks
 

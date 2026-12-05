@@ -153,6 +153,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Refresh discipline_version and any local vendored scripts/contracts/guides/templates/skills already present.",
     )
+    p_init.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview files that init or --sync would create or update without modifying the target repository.",
+    )
 
     args = parser.parse_args(argv)
     root = getattr(args, "root", default_root).resolve()
@@ -221,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
             self_contained=args.self_contained,
             with_web=args.with_web,
             skills=args.skills,
+            dry_run=args.dry_run,
         )
     return 0
 

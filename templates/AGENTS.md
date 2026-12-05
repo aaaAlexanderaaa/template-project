@@ -60,10 +60,11 @@ intact as the codebase grows.
 
 - **Run real execution paths and behavior checks**: Verify working CLIs,
   servers, or UI states rather than trusting mocked checks alone.
-- **Keep independent review open, free of the author's explanations, and closed-loop**: Never
-  pre-confine reviewers to narrow code checklists, supply author justifications,
-  skip holistic architecture/consistency inspection, or mark a review closed
-  without re-verifying fixes with the original critic and a fresh context.
+- **Keep independent review open, free of the author's explanations, and closed-loop**: Start
+  with an open whole-system mandate, withhold author explanations until first
+  findings land, inspect architecture and consistency before code details, and
+  re-verify fixes with the original reviewer (plus a fresh context on large
+  structural changes) before closing.
 - **Never treat unapproved drafts as owner sign-off, or push specialist details as fake choices**: Block pending product/visual direction trade-offs in `docs/work.toml` (with rendered visual previews/screenshots) until the owner chooses explicitly, while executing single-answer specialist UX/accessibility/layout fixes directly and inspecting real screenshots.
 - **Finish authorized tasks cleanly**: Complete implementation and checks
   end-to-end unless blocked on a real product decision.

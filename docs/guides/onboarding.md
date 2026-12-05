@@ -90,7 +90,8 @@ Learn the engineering discipline from /path/to/template-project:
 
 1. Run `python3 <template>/scripts/read_rules.py onboard --target <repo>` to see
    the `discipline_version` delta and whether scripts are external or vendored.
-2. Run `python3 <template>/scripts/project.py init --target <repo> --sync`.
+2. Run `python3 <template>/scripts/project.py init --target <repo> --sync --dry-run`
+   to preview planned file updates, then run without `--dry-run` to apply them.
    What it refreshes, preserves, and prints is defined once in
    `docs/contracts/adoption-and-synchronization.md#incremental-version-sync`.
    (Pass `--self-contained` with `--sync` only if you want to add or refresh

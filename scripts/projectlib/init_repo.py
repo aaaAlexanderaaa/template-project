@@ -19,6 +19,8 @@ from .validator import TEMPLATE_REMOTE_SLUG, _normalize_remote, find_hardcoded_v
 
 
 def _run_git(target: Path, *args: str) -> str:
+    if not target.is_dir():
+        return ""
     try:
         proc = subprocess.run(
             ["git", "--no-optional-locks", *args],
@@ -71,8 +73,10 @@ def run_init_command(
     self_contained: bool = False,
     with_web: bool = False,
     skills: str | None = None,
+    dry_run: bool = False,
 ) -> int:
     target = target.resolve()
+    planned: list[tuple[str, str]] = []
     policy_file = target / "docs-policy.toml"
     is_template_checkout = _is_origin_template_repo(target)
     existing_cfg: dict = {}
@@ -88,7 +92,8 @@ def run_init_command(
             )
             return 1
 
-    target.mkdir(parents=True, exist_ok=True)
+    if not dry_run:
+        target.mkdir(parents=True, exist_ok=True)
     proj_sec = existing_cfg.get("project", {}) if policy_file.is_file() else {}
     is_template_identity = str(proj_sec.get("identity", "")).strip() == "template"
 
@@ -99,7 +104,10 @@ def run_init_command(
     )
     is_copied_checkout = (not is_template_checkout) and (is_template_identity or replace_template_agents)
     if is_copied_checkout and not sync:
-        sanitize_copied_checkout(target)
+        if dry_run:
+            planned.append(("sanitize", "template-project internal domains, ADRs, and examples"))
+        else:
+            sanitize_copied_checkout(target)
 
     existing_name = "" if is_template_identity or is_copied_checkout else (str(proj_sec.get("name", "")).strip() or _read_arch_name(target))
     existing_lang = "" if is_template_identity else str(proj_sec.get("language", "")).strip().lower()
@@ -165,6 +173,8 @@ def run_init_command(
         is_copied_checkout=is_copied_checkout,
         has_existing_code=has_existing_code,
         has_specs_dir=has_specs_dir,
+        dry_run=dry_run,
+        planned=planned,
     )
 
     overwrite_starters = is_copied_checkout and not sync
@@ -194,39 +204,55 @@ def run_init_command(
                 or (dst_rel == "AGENTS.md" and (replace_template_agents or upgrade_minimal_agents))
             )
             if should_write and src_tpl.is_file():
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                content = src_tpl.read_text(encoding="utf-8")
-                if eff_lang == "zh" and dst_rel == "docs/sources.toml":
-                    content = content.replace('context = "Initial project goal"', 'context = "初始项目目标"')
-                    content = content.replace("Replace with the owner's exact verbatim request.", "请替换为项目负责人的真实需求原话。")
-                elif dst_rel == "docs/work.toml":
-                    if eff_lang == "zh":
-                        content = content.replace('name = "Initial Usable Slice"', 'name = "首个可用版本"')
-                        content = content.replace('title = "Deliver core module vertical slice"', 'title = "完成核心模块端到端功能"')
-                    if has_existing_code:
-                        content = content.replace('domain = "example"', 'domain = "codebase"')
-                        content = content.replace('specs = ["example.module"]', 'specs = []')
-                dst.write_text(content, encoding="utf-8")
+                planned.append(("update" if dst.is_file() else "create", dst_rel))
+                if not dry_run:
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    content = src_tpl.read_text(encoding="utf-8")
+                    if eff_lang == "zh" and dst_rel == "docs/sources.toml":
+                        content = content.replace('context = "Initial project goal"', 'context = "初始项目目标"')
+                        content = content.replace("Replace with the owner's exact verbatim request.", "请替换为项目负责人的真实需求原话。")
+                    elif dst_rel == "docs/work.toml":
+                        if eff_lang == "zh":
+                            content = content.replace('name = "Initial Usable Slice"', 'name = "首个可用版本"')
+                            content = content.replace('title = "Deliver core module vertical slice"', 'title = "完成核心模块端到端功能"')
+                        if has_existing_code:
+                            content = content.replace('domain = "example"', 'domain = "codebase"')
+                            content = content.replace('specs = ["example.module"]', 'specs = []')
+                    dst.write_text(content, encoding="utf-8")
 
         one_liner = f"{eff_name} 系统说明。" if eff_lang == "zh" else f"{eff_name} application."
         readme_dst = target / "README.md"
         if (not readme_dst.is_file() and not has_existing_code) or overwrite_starters:
-            if do_full:
-                readme_body = (
-                    f"# {eff_name}\n\n{one_liner}\n\n- 架构说明：[ARCHITECTURE.md](ARCHITECTURE.md)\n- 文档索引：[docs/README.md](docs/README.md)\n"
-                    if eff_lang == "zh"
-                    else f"# {eff_name}\n\n{one_liner}\n\n- Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)\n- Docs index: [docs/README.md](docs/README.md)\n"
-                )
-            else:
-                readme_body = (
-                    f"# {eff_name}\n\n{one_liner}\n\n- 协作与工程约定：[AGENTS.md](AGENTS.md)\n"
-                    if eff_lang == "zh"
-                    else f"# {eff_name}\n\n{one_liner}\n\n- Working agreement: [AGENTS.md](AGENTS.md)\n"
-                )
-            readme_dst.write_text(readme_body, encoding="utf-8")
+            planned.append(("update" if readme_dst.is_file() else "create", "README.md"))
+            if not dry_run:
+                if do_full:
+                    readme_body = (
+                        f"# {eff_name}\n\n{one_liner}\n\n- 架构说明：[ARCHITECTURE.md](ARCHITECTURE.md)\n- 文档索引：[docs/README.md](docs/README.md)\n"
+                        if eff_lang == "zh"
+                        else f"# {eff_name}\n\n{one_liner}\n\n- Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)\n- Docs index: [docs/README.md](docs/README.md)\n"
+                    )
+                else:
+                    readme_body = (
+                        f"# {eff_name}\n\n{one_liner}\n\n- 协作与工程约定：[AGENTS.md](AGENTS.md)\n"
+                        if eff_lang == "zh"
+                        else f"# {eff_name}\n\n{one_liner}\n\n- Working agreement: [AGENTS.md](AGENTS.md)\n"
+                    )
+                readme_dst.write_text(readme_body, encoding="utf-8")
 
         if do_full:
-            write_full_starters(target, tpl_dir, eff_name, one_liner, eff_stage, eff_lang, has_existing_code, has_specs_dir, overwrite_starters)
+            write_full_starters(
+                target,
+                tpl_dir,
+                eff_name,
+                one_liner,
+                eff_stage,
+                eff_lang,
+                has_existing_code,
+                has_specs_dir,
+                overwrite_starters,
+                dry_run=dry_run,
+                planned=planned,
+            )
 
     same_tree = target == template_root.resolve()
     if any((do_self_contained, sync_contracts, sync_guides, sync_templates)):
@@ -246,6 +272,8 @@ def run_init_command(
             sync_contracts=sync_contracts,
             sync_guides=sync_guides,
             sync_templates=sync_templates,
+            dry_run=dry_run,
+            planned=planned,
         )
 
     sync_skills(
@@ -255,7 +283,20 @@ def run_init_command(
         sync=sync,
         overwrite_starters=overwrite_starters,
         same_tree=same_tree,
+        dry_run=dry_run,
+        planned=planned,
     )
+
+    if dry_run:
+        _print_dry_run_summary(
+            target=target,
+            lang=eff_lang,
+            sync=sync,
+            tpl_version=tpl_version,
+            planned=planned,
+            kept_agents=had_agents and not replace_template_agents and not upgrade_minimal_agents,
+        )
+        return 0
 
     _print_init_summary(
         template_root=template_root,
@@ -273,6 +314,37 @@ def run_init_command(
         kept_doc_readme=had_doc_readme and not overwrite_starters,
     )
     return 0
+
+
+def _print_dry_run_summary(
+    *,
+    target: Path,
+    lang: str,
+    sync: bool,
+    tpl_version: str,
+    planned: list[tuple[str, str]],
+    kept_agents: bool,
+) -> None:
+    verb = ("同步计划" if sync else "初始化计划") if lang == "zh" else ("Sync preview" if sync else "Init preview")
+    if lang == "zh":
+        print(f"[仅预览，未修改文件] {verb}：{target}（版本={tpl_version}）")
+        if not planned:
+            print("  无待创建或待更新文件。")
+        else:
+            labels = {"create": "新增", "update": "更新", "sanitize": "清理"}
+            for action, rel in planned:
+                print(f"  - [{labels.get(action, action)}] {rel}")
+        if kept_agents:
+            print("提示：将保留目标仓库现有的 AGENTS.md。")
+    else:
+        print(f"[Dry run, no files modified] {verb}: {target} (discipline_version={tpl_version})")
+        if not planned:
+            print("  No files would be created or updated.")
+        else:
+            for action, rel in planned:
+                print(f"  - [{action}] {rel}")
+        if kept_agents:
+            print("Note: existing AGENTS.md would be preserved.")
 
 
 def _print_init_summary(

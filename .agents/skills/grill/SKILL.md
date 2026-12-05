@@ -40,7 +40,7 @@ description: Challenge project direction, architecture, boundaries, UX, or Goodh
    coverage or currency questions, have the reviewer **list expectations before
    reading the deliverable**, and settle currency with **dated sources retrieved
    during the review** that cover the window from the deliverable's latest dated
-   item to today; no model's or person's memory counts as evidence.
+   item to today (use memory only to seed searches).
    Reviewers report findings, never pass verdicts; milestone status changes only
    after owner confirmation.
 5. Report evidence-backed findings plainly (using `templates/independent-review.md`

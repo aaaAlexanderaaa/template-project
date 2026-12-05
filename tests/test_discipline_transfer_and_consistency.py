@@ -655,8 +655,8 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
 
         _, dir_entries = index_repository_docs_and_dirs(ROOT, graph.modules)
         dir_map = {d.path: d for d in dir_entries}
-        self.assertIn("docs/evaluations/behavioral-scenarios-2026-11.md", dir_map["docs/evaluations"].doc_paths)
-        self.assertNotIn("docs/evaluations/behavioral-scenarios-2026-11.md", dir_map["docs"].doc_paths)
+        self.assertIn("docs/guides/grill.md", dir_map["docs/guides"].doc_paths)
+        self.assertNotIn("docs/guides/grill.md", dir_map["docs"].doc_paths)
 
         # Default minimal init preserves core discipline principles without vendoring scripts or leaking template domains
         for lang, name in (("en", "Light Note"), ("zh", "轻量工具")):
@@ -675,6 +675,85 @@ class DisciplineTransferAndConsistencyTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(ext_chk.returncode, 0, ext_chk.stdout + ext_chk.stderr)
+
+    def test_all_skills_stay_within_24kb_load_limit(self) -> None:
+        skill_files = sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
+        self.assertGreaterEqual(len(skill_files), 8)
+        for sf in skill_files:
+            size_bytes = len(sf.read_bytes())
+            self.assertLessEqual(
+                size_bytes,
+                24_000,
+                f"{sf.relative_to(ROOT)} is {size_bytes} bytes, exceeding the 24,000-byte skill load limit",
+            )
+
+    def test_init_and_sync_dry_run_preview_without_modifying_target(self) -> None:
+        # 1. Dry-run on a brand-new non-existent directory prints planned files without creating the directory
+        with tempfile.TemporaryDirectory() as tmp:
+            fresh_target = Path(tmp) / "uncreated-repo"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(SCRIPTS_DIR / "project.py"),
+                    "init",
+                    "--target",
+                    str(fresh_target),
+                    "--name",
+                    "Dry Demo",
+                    "--lang",
+                    "en",
+                    "--dry-run",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("Dry run", proc.stdout)
+            self.assertIn("[create] docs-policy.toml", proc.stdout)
+            self.assertIn("[create] AGENTS.md", proc.stdout)
+            self.assertFalse(fresh_target.exists(), "--dry-run must not create target directory")
+
+        # 2. Dry-run on --sync lists files to update without modifying any existing files
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self._init_repo(repo, "Sync Preview App", "zh", full=True, self_contained=True)
+            policy_path = repo / "docs-policy.toml"
+            old_policy = policy_path.read_text(encoding="utf-8")
+            downgraded = old_policy.replace(old_policy.splitlines()[1], 'discipline_version = "2026.01.01"')
+            policy_path.write_text(downgraded, encoding="utf-8")
+            before_snapshot = {
+                p.relative_to(repo).as_posix(): p.read_bytes()
+                for p in sorted(repo.rglob("*"))
+                if p.is_file()
+            }
+
+            dry_sync = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(repo), "--sync", "--dry-run"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(dry_sync.returncode, 0, dry_sync.stdout + dry_sync.stderr)
+            self.assertIn("仅预览", dry_sync.stdout)
+            self.assertIn("docs-policy.toml", dry_sync.stdout)
+            self.assertIn("scripts/projectlib/", dry_sync.stdout)
+            after_snapshot = {
+                p.relative_to(repo).as_posix(): p.read_bytes()
+                for p in sorted(repo.rglob("*"))
+                if p.is_file()
+            }
+            self.assertEqual(before_snapshot, after_snapshot, "--sync --dry-run must leave all target files untouched")
+
+            real_sync = subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS_DIR / "project.py"), "init", "--target", str(repo), "--sync"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(real_sync.returncode, 0, real_sync.stdout + real_sync.stderr)
+            self.assertNotIn('discipline_version = "2026.01.01"', policy_path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
